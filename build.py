@@ -1,0 +1,281 @@
+#!/usr/bin/env python3
+"""
+Gera o site estático em dist/ a partir de data/selos.json.
+
+Só usa a biblioteca padrão do Python, então roda em qualquer hospedagem
+(Cloudflare Pages, Netlify, Vercel...) com:  python3 build.py
+
+Variável opcional:
+    SITE_URL=https://meudominio.com.br   (para canonical, sitemap e Open Graph)
+"""
+
+import hashlib
+import html
+import json
+import os
+import shutil
+from collections import defaultdict
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent
+DIST = RAIZ / "dist"
+SRC = RAIZ / "src"
+PUBLIC = RAIZ / "public"
+SITE_URL = os.environ.get("SITE_URL", "").rstrip("/")
+NOME = "brstamps"
+TIPOS = {"comemorativo": "Comemorativo", "aereo": "Aéreo"}
+e = html.escape
+
+
+# ------------------------------------------------------------------ util
+def grava(caminho, texto):
+    caminho.parent.mkdir(parents=True, exist_ok=True)
+    caminho.write_text(texto, encoding="utf-8")
+
+
+def asset(nome):
+    """Copia src/<nome> para dist/assets com hash no nome (cache eterno)."""
+    dados = (SRC / nome).read_bytes()
+    h = hashlib.sha1(dados).hexdigest()[:8]
+    base, ext = nome.rsplit(".", 1)
+    destino = DIST / "assets" / f"{base}.{h}.{ext}"
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    destino.write_bytes(dados)
+    return "/" + destino.relative_to(DIST).as_posix()
+
+
+def plural(n, um, varios):
+    return f"{n} {um if n == 1 else varios}"
+
+
+# ------------------------------------------------------------------ html
+def pagina(titulo, descricao, caminho, corpo, css, js=None, nav=""):
+    canon = f'<link rel="canonical" href="{SITE_URL}{caminho}">' if SITE_URL else ""
+    og = (f'<meta property="og:url" content="{SITE_URL}{caminho}">' if SITE_URL else "")
+    script = f'<script src="{js}" defer></script>' if js else ""
+    return f"""<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(titulo)}</title>
+<meta name="description" content="{e(descricao)}">
+<meta name="theme-color" content="#ffffff">
+{canon}
+<meta property="og:type" content="website">
+<meta property="og:title" content="{e(titulo)}">
+<meta property="og:description" content="{e(descricao)}">
+{og}
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316201e'/%3E%3Ctext x='16' y='21' font-family='Arial' font-weight='700' font-size='13' fill='white' text-anchor='middle'%3EBR%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&display=swap">
+<link rel="stylesheet" href="{css}">
+{script}
+</head>
+<body>
+<header class="topo"><div class="wrap">
+  <a class="marca" href="/"><svg class="marca-icone" viewBox="0 0 30 30" aria-hidden="true"><path fill="#16201e" d="M3 3h24v24H3z"/><g fill="#fff"><circle cx="7" cy="3" r="1.4"/><circle cx="7" cy="27" r="1.4"/><circle cx="3" cy="7" r="1.4"/><circle cx="27" cy="7" r="1.4"/><circle cx="11" cy="3" r="1.4"/><circle cx="11" cy="27" r="1.4"/><circle cx="3" cy="11" r="1.4"/><circle cx="27" cy="11" r="1.4"/><circle cx="15" cy="3" r="1.4"/><circle cx="15" cy="27" r="1.4"/><circle cx="3" cy="15" r="1.4"/><circle cx="27" cy="15" r="1.4"/><circle cx="19" cy="3" r="1.4"/><circle cx="19" cy="27" r="1.4"/><circle cx="3" cy="19" r="1.4"/><circle cx="27" cy="19" r="1.4"/><circle cx="23" cy="3" r="1.4"/><circle cx="23" cy="27" r="1.4"/><circle cx="3" cy="23" r="1.4"/><circle cx="27" cy="23" r="1.4"/></g><text x="15" y="19.5" fill="#fff" font-family="Arial,sans-serif" font-weight="700" font-size="10" text-anchor="middle">BR</text></svg><span class="marca-nome">{NOME}</span></a>
+  <nav>{nav}</nav>
+</div></header>
+<main class="wrap">
+{corpo}
+</main>
+<footer class="rodape"><div class="wrap">
+  <span>{NOME} — selos comemorativos e aéreos do Brasil, 1900–2000.</span>
+  <span>Dados e imagens de referência: <a href="https://colnect.com/br/stamps/list/country/30-Brasil">Colnect</a>.</span>
+</div></footer>
+</body>
+</html>
+"""
+
+
+def img_tag(s, eager=False):
+    carga = 'loading="eager" fetchpriority="high"' if eager else 'loading="lazy"'
+    alt = e(s["titulo"])
+    if "meu" in s:
+        src = s["meu"]["src"]
+        larguras = sorted(int(w) for w in src)
+        srcset = ", ".join(f"/{src[str(w)]} {w}w" for w in larguras)
+        menor = src[str(larguras[0])]
+        w, h = s["meu"]["w"], s["meu"]["h"]
+        return (f'<img src="/{menor}" srcset="{srcset}" '
+                f'sizes="(min-width: 1100px) 240px, (min-width: 800px) 24vw, 36vw" '
+                f'width="{w}" height="{h}" alt="{alt}" {carga} decoding="async">')
+    if "cat" in s:
+        c = s["cat"]
+        return (f'<img src="/{c["src"]}" width="{c["w"]}" height="{c["h"]}" '
+                f'alt="{alt}" {carga} decoding="async">')
+    return ""
+
+
+def cartao(s, i):
+    tem = "meu" in s
+    temas = " · ".join(s["temas"])
+    autor = ", ".join(s["desenhistas"])
+    return f"""<li><button class="selo {'tem' if tem else 'falta'}" type="button" data-i="{i}" aria-haspopup="dialog">
+  <span class="selo-img">{'<span class="selo-selo">Na coleção</span>' if tem else ''}{img_tag(s, eager=i < 4)}</span>
+  <span class="selo-info">
+    <span class="selo-meta"><span class="selo-rhm">{e('RHM ' + s['rhm']) if s['rhm'] else '—'}</span><span class="selo-tipo">{TIPOS[s['tipo']]}</span></span>
+    <span class="selo-titulo">{e(s['titulo'])}</span>
+    {f'<span class="selo-temas">{e(temas)}</span>' if temas else ''}
+    {f'<span class="selo-autor">Desenho: <b>{e(autor)}</b></span>' if autor else ''}
+  </span>
+</button></li>"""
+
+
+def dados_modal(s):
+    d = {"slug": s["slug"], "titulo": s["titulo"], "rhm": s["rhm"],
+         "tipo": TIPOS[s["tipo"]], "ano": s["ano"], "ficha": s["ficha"],
+         "fonte": s["fonte"]}
+    if "cat" in s:
+        d["cat"] = {"src": "/" + s["cat"]["src"], "w": s["cat"]["w"], "h": s["cat"]["h"]}
+    if "meu" in s:
+        src = s["meu"]["src"]
+        larguras = sorted(int(w) for w in src)
+        grande = 800 if 800 in larguras else larguras[-1]
+        d["meu"] = {"src": "/" + src[str(grande)],
+                    "srcset": ", ".join(f"/{src[str(w)]} {w}w" for w in larguras),
+                    "w": s["meu"]["w"], "h": s["meu"]["h"]}
+    return d
+
+
+FICHA = """<dialog class="ficha" aria-label="Ficha do selo">
+  <button class="ficha-fechar" type="button" aria-label="Fechar">×</button>
+  <div class="ficha-img"><img alt="" decoding="async"><p class="ficha-aviso">Imagem de referência — ainda não está na coleção</p></div>
+  <div class="ficha-corpo">
+    <p class="rotulo ficha-rotulo"></p>
+    <h2></h2>
+    <dl class="ficha-dados"></dl>
+    <div class="ficha-rodape">
+      <a class="ficha-fonte" href="#" target="_blank" rel="noopener">Ver no Colnect ↗</a>
+      <div class="ficha-nav">
+        <button class="ficha-ant" type="button" aria-label="Selo anterior">←</button>
+        <button class="ficha-prox" type="button" aria-label="Próximo selo">→</button>
+      </div>
+    </div>
+  </div>
+</dialog>"""
+
+
+# ------------------------------------------------------------------ páginas
+def pagina_ano(ano, selos, anos, css, js):
+    i = anos.index(ano)
+    ant = anos[i - 1] if i > 0 else None
+    prox = anos[i + 1] if i < len(anos) - 1 else None
+    n_meu = sum("meu" in s for s in selos)
+    n_com = sum(s["tipo"] == "comemorativo" for s in selos)
+    n_aer = len(selos) - n_com
+    atual = ' aria-current="page"'
+    faixa = "".join(f'<a href="/ano/{a}/"{atual if a == ano else ""}>{a}</a>' for a in anos)
+    passo = lambda a, txt, rot: (f'<a class="passo" href="/ano/{a}/" aria-label="{rot} {a}">{txt}</a>' if a
+                                 else f'<a class="passo" aria-disabled="true">{txt}</a>')
+    dados = json.dumps([dados_modal(s) for s in selos], ensure_ascii=False,
+                       separators=(",", ":")).replace("</", "<\\/")
+    corpo = f"""
+<nav class="migalhas" aria-label="Você está em"><a href="/">Início</a><span>/</span>{ano}</nav>
+<section class="capa">
+  <div>
+    <p class="rotulo">Brasil · selos de</p>
+    <h1>{ano}</h1>
+    <p class="sub">{plural(len(selos), 'selo', 'selos')} comemorativos e aéreos emitidos em {ano}.</p>
+  </div>
+  <div class="passos">{passo(ant, '← ' + str(ant) if ant else '←', 'Ano anterior')}{passo(prox, (str(prox) + ' →') if prox else '→', 'Próximo ano')}</div>
+</section>
+<div class="numeros">
+  <div><b>{len(selos)}</b><span>selos</span></div>
+  <div><b>{n_com}</b><span>comemorativos</span></div>
+  <div><b>{n_aer}</b><span>aéreos</span></div>
+  <div><b>{n_meu}</b><span>na coleção</span></div>
+</div>
+<nav class="anos-faixa" aria-label="Anos">{faixa}</nav>
+<ul class="grade">
+{''.join(cartao(s, i) for i, s in enumerate(selos))}
+</ul>
+{FICHA}
+<script id="dados" type="application/json">{dados}</script>
+"""
+    desc = f"Selos comemorativos e aéreos do Brasil de {ano}: {len(selos)} emissões com código RHM, temas e desenhistas."
+    return pagina(f"{ano} · Selos do Brasil · {NOME}", desc, f"/ano/{ano}/", corpo, css, js,
+                  nav='<a href="/">Anos</a>')
+
+
+def pagina_inicio(por_ano, css):
+    todos = [s for v in por_ano.values() for s in v]
+    n_meu = sum("meu" in s for s in todos)
+    decadas = []
+    for d in range(1900, 2001, 10):
+        celulas = []
+        for a in range(d, min(d + 10, 2001)):
+            ss = por_ano.get(a, [])
+            if ss:
+                m = sum("meu" in s for s in ss)
+                extra = f' · <em>{m} na coleção</em>' if m else ""
+                celulas.append(f'<li><a href="/ano/{a}/"><b>{a}</b><span>{plural(len(ss), "selo", "selos")}{extra}</span></a></li>')
+            else:
+                celulas.append(f'<li class="vazio"><a aria-disabled="true"><b>{a}</b><span>sem emissões</span></a></li>')
+        decadas.append(f'<section class="decada"><h2>{d}s</h2><ul class="anos">{"".join(celulas)}</ul></section>')
+    # (formata milhar com ponto sem afetar o resto do HTML)
+    fmt = lambda n: f"{n:,}".replace(",", ".")
+    corpo = f"""
+<section class="capa">
+  <div>
+    <p class="rotulo">Brasil · 1900–2000</p>
+    <h1 style="font-size:clamp(44px,7vw,96px);letter-spacing:-.045em">Selos comemorativos<br>e aéreos</h1>
+    <p class="sub">Um catálogo visual, ano a ano. As imagens em cinza são referências; as coloridas já estão na coleção.</p>
+  </div>
+</section>
+<div class="numeros" style="margin-bottom:48px">
+  <div><b>{fmt(len(todos))}</b><span>selos catalogados</span></div>
+  <div><b>{fmt(sum(s['tipo'] == 'comemorativo' for s in todos))}</b><span>comemorativos</span></div>
+  <div><b>{fmt(sum(s['tipo'] == 'aereo' for s in todos))}</b><span>aéreos</span></div>
+  <div><b>{fmt(n_meu)}</b><span>na coleção</span></div>
+</div>
+{''.join(decadas)}
+"""
+    return pagina(f"{NOME} · Selos comemorativos e aéreos do Brasil",
+                  "Catálogo visual dos selos comemorativos e aéreos do Brasil de 1900 a 2000, ano a ano.",
+                  "/", corpo, css, nav='<a href="/" aria-current="page">Anos</a>')
+
+
+def pagina_404(css):
+    corpo = """
+<section class="capa"><div>
+  <p class="rotulo">Erro 404</p>
+  <h1>Ops.</h1>
+  <p class="sub">Esta página não existe. <a href="/">Voltar para os anos</a>.</p>
+</div></section>
+"""
+    return pagina(f"Página não encontrada · {NOME}", "Página não encontrada.", "/404.html", corpo, css)
+
+
+# ------------------------------------------------------------------ main
+def main():
+    selos = json.loads((RAIZ / "data" / "selos.json").read_text(encoding="utf-8"))
+    por_ano = defaultdict(list)
+    for s in selos:
+        por_ano[s["ano"]].append(s)
+    anos = sorted(por_ano)
+
+    if DIST.exists():
+        shutil.rmtree(DIST)
+    shutil.copytree(PUBLIC, DIST)
+    css, js = asset("estilo.css"), asset("app.js")
+
+    grava(DIST / "index.html", pagina_inicio(por_ano, css))
+    for a in anos:
+        grava(DIST / "ano" / str(a) / "index.html", pagina_ano(a, por_ano[a], anos, css, js))
+    grava(DIST / "404.html", pagina_404(css))
+
+    if SITE_URL:
+        urls = [f"{SITE_URL}/"] + [f"{SITE_URL}/ano/{a}/" for a in anos]
+        grava(DIST / "sitemap.xml",
+              '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+              + "".join(f"<url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n")
+        grava(DIST / "robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n")
+    print(f"Site gerado em {DIST}: {len(anos)} anos, {len(selos)} selos, "
+          f"{sum('meu' in s for s in selos)} na coleção.")
+
+
+if __name__ == "__main__":
+    main()
