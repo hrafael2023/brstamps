@@ -139,7 +139,7 @@ def cartao(s, i):
     temas = " · ".join(s["temas"])
     autor = ", ".join(s["desenhistas"])
     return f"""<li><button class="selo {'tem' if tem else 'falta'}" type="button" data-i="{i}" aria-haspopup="dialog">
-  <span class="selo-img" style="--rw:{rw:.2f}%;--rh:{rh:.2f}%">{img_tag(s, eager=i < 4)}<span class="selo-mm">{e(('≈ ' if s['mm_fonte'] == 'estimado' else '') + num(s['mm'][0]) + ' × ' + num(s['mm'][1]) + ' mm' + (' · reduzido' if reduz else ''))}</span></span>
+  <span class="selo-img" style="--rw:{rw:.2f}%;--rh:{rh:.2f}%">{img_tag(s, eager=i < 4)}</span>
   <span class="selo-info">
     <span class="selo-meta"><span class="selo-rhm">{e('RHM ' + s['rhm']) if s['rhm'] else '—'}</span><span class="selo-tipo">{TIPOS[s['tipo']]}</span></span>
     <span class="selo-titulo">{e(s['titulo'])}</span>
@@ -227,11 +227,10 @@ def pagina_ano(ano, selos, anos, css, js):
 </div>
 <nav class="anos-faixa" aria-label="Anos">{faixa}</nav>
 <div class="vista">
-  <div class="seg" role="group" aria-label="Escala dos selos">
-    <button type="button" data-escala="real">Tamanho real</button>
-    <button type="button" data-escala="ajustado">Ajustado</button>
-  </div>
-  <p class="vista-nota">Cada quadro equivale a {REF_MM} mm. Medidas com ≈ são estimadas.</p>
+  <button type="button" class="chave" role="switch" aria-checked="true" id="chave-escala">
+    <span class="chave-trilho" aria-hidden="true"><span class="chave-botao"></span></span>
+    <span class="chave-rotulo">Tamanho real</span>
+  </button>
 </div>
 <ul class="grade">
 {''.join(cartao(s, i) for i, s in enumerate(selos))}

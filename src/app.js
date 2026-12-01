@@ -2,15 +2,16 @@
 (() => {
   // escala: tamanho real x ajustado (preferência fica salva no navegador)
   const raiz = document.documentElement;
-  const botoes = document.querySelectorAll("[data-escala]");
-  const marca = () => botoes.forEach((b) =>
-    b.setAttribute("aria-pressed", String((b.dataset.escala === "ajustado") === raiz.classList.contains("ajustado"))));
-  botoes.forEach((b) => b.addEventListener("click", () => {
-    raiz.classList.toggle("ajustado", b.dataset.escala === "ajustado");
-    try { localStorage.setItem("brstamps-escala", b.dataset.escala); } catch (e) {}
+  const chave = document.getElementById("chave-escala");
+  if (!chave) return;
+  const marca = () => chave.setAttribute("aria-checked", String(!raiz.classList.contains("ajustado")));
+  chave.addEventListener("click", () => {
+    const ajustado = !raiz.classList.contains("ajustado");
+    raiz.classList.toggle("ajustado", ajustado);
+    try { localStorage.setItem("brstamps-escala", ajustado ? "ajustado" : "real"); } catch (e) {}
     marca();
     document.dispatchEvent(new Event("escala"));
-  }));
+  });
   marca();
 })();
 (() => {

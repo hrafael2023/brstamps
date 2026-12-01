@@ -29,7 +29,7 @@ ser corrigidas à mão. Se surgir um selo sem tradução, ele aparece em inglês
 
 ## Escala real
 
-As páginas de ano mostram os selos em escala (botão **Tamanho real / Ajustado**;
+As páginas de ano mostram os selos em escala (chave **Tamanho real** ligada;
 um quadro da grade = 55 mm). A medida de cada selo vem, nesta ordem, de:
 
 1. `data/tamanhos.json` — medidas manuais por RHM, ex.: `{"V-31": "21 x 26"}`
