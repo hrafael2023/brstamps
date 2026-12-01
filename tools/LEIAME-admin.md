@@ -57,9 +57,13 @@ GitHub ("Coleção com IA").
 
 ## Custo
 
-Claude Opus 5.5 com esforço baixo e o resumo do catálogo em cache: cerca de
-um centavo de dólar por pedido. Os minutos de Actions são gratuitos em
-repositório público.
+Claude Opus 5.5 com esforço baixo (US$ 4 por milhão de tokens de entrada,
+US$ 20 por milhão de saída). Estimativa por pedido:
+- **Gerar com IA**: ~US$ 0,03–0,05 (o resumo do catálogo, ~7 mil tokens, fica
+  em cache por 5 min; pedidos seguidos nesse intervalo saem por ~US$ 0,02).
+- **Sugerir textos**: ~US$ 0,02 com 30 selos; ~US$ 0,06 com 200.
+
+Os minutos de Actions são gratuitos em repositório público.
 
 ## Ferramenta local
 
