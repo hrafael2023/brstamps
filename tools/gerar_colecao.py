@@ -78,8 +78,8 @@ Impressão:
 Cores de impressão do catálogo (um selo pode ter várias):
 {lista(Counter(v for s in selos for v in valores(s, 'Cores')))}
 
-Cor predominante (uma por selo, vista na imagem):
-{lista(Counter(s.get('cor') for s in selos if s.get('cor'))) or '- (ainda não classificada)'}
+Cor predominante (uma por selo, vista na imagem; só selos da coleção):
+{lista(Counter(s.get('cor') for s in selos if s.get('cor') and 'meu' in s)) or '- (nenhum selo da coleção classificado)'}
 
 Desenhistas:
 {lista(Counter(x for s in selos for x in s['desenhistas']))}
@@ -108,7 +108,8 @@ Use radicais curtos quando ajudar ("futebol", "copa").
 Use só se o pedido falar de quem desenhou.
 - impressao: o selo precisa ter um desses tipos de impressão (nomes da lista). Só se pedido.
 - cor_predominante: o selo precisa ter uma dessas cores predominantes (Vermelho, Laranja, \
-Amarelo, Verde, Azul, Roxo, Marrom, Preto, Branco, Cinza). Use quando o pedido falar da cor \
+Amarelo, Verde, Azul, Roxo, Marrom, Preto, Branco, Cinza). Só vale para selos da \
+coleção do dono: com esse filtro, entram apenas os que ele tem. Use quando o pedido falar da cor \
 do selo ("selos azuis", "paleta quente" = Vermelho, Laranja, Amarelo). Agrupe tons: rosa e \
 vinho = Vermelho; dourado = Amarelo; sépia = Marrom; lilás = Roxo.
 - cores: cores de impressão do catálogo (nomes da lista). Use só se o pedido falar de \
@@ -267,7 +268,7 @@ def aplica(filtros, selos):
             continue
         if cores and not cores & set(s["_cores"]):
             continue
-        if predominante and s.get("cor") not in predominante:
+        if predominante and ("meu" not in s or s.get("cor") not in predominante):
             continue
         if f["formato"] == "so_selos" and s["_formato"] in BLOCOS:
             continue
