@@ -1,0 +1,33 @@
+{
+ "ref": "su2q5j3ve22k",
+ "pedido": "selos verde sobre Brasilia",
+ "criado": "2026-12-01T20:55:13+00:00",
+ "modo": "filtros",
+ "status": "ok",
+ "titulo": "Brasília em Verde",
+ "descricao": "Selos com predominância verde que homenageiam Brasília, a capital federal.",
+ "aviso": "O filtro de cor predominante só considera selos da coleção do dono do site.",
+ "filtros": {
+  "ano_de": 0,
+  "ano_ate": 0,
+  "emissao": "todas",
+  "temas": [],
+  "palavras": [
+   "brasilia"
+  ],
+  "desenhistas": [],
+  "impressao": [],
+  "cores": [],
+  "cor_predominante": [
+   "Verde"
+  ],
+  "formato": "todos",
+  "colecao": "todos",
+  "quantidade": 0
+ },
+ "total": 2,
+ "slugs": [
+  "c-449",
+  "c-670"
+ ]
+}
