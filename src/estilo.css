@@ -150,11 +150,12 @@ button { font: inherit; color: inherit; }
 }
 .combo-painel[hidden] { display: none; }
 .combo-painel.a-direita { left: auto; right: -16px; }
-.combo-filtro {
-  width: 100%; height: 34px; margin-bottom: 6px; padding: 0 10px; border: 1px solid var(--line) !important;
+/* (seletor mais específico que ".filtros-campos input", que zera o padding) */
+.filtros-campos .combo-filtro {
+  width: 100%; height: 34px; margin-bottom: 6px; padding: 0 12px; border: 1px solid var(--line) !important;
   font: inherit; font-size: 13px; color: var(--ink); background: var(--paper); cursor: text !important;
 }
-.combo-filtro:focus { outline: none; border-color: var(--ink) !important; }
+.filtros-campos .combo-filtro:focus { outline: none; border-color: var(--ink) !important; }
 .combo-lista { max-height: 280px; overflow-y: auto; overscroll-behavior: contain; }
 .combo-op {
   display: block; width: 100%; padding: 7px 10px; border: 0; background: none; text-align: left;
