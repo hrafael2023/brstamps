@@ -15,10 +15,26 @@
   marca();
 })();
 (() => {
-  // faixa de anos: mostra o ano atual sem mexer na rolagem da página
+  // faixa de anos: mantém a posição em que estava quando você clicou
   const faixa = document.querySelector(".anos-faixa");
-  const ativo = faixa && faixa.querySelector("[aria-current]");
-  if (ativo) faixa.scrollLeft = ativo.offsetLeft - faixa.clientWidth / 2 + ativo.clientWidth / 2;
+  if (!faixa) return;
+  const CHAVE = "brstamps-faixa";
+  let salvo = null;
+  try { salvo = sessionStorage.getItem(CHAVE); sessionStorage.removeItem(CHAVE); } catch (e) {}
+  const ativo = faixa.querySelector("[aria-current]");
+  if (salvo !== null) {
+    faixa.scrollLeft = +salvo;
+  } else if (ativo) {
+    // chegou de outro lugar: só rola se o ano atual estiver fora de vista
+    const esq = ativo.offsetLeft, dir = esq + ativo.offsetWidth;
+    if (esq < faixa.scrollLeft || dir > faixa.scrollLeft + faixa.clientWidth) {
+      faixa.scrollLeft = Math.max(0, esq - 48);
+    }
+  }
+  faixa.addEventListener("click", (e) => {
+    if (!e.target.closest("a")) return;
+    try { sessionStorage.setItem(CHAVE, String(faixa.scrollLeft)); } catch (e) {}
+  });
 })();
 (() => {
   const dados = document.getElementById("dados");
