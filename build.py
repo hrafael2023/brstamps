@@ -22,6 +22,8 @@ DIST = RAIZ / "dist"
 SRC = RAIZ / "src"
 PUBLIC = RAIZ / "public"
 SITE_URL = os.environ.get("SITE_URL", "").rstrip("/")
+# subpasta onde o site fica (GitHub Pages: "/brstamps"; domínio próprio: "")
+BASE = os.environ.get("BASE_PATH", "").rstrip("/")
 NOME = "brstamps"
 TIPOS = {"comemorativo": "Comemorativo", "aereo": "Aéreo"}
 e = html.escape
@@ -41,7 +43,7 @@ def asset(nome):
     destino = DIST / "assets" / f"{base}.{h}.{ext}"
     destino.parent.mkdir(parents=True, exist_ok=True)
     destino.write_bytes(dados)
-    return "/" + destino.relative_to(DIST).as_posix()
+    return BASE + "/" + destino.relative_to(DIST).as_posix()
 
 
 def plural(n, um, varios):
@@ -75,7 +77,7 @@ def pagina(titulo, descricao, caminho, corpo, css, js=None, nav=""):
 </head>
 <body>
 <header class="topo"><div class="wrap">
-  <a class="marca" href="/"><svg class="marca-icone" viewBox="0 0 30 30" aria-hidden="true"><path fill="#16201e" d="M3 3h24v24H3z"/><g fill="#fff"><circle cx="7" cy="3" r="1.4"/><circle cx="7" cy="27" r="1.4"/><circle cx="3" cy="7" r="1.4"/><circle cx="27" cy="7" r="1.4"/><circle cx="11" cy="3" r="1.4"/><circle cx="11" cy="27" r="1.4"/><circle cx="3" cy="11" r="1.4"/><circle cx="27" cy="11" r="1.4"/><circle cx="15" cy="3" r="1.4"/><circle cx="15" cy="27" r="1.4"/><circle cx="3" cy="15" r="1.4"/><circle cx="27" cy="15" r="1.4"/><circle cx="19" cy="3" r="1.4"/><circle cx="19" cy="27" r="1.4"/><circle cx="3" cy="19" r="1.4"/><circle cx="27" cy="19" r="1.4"/><circle cx="23" cy="3" r="1.4"/><circle cx="23" cy="27" r="1.4"/><circle cx="3" cy="23" r="1.4"/><circle cx="27" cy="23" r="1.4"/></g><text x="15" y="19.5" fill="#fff" font-family="Arial,sans-serif" font-weight="700" font-size="10" text-anchor="middle">BR</text></svg><span class="marca-nome">{NOME}</span></a>
+  <a class="marca" href="{BASE}/"><svg class="marca-icone" viewBox="0 0 30 30" aria-hidden="true"><path fill="#16201e" d="M3 3h24v24H3z"/><g fill="#fff"><circle cx="7" cy="3" r="1.4"/><circle cx="7" cy="27" r="1.4"/><circle cx="3" cy="7" r="1.4"/><circle cx="27" cy="7" r="1.4"/><circle cx="11" cy="3" r="1.4"/><circle cx="11" cy="27" r="1.4"/><circle cx="3" cy="11" r="1.4"/><circle cx="27" cy="11" r="1.4"/><circle cx="15" cy="3" r="1.4"/><circle cx="15" cy="27" r="1.4"/><circle cx="3" cy="15" r="1.4"/><circle cx="27" cy="15" r="1.4"/><circle cx="19" cy="3" r="1.4"/><circle cx="19" cy="27" r="1.4"/><circle cx="3" cy="19" r="1.4"/><circle cx="27" cy="19" r="1.4"/><circle cx="23" cy="3" r="1.4"/><circle cx="23" cy="27" r="1.4"/><circle cx="3" cy="23" r="1.4"/><circle cx="27" cy="23" r="1.4"/></g><text x="15" y="19.5" fill="#fff" font-family="Arial,sans-serif" font-weight="700" font-size="10" text-anchor="middle">BR</text></svg><span class="marca-nome">{NOME}</span></a>
   <nav>{nav}</nav>
 </div></header>
 <main class="wrap">
@@ -96,15 +98,15 @@ def img_tag(s, eager=False):
     if "meu" in s:
         src = s["meu"]["src"]
         larguras = sorted(int(w) for w in src)
-        srcset = ", ".join(f"/{src[str(w)]} {w}w" for w in larguras)
+        srcset = ", ".join(f"{BASE}/{src[str(w)]} {w}w" for w in larguras)
         menor = src[str(larguras[0])]
         w, h = s["meu"]["w"], s["meu"]["h"]
-        return (f'<img src="/{menor}" srcset="{srcset}" '
+        return (f'<img src="{BASE}/{menor}" srcset="{srcset}" '
                 f'sizes="(min-width: 1100px) 240px, (min-width: 800px) 24vw, 36vw" '
                 f'width="{w}" height="{h}" alt="{alt}" {carga} decoding="async">')
     if "cat" in s:
         c = s["cat"]
-        return (f'<img src="/{c["src"]}" width="{c["w"]}" height="{c["h"]}" '
+        return (f'<img src="{BASE}/{c["src"]}" width="{c["w"]}" height="{c["h"]}" '
                 f'alt="{alt}" {carga} decoding="async">')
     return ""
 
@@ -129,13 +131,13 @@ def dados_modal(s):
          "tipo": TIPOS[s["tipo"]], "ano": s["ano"], "ficha": s["ficha"],
          "fonte": s["fonte"]}
     if "cat" in s:
-        d["cat"] = {"src": "/" + s["cat"]["src"], "w": s["cat"]["w"], "h": s["cat"]["h"]}
+        d["cat"] = {"src": BASE + "/" + s["cat"]["src"], "w": s["cat"]["w"], "h": s["cat"]["h"]}
     if "meu" in s:
         src = s["meu"]["src"]
         larguras = sorted(int(w) for w in src)
         grande = 800 if 800 in larguras else larguras[-1]
-        d["meu"] = {"src": "/" + src[str(grande)],
-                    "srcset": ", ".join(f"/{src[str(w)]} {w}w" for w in larguras),
+        d["meu"] = {"src": BASE + "/" + src[str(grande)],
+                    "srcset": ", ".join(f"{BASE}/{src[str(w)]} {w}w" for w in larguras),
                     "w": s["meu"]["w"], "h": s["meu"]["h"]}
     return d
 
@@ -167,13 +169,13 @@ def pagina_ano(ano, selos, anos, css, js):
     n_com = sum(s["tipo"] == "comemorativo" for s in selos)
     n_aer = len(selos) - n_com
     atual = ' aria-current="page"'
-    faixa = "".join(f'<a href="/ano/{a}/"{atual if a == ano else ""}>{a}</a>' for a in anos)
-    passo = lambda a, txt, rot: (f'<a class="passo" href="/ano/{a}/" aria-label="{rot} {a}">{txt}</a>' if a
+    faixa = "".join(f'<a href="{BASE}/ano/{a}/"{atual if a == ano else ""}>{a}</a>' for a in anos)
+    passo = lambda a, txt, rot: (f'<a class="passo" href="{BASE}/ano/{a}/" aria-label="{rot} {a}">{txt}</a>' if a
                                  else f'<a class="passo" aria-disabled="true">{txt}</a>')
     dados = json.dumps([dados_modal(s) for s in selos], ensure_ascii=False,
                        separators=(",", ":")).replace("</", "<\\/")
     corpo = f"""
-<nav class="migalhas" aria-label="Você está em"><a href="/">Início</a><span>/</span>{ano}</nav>
+<nav class="migalhas" aria-label="Você está em"><a href="{BASE}/">Início</a><span>/</span>{ano}</nav>
 <section class="capa">
   <div>
     <p class="rotulo">Brasil · selos de</p>
@@ -197,7 +199,7 @@ def pagina_ano(ano, selos, anos, css, js):
 """
     desc = f"Selos comemorativos e aéreos do Brasil de {ano}: {len(selos)} emissões com código RHM, temas e desenhistas."
     return pagina(f"{ano} · Selos do Brasil · {NOME}", desc, f"/ano/{ano}/", corpo, css, js,
-                  nav='<a href="/">Anos</a>')
+                  nav=f'<a href="{BASE}/">Anos</a>')
 
 
 def pagina_inicio(por_ano, css):
@@ -211,7 +213,7 @@ def pagina_inicio(por_ano, css):
             if ss:
                 m = sum("meu" in s for s in ss)
                 extra = f' · <em>{m} na coleção</em>' if m else ""
-                celulas.append(f'<li><a href="/ano/{a}/"><b>{a}</b><span>{plural(len(ss), "selo", "selos")}{extra}</span></a></li>')
+                celulas.append(f'<li><a href="{BASE}/ano/{a}/"><b>{a}</b><span>{plural(len(ss), "selo", "selos")}{extra}</span></a></li>')
             else:
                 celulas.append(f'<li class="vazio"><a aria-disabled="true"><b>{a}</b><span>sem emissões</span></a></li>')
         decadas.append(f'<section class="decada"><h2>{d}s</h2><ul class="anos">{"".join(celulas)}</ul></section>')
@@ -235,7 +237,7 @@ def pagina_inicio(por_ano, css):
 """
     return pagina(f"{NOME} · Selos comemorativos e aéreos do Brasil",
                   "Catálogo visual dos selos comemorativos e aéreos do Brasil de 1900 a 2000, ano a ano.",
-                  "/", corpo, css, nav='<a href="/" aria-current="page">Anos</a>')
+                  "/", corpo, css, nav=f'<a href="{BASE}/" aria-current="page">Anos</a>')
 
 
 def pagina_404(css):
@@ -243,9 +245,10 @@ def pagina_404(css):
 <section class="capa"><div>
   <p class="rotulo">Erro 404</p>
   <h1>Ops.</h1>
-  <p class="sub">Esta página não existe. <a href="/">Voltar para os anos</a>.</p>
+  <p class="sub">Esta página não existe. <a href="BASE/">Voltar para os anos</a>.</p>
 </div></section>
 """
+    corpo = corpo.replace('href="BASE/', f'href="{BASE}/')
     return pagina(f"Página não encontrada · {NOME}", "Página não encontrada.", "/404.html", corpo, css)
 
 
