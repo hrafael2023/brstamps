@@ -132,14 +132,15 @@
     paginas.hidden = nPag < 2;
     if (nPag > 1) {
       const nums = new Set([1, nPag]);
-      for (let i = pagina - 2; i <= pagina + 2; i++) if (i > 1 && i < nPag) nums.add(i);
+      const raio = innerWidth <= 560 ? 1 : 2;   // no celular, menos números para caber numa linha
+      for (let i = pagina - raio; i <= pagina + raio; i++) if (i > 1 && i < nPag) nums.add(i);
       const ordem = [...nums].sort((a, b) => a - b);
-      let html = `<button type="button" data-p="${pagina - 1}"${pagina === 1 ? " disabled" : ""}>← anterior</button>`;
+      let html = `<button type="button" data-p="${pagina - 1}"${pagina === 1 ? " disabled" : ""} aria-label="Página anterior">←<span class="pag-txt"> anterior</span></button>`;
       ordem.forEach((n, i) => {
         if (i && n - ordem[i - 1] > 1) html += `<span class="paginas-reticencias">…</span>`;
         html += `<button type="button" data-p="${n}"${n === pagina ? ' aria-current="page"' : ""}>${n}</button>`;
       });
-      html += `<button type="button" data-p="${pagina + 1}"${pagina === nPag ? " disabled" : ""}>próxima →</button>`;
+      html += `<button type="button" data-p="${pagina + 1}"${pagina === nPag ? " disabled" : ""} aria-label="Próxima página"><span class="pag-txt">próxima </span>→</button>`;
       paginas.innerHTML = html;
     }
     gravaEndereco();

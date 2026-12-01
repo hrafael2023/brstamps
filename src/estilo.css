@@ -136,7 +136,7 @@ button { font: inherit; color: inherit; }
   .filtros-campos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .filtros-campos label:nth-child(odd) { border-left: 0; }
   .filtros-campos label:nth-child(n+3) { border-top: 1px solid var(--line); }
-  .filtros-campos label:last-child { grid-column: 1 / -1; }
+  .filtros-campos label:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 .resultado-total { margin: 0; font-size: 14px; font-weight: 600; }
 .limpar { border: 0; background: none; padding: 0; font-size: 13px; color: var(--muted); text-decoration: underline; cursor: pointer; }
@@ -207,7 +207,9 @@ button { font: inherit; color: inherit; }
 .filtros-campos select:disabled, .filtros-campos input:disabled { color: var(--line); cursor: default; }
 @media (max-width: 900px) {
   .filtros-ano .filtros-campos { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; }
-  .filtros-ano .filtros-campos label:last-child { grid-column: auto; }
+  .filtros-ano .filtros-campos label { border-top: 0; border-left: 1px solid var(--line); }
+  .filtros-ano .filtros-campos label:nth-child(odd) { border-left: 0; }
+  .filtros-ano .filtros-campos label:nth-child(n+3) { border-top: 1px solid var(--line); }
 }
 .grade > li[hidden] { display: none; }
 .chave {
@@ -492,3 +494,45 @@ dialog.ficha[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto
 
 /* Arquivo: espaço para a busca sempre poder subir até o topo, mesmo com poucos resultados */
 #resultados { min-height: 100vh; align-content: start; }
+
+/* ---------- celular (ex.: Galaxy S26+, ~384 px de largura) ---------- */
+@media (max-width: 560px) {
+  /* capa e números mais compactos: os selos aparecem mais cedo */
+  .capa { padding: 24px 20px; gap: 18px; }
+  .capa p.sub { font-size: 15px; margin-top: 12px; }
+  .numeros { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .numeros div { padding: 12px 8px; border-top: 0 !important; border-left: 1px solid var(--line) !important; }
+  .numeros div:first-child { border-left: 0 !important; }
+  .numeros b { font-size: 20px; }
+  .numeros span { font-size: 10.5px; line-height: 1.25; display: block; letter-spacing: -.01em; hyphens: auto; -webkit-hyphens: auto; }
+  .numeros-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .passo { height: 40px; padding: 0 14px; }
+
+  /* busca e filtros */
+  .filtros-busca input { height: 54px; font-size: 16px; padding-left: 48px; background-position: 18px 50%; }
+  .filtros-campos label { padding: 8px 14px 10px; }
+
+  /* total + toggles numa linha só */
+  .vista { gap: 12px; margin: 16px 0 12px; }
+  .vista .chave + .chave { margin-left: 14px; }
+  .resultado-total, .chave-rotulo { white-space: nowrap; }
+  .chave { gap: 7px; font-size: 12.5px; }
+
+  /* capas das coleções menos altas */
+  .cartao-colecao .selo-img { aspect-ratio: 16 / 10; }
+  .cartao-colecao-info { padding: 16px 18px 20px; }
+  .cartao-colecao-titulo { font-size: 21px; }
+
+  /* ficha em tela cheia */
+  dialog.ficha { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; }
+  .ficha-img { height: 42vh; }
+  .ficha-corpo { padding: 16px 18px 24px; }
+  .ficha-dados { grid-template-columns: 8em 1fr; }
+  .ficha-dados dt, .ficha-dados dd { font-size: 13.5px; }
+
+  /* paginação: só setas e menos números */
+  .paginas { gap: 4px; padding: 24px 0 8px; flex-wrap: nowrap; }
+  .paginas button { min-width: 34px; height: 40px; padding: 0 6px; }
+  .paginas-reticencias { padding: 0; }
+  .paginas .pag-txt { display: none; }
+}
