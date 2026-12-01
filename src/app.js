@@ -182,9 +182,85 @@
     const b = e.target.closest(".limpa-campo");
     if (!b) return;
     e.preventDefault();
-    const input = b.parentElement.querySelector("input");
-    input.value = "";
-    input.dispatchEvent(new Event("change", { bubbles: true }));
+    const campo = b.parentElement.querySelector("select, input");
+    campo.value = "";
+    campo.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+})();
+(() => {
+  // ---------- filtros Ordenar, Ano, Tema e Designer
+  // Celular: <select> nativo (lista do sistema). Computador: caixa com rolagem interna, no estilo da Cor,
+  // com campo para filtrar quando a lista é longa. O <select> continua por baixo (é ele que os scripts leem).
+  const campos = [...document.querySelectorAll(".filtros-campos select")].filter((s) => s.id !== "f-cor");
+  const desktop = matchMedia("(min-width: 901px) and (pointer: fine)").matches;
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const prop = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value");
+
+  campos.forEach((sel) => {
+    const embrulho = sel.closest(".campo-lista");
+    const marcaValor = () => embrulho && embrulho.classList.toggle("tem-valor", !!sel.value);
+    let mostra = marcaValor;
+    // o "Limpar filtros", o × e os scripts mudam sel.value direto: acompanha
+    Object.defineProperty(sel, "value", { get() { return prop.get.call(this); }, set(v) { prop.set.call(this, v); mostra(); } });
+    sel.addEventListener("change", () => mostra());
+    sel.addEventListener("opcoes", () => mostra());
+    if (!desktop) { marcaValor(); return; }
+
+    const caixa = document.createElement("div");
+    caixa.className = "combo";
+    caixa.innerHTML = `<button type="button" class="combo-botao" aria-haspopup="listbox" aria-expanded="false"></button>
+      <div class="combo-painel" hidden>
+        <input type="search" class="combo-filtro" placeholder="Filtrar…" aria-label="Filtrar opções" autocomplete="off" hidden>
+        <div class="combo-lista" role="listbox"></div>
+      </div>`;
+    sel.hidden = true;
+    sel.after(caixa);
+    const botao = caixa.querySelector(".combo-botao"), painel = caixa.querySelector(".combo-painel");
+    const filtro = caixa.querySelector(".combo-filtro"), lista = caixa.querySelector(".combo-lista");
+
+    mostra = () => {
+      marcaValor();
+      const o = sel.options[sel.selectedIndex];
+      botao.textContent = o ? o.textContent : "";
+      botao.classList.toggle("vazio", !sel.value);
+    };
+    function desenhaLista() {
+      const q = filtro.value.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      lista.innerHTML = [...sel.options].filter((o) => !q || !o.value ||
+        o.textContent.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(q))
+        .map((o) => `<button type="button" role="option" class="combo-op" data-valor="${esc(o.value)}" aria-selected="${o.value === sel.value}">${esc(o.textContent)}</button>`).join("");
+    }
+    const itens = () => [...lista.querySelectorAll(".combo-op")];
+    function abre(sim) {
+      painel.hidden = !sim; botao.setAttribute("aria-expanded", String(sim));
+      if (!sim) return;
+      document.querySelectorAll(".combo-painel").forEach((p) => { if (p !== painel) p.hidden = true; });
+      painel.classList.remove("a-direita");   // perto da borda direita: abre alinhado à direita
+      if (painel.getBoundingClientRect().right > document.documentElement.clientWidth - 8) painel.classList.add("a-direita");
+      filtro.value = ""; filtro.hidden = sel.options.length <= 15;
+      desenhaLista();
+      const marcado = lista.querySelector('[aria-selected="true"]');
+      if (marcado) marcado.scrollIntoView({ block: "nearest" });
+      (filtro.hidden ? (marcado || itens()[0]) : filtro).focus({ preventScroll: true });
+    }
+    botao.addEventListener("click", (e) => { e.preventDefault(); abre(painel.hidden); });
+    filtro.addEventListener("input", desenhaLista);
+    lista.addEventListener("click", (e) => {
+      const b = e.target.closest(".combo-op"); if (!b) return;
+      e.preventDefault();
+      sel.value = b.dataset.valor;
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+      abre(false); botao.focus({ preventScroll: true });
+    });
+    painel.addEventListener("keydown", (e) => {
+      const xs = itens(), i = xs.indexOf(document.activeElement);
+      if (e.key === "Escape") { abre(false); botao.focus({ preventScroll: true }); }
+      else if (e.key === "ArrowDown") { e.preventDefault(); (xs[Math.min(i + 1, xs.length - 1)] || xs[0])?.focus(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); if (i <= 0 && !filtro.hidden) filtro.focus(); else xs[Math.max(i - 1, 0)]?.focus(); }
+      else if (e.key === "Enter" && document.activeElement === filtro && xs[1]) { e.preventDefault(); xs[1].click(); }
+    });
+    document.addEventListener("click", (e) => { if (!caixa.contains(e.target)) abre(false); });
+    mostra();
   });
 })();
 (() => {

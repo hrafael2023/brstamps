@@ -35,8 +35,10 @@
           temasN: t.map(norm), desN: d.map(norm),
         };
       });
-      $("l-temas").innerHTML = ix.temas.map((t) => `<option value="${esc(t)}">`).join("");
-      $("l-desenhistas").innerHTML = ix.desenhistas.map((t) => `<option value="${esc(t)}">`).join("");
+      // opções completas antes de ler o endereço (o valor da URL precisa existir no <select>)
+      const p0 = new URLSearchParams(location.search);
+      poeOpcoes(campos.tema, [...ix.temas, ...(p0.get("tema") ? [p0.get("tema")] : [])]);
+      poeOpcoes(campos.designer, [...ix.desenhistas, ...(p0.get("designer") ? [p0.get("designer")] : [])]);
       lerEndereco();
       aplica("inicio");
       if (window.brstampsAbreFicha) window.brstampsAbreFicha();   // link com #selo: abre a ficha
@@ -77,6 +79,16 @@
     if (Math.abs(scrollY - y) > 4) window.scrollTo({ top: y, behavior: "instant" });
   }
 
+  // preenche um <select> de filtro mantendo o valor escolhido (mesmo que ele não esteja mais na lista)
+  function poeOpcoes(sel, valores, rotuloVazio = "Todos") {
+    const atual = sel.value;
+    const lista = [...valores];
+    if (atual && !lista.includes(atual)) lista.unshift(atual);
+    sel.innerHTML = `<option value="">${rotuloVazio}</option>` + lista.map((v) => `<option value="${String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;")}">${String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;")}</option>`).join("");
+    sel.value = atual;
+    sel.dispatchEvent(new Event("opcoes"));   // a caixa de opções (desktop) se atualiza
+  }
+
   // ---- filtros contextuais: cada filtro só oferece o que existe com os OUTROS filtros aplicados
   function atualizaOpcoes(passa) {
     const anos = new Set(), cores = new Set(), temas = new Set(), des = new Set();
@@ -86,18 +98,15 @@
       if (passa(s, "tema")) s.temas.forEach((x) => temas.add(x));
       if (passa(s, "designer")) s.desenhistas.forEach((x) => des.add(x));
     }
-    const sel = campos.ano, atualAno = sel.value;
-    if (atualAno) anos.add(+atualAno);
-    sel.innerHTML = '<option value="">Todos</option>' + [...anos].sort((a, b) => a - b).map((a) => `<option value="${a}">${a}</option>`).join("");
-    sel.value = atualAno;
+    poeOpcoes(campos.ano, [...anos].sort((a, b) => a - b).map(String));
     if (campos.cor) {
       const atualCor = campos.cor.value;
       for (const o of campos.cor.options) if (o.value) o.disabled = !cores.has(o.value) && o.value !== atualCor;
       campos.cor.dispatchEvent(new Event("opcoes"));   // o combo de círculos se redesenha
     }
     const ordena = (xs) => [...xs].sort((a, b) => a.localeCompare(b, "pt"));
-    $("l-temas").innerHTML = ordena(temas).map((x) => `<option value="${esc(x)}">`).join("");
-    $("l-desenhistas").innerHTML = ordena(des).map((x) => `<option value="${esc(x)}">`).join("");
+    poeOpcoes(campos.tema, ordena(temas));
+    poeOpcoes(campos.designer, ordena(des));
   }
 
   function aplica(origem) {
@@ -106,7 +115,7 @@
     if (campos.cor && campos.cor.value && soColecao) soColecao.setAttribute("aria-checked", "true");
     const termos = norm(campos.q.value).split(/\s+/).filter(Boolean);
     const ano = campos.ano.value, cor = campos.cor ? campos.cor.value : "";
-    const tema = norm(campos.tema.value.trim()), des = norm(campos.designer.value.trim());
+    const tema = campos.tema.value, des = campos.designer.value;   // nomes exatos (escolhidos na lista)
     // digitou exatamente um nº RHM ("C-92", "c92", "c 92")? mostra só ele
     const inteiro = compacto(campos.q.value);
     const rhmExato = inteiro && /\d/.test(inteiro) && selos.some((s) => s.rhmc === inteiro);
@@ -117,8 +126,8 @@
       if (soMeus && !s.meu) return false;
       if (rhmExato) return s.rhmc === inteiro;
       if (exceto !== "ano" && ano && s.ano !== +ano) return false;
-      if (exceto !== "tema" && tema && !s.temasN.some((t) => t.includes(tema))) return false;
-      if (exceto !== "designer" && des && !s.desN.some((t) => t.includes(des))) return false;
+      if (exceto !== "tema" && tema && !s.temas.includes(tema)) return false;
+      if (exceto !== "designer" && des && !s.desenhistas.includes(des)) return false;
       if (exceto !== "cor" && cor && (!s.meu || s.cor !== cor)) return false;   // cor: só os da coleção
       // cada palavra tem que aparecer (no texto ou no RHM sem pontuação: "c92" = "C-92")
       return termos.every((t) => s.texto.includes(t) || (compacto(t) && s.rhmc.includes(compacto(t))));
@@ -186,11 +195,7 @@
   // ---- eventos
   let espera;
   campos.q.addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(aplica, 120); });
-  for (const k of ["ordem", "ano", "cor"]) if (campos[k]) campos[k].addEventListener("change", aplica);
-  for (const k of ["tema", "designer"]) {
-    campos[k].addEventListener("change", aplica);
-    campos[k].addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(aplica, 250); });
-  }
+  for (const k of ["ordem", "ano", "cor", "tema", "designer"]) if (campos[k]) campos[k].addEventListener("change", aplica);
   if (soColecao) soColecao.addEventListener("click", () => {
     const liga = !colecaoLigada();
     if (!liga && campos.cor) campos.cor.value = "";   // desligar Coleção tira a cor

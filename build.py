@@ -275,7 +275,7 @@ def barra_filtros(selos, ano=None, anos=()):
     """Ordenação e filtros da página de ano (tema/desenhista só os do ano)."""
     temas = sorted({t for s in selos for t in s["temas"]}, key=str.lower)
     desenh = sorted({x for s in selos for x in s["desenhistas"]}, key=str.lower)
-    opc = lambda xs: "".join(f'<option value="{e(x)}">' for x in xs)
+    opc = lambda xs: "".join(f'<option value="{e(x)}">{e(x)}</option>' for x in xs)
     return f"""<section class="filtros filtros-ano" aria-label="Ordenação e filtros">
   <div class="filtros-campos">
     <label><span>Ordenar</span>
@@ -287,12 +287,10 @@ def barra_filtros(selos, ano=None, anos=()):
     <label><span>Ano</span>
       <select id="f-ano-pagina" data-base="{BASE}/ano/">{"".join(f'<option value="{a}"{" selected" if a == ano else ""}>{a}</option>' for a in anos)}</select></label>
 {filtro_cor(selos)}    <label><span>Tema</span>
-      <span class="campo-lista"><input id="f-tema" list="l-temas" placeholder="Todos" autocomplete="off"><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
+      <span class="campo-lista"><select id="f-tema"><option value="">Todos</option>{opc(temas)}</select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
     <label><span>Designer</span>
-      <span class="campo-lista"><input id="f-desenhista" list="l-desenhistas" placeholder="Todos" autocomplete="off"><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
+      <span class="campo-lista"><select id="f-desenhista"><option value="">Todos</option>{opc(desenh)}</select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
   </div>
-  <datalist id="l-temas">{opc(temas)}</datalist>
-  <datalist id="l-desenhistas">{opc(desenh)}</datalist>
 </section>"""
 
 
@@ -420,12 +418,10 @@ def pagina_arquivo(selos, anos, css, js):
     <label><span>Ano</span>
       <select id="f-ano"><option value="">Todos</option>{opc_anos}</select></label>
 {filtro_cor(selos)}    <label><span>Tema</span>
-      <span class="campo-lista"><input id="f-tema" list="l-temas" placeholder="Todos" autocomplete="off"><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
+      <span class="campo-lista"><select id="f-tema"><option value="">Todos</option></select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
     <label><span>Designer</span>
-      <span class="campo-lista"><input id="f-desenhista" list="l-desenhistas" placeholder="Todos" autocomplete="off"><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
+      <span class="campo-lista"><select id="f-desenhista"><option value="">Todos</option></select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
   </div>
-  <datalist id="l-temas"></datalist>
-  <datalist id="l-desenhistas"></datalist>
 </section>
 <div class="vista">
   <p class="resultado-total" id="total" aria-live="polite">Carregando…</p>

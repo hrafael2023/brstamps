@@ -14,8 +14,6 @@
     titulo: li.dataset.titulo,
     temasO: (li.dataset.temas || "").split("|").filter(Boolean),
     desO: (li.dataset.des || "").split("|").filter(Boolean),
-    get temas() { return this.temasO.map(norm); },
-    get des() { return this.desO.map(norm); },
     cor: li.dataset.cor || "",
     meu: !!li.querySelector(".selo.tem"),
   }));
@@ -51,9 +49,18 @@
   let indice = null, pedindoIndice = null;
   const pedeIndice = () => pedindoIndice || (pedindoIndice = fetch(BASE + "/arquivo/indice.json").then((r) => r.json()).then((ix) => {
     indice = ix.selos.map(([, ano, , , , , temas, des, , , , , , , meu, cor]) => ({
-      ano, meu, cor: cor || "", temas: temas.map((i) => norm(ix.temas[i])), des: des.map((i) => norm(ix.desenhistas[i])),
+      ano, meu, cor: cor || "", temas: temas.map((i) => ix.temas[i]), des: des.map((i) => ix.desenhistas[i]),
     }));
   }));
+  // preenche um <select> de filtro mantendo o valor escolhido (mesmo que ele não esteja mais na lista)
+  function poeOpcoes(sel, valores, rotuloVazio = "Todos") {
+    const atual = sel.value;
+    const lista = [...valores];
+    if (atual && !lista.includes(atual)) lista.unshift(atual);
+    sel.innerHTML = `<option value="">${rotuloVazio}</option>` + lista.map((v) => `<option value="${String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;")}">${String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;")}</option>`).join("");
+    sel.value = atual;
+    sel.dispatchEvent(new Event("opcoes"));   // a caixa de opções (desktop) se atualiza
+  }
   function atualizaOpcoes(passa, filtro) {
     const temas = new Set(), des = new Set(), cores = new Set();
     for (const it of itens) {
@@ -62,8 +69,8 @@
       if (it.meu && it.cor && passa(it, "cor")) cores.add(it.cor);
     }
     const ordena = (xs) => [...xs].sort((a, b) => a.localeCompare(b, "pt"));
-    $("l-temas").innerHTML = ordena(temas).map((x) => `<option value="${x.replace(/"/g, "&quot;")}">`).join("");
-    $("l-desenhistas").innerHTML = ordena(des).map((x) => `<option value="${x.replace(/"/g, "&quot;")}">`).join("");
+    poeOpcoes(campos.tema, ordena(temas));
+    poeOpcoes(campos.designer, ordena(des));
     if (campos.cor) {
       const atual = campos.cor.value;
       for (const o of campos.cor.options) if (o.value) o.disabled = !cores.has(o.value) && o.value !== atual;
@@ -75,14 +82,15 @@
     const poeAnos = (anos) => {
       anoSel.innerHTML = anos.map((a) => `<option value="${a}">${a}</option>`).join("");
       anoSel.value = atualAno;
+      anoSel.dispatchEvent(new Event("opcoes"));
     };
     if (!filtro.tema && !filtro.des && !filtro.cor && !filtro.meus) return poeAnos(anosOriginais);
     pedeIndice().then(() => {
       const anos = new Set([+atualAno]);
       for (const s of indice) {
         if (filtro.meus && !s.meu) continue;
-        if (filtro.tema && !s.temas.some((t) => t.includes(filtro.tema))) continue;
-        if (filtro.des && !s.des.some((t) => t.includes(filtro.des))) continue;
+        if (filtro.tema && !s.temas.includes(filtro.tema)) continue;
+        if (filtro.des && !s.des.includes(filtro.des)) continue;
         if (filtro.cor && (!s.meu || s.cor !== filtro.cor)) continue;
         anos.add(s.ano);
       }
@@ -94,11 +102,11 @@
     // cor só existe nos selos da coleção: com uma cor escolhida, o toggle Coleção fica ligado
     if (campos.cor && campos.cor.value && soColecao) soColecao.setAttribute("aria-checked", "true");
     const cor = campos.cor ? campos.cor.value : "";
-    const tema = norm(campos.tema.value.trim()), des = norm(campos.designer.value.trim());
+    const tema = campos.tema.value, des = campos.designer.value;   // nomes exatos (escolhidos na lista)
     const meus = colecaoLigada();
     const passa = (it, exceto) => (!meus || it.meu)
-      && (exceto === "tema" || !tema || it.temas.some((t) => t.includes(tema)))
-      && (exceto === "designer" || !des || it.des.some((t) => t.includes(des)))
+      && (exceto === "tema" || !tema || it.temasO.includes(tema))
+      && (exceto === "designer" || !des || it.desO.includes(des))
       && (exceto === "cor" || !cor || it.cor === cor);   // data-cor só vem preenchido nos selos da coleção
     let n = 0;
     for (const it of itens) {
@@ -122,11 +130,7 @@
   }
 
   let espera;
-  for (const k of ["ordem", "cor"]) if (campos[k]) campos[k].addEventListener("change", aplica);
-  for (const k of ["tema", "designer"]) {
-    campos[k].addEventListener("change", aplica);
-    campos[k].addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(aplica, 200); });
-  }
+  for (const k of ["ordem", "cor", "tema", "designer"]) if (campos[k]) campos[k].addEventListener("change", aplica);
   if (soColecao) soColecao.addEventListener("click", () => {
     const liga = !colecaoLigada();
     if (!liga && campos.cor) campos.cor.value = "";   // desligar Coleção tira a cor
