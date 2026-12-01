@@ -35,7 +35,7 @@
     img.alt = s.titulo;
     $(".ficha-aviso").hidden = !!s.meu;
     $(".ficha-rotulo").textContent = [s.rhm ? "RHM " + s.rhm : null, s.tipo, s.ano].filter(Boolean).join(" · ");
-    $(".ficha-corpo h2").textContent = s.titulo;
+    $(".ficha-topo h2").textContent = s.titulo;
     $(".ficha-dados").innerHTML = s.ficha.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
     $(".ficha-contador").textContent = `${atual + 1} de ${selos.length}`;
     // ao trocar de selo, volta o conteúdo para o topo

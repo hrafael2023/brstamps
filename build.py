@@ -140,13 +140,17 @@ def dados_modal(s):
     return d
 
 
-FICHA = """<dialog class="ficha" aria-label="Ficha do selo">
-  <button class="ficha-fechar" type="button" aria-label="Fechar">×</button>
+FICHA = """<dialog class="ficha" aria-labelledby="ficha-titulo">
+  <div class="ficha-topo">
+    <div>
+      <p class="rotulo ficha-rotulo"></p>
+      <h2 id="ficha-titulo"></h2>
+    </div>
+    <button class="ficha-fechar" type="button" aria-label="Fechar">×</button>
+  </div>
   <div class="ficha-conteudo">
     <div class="ficha-img"><img alt="" decoding="async"><p class="ficha-aviso">Imagem de referência — ainda não está na coleção</p></div>
     <div class="ficha-corpo">
-      <p class="rotulo ficha-rotulo"></p>
-      <h2></h2>
       <dl class="ficha-dados"></dl>
     </div>
   </div>
