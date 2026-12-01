@@ -293,6 +293,10 @@ def pagina_ano(ano, selos, anos, css, js):
 <div class="vista">
   <p class="resultado-total" id="total" aria-live="polite">{plural(len(selos), 'selo', 'selos')}</p>
   <button type="button" class="limpar" id="limpar" hidden>Limpar filtros</button>
+  <button type="button" class="chave" role="switch" aria-checked="false" id="chave-colecao">
+    <span class="chave-trilho" aria-hidden="true"><span class="chave-botao"></span></span>
+    <span class="chave-rotulo">Coleção</span>
+  </button>
   <button type="button" class="chave" role="switch" aria-checked="true" id="chave-escala">
     <span class="chave-trilho" aria-hidden="true"><span class="chave-botao"></span></span>
     <span class="chave-rotulo">Tamanho real</span>
@@ -404,6 +408,10 @@ def pagina_arquivo(selos, anos, css, js):
 <div class="vista">
   <p class="resultado-total" id="total" aria-live="polite">Carregando…</p>
   <button type="button" class="limpar" id="limpar" hidden>Limpar filtros</button>
+  <button type="button" class="chave" role="switch" aria-checked="false" id="chave-colecao">
+    <span class="chave-trilho" aria-hidden="true"><span class="chave-botao"></span></span>
+    <span class="chave-rotulo">Coleção</span>
+  </button>
   <button type="button" class="chave" role="switch" aria-checked="true" id="chave-escala">
     <span class="chave-trilho" aria-hidden="true"><span class="chave-botao"></span></span>
     <span class="chave-rotulo">Tamanho real</span>

@@ -8,6 +8,8 @@
   };
   for (const k in campos) if (!campos[k]) delete campos[k];  // filtro de cor só existe se houver cores
   const lista = $("resultados"), total = $("total"), mais = $("mais"), limpar = $("limpar");
+  const soColecao = $("chave-colecao");
+  const colecaoLigada = () => !!soColecao && soColecao.getAttribute("aria-checked") === "true";
   const POR_VEZ = 48;
   const TIPOS = ["Comemorativo", "Aéreo"];
 
@@ -44,6 +46,7 @@
   function lerEndereco() {
     const p = new URLSearchParams(location.search);
     for (const [k, el] of Object.entries(campos)) if (p.has(k)) el.value = p.get(k);
+    if (soColecao) soColecao.setAttribute("aria-checked", String(p.get("colecao") === "1"));
   }
   function gravaEndereco() {
     const p = new URLSearchParams();
@@ -51,6 +54,7 @@
       const v = el.value.trim();
       if (v && !(k === "ordem" && v === "antigo")) p.set(k, v);
     }
+    if (colecaoLigada()) p.set("colecao", "1");
     const qs = p.toString();
     history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
     limpar.hidden = !qs;
@@ -66,6 +70,7 @@
     const rhmExato = inteiro && /\d/.test(inteiro) && selos.some((s) => s.rhmc === inteiro);
 
     resultado = selos.filter((s) => {
+      if (colecaoLigada() && !s.meu) return false;
       if (rhmExato) return s.rhmc === inteiro;
       if (ano && s.ano !== +ano) return false;
       if (tema && !s.temasN.some((t) => t.includes(tema))) return false;
@@ -125,8 +130,13 @@
     campos[k].addEventListener("change", aplica);
     campos[k].addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(aplica, 250); });
   }
+  if (soColecao) soColecao.addEventListener("click", () => {
+    soColecao.setAttribute("aria-checked", String(!colecaoLigada()));
+    aplica();
+  });
   limpar.addEventListener("click", () => {
     for (const [k, el] of Object.entries(campos)) el.value = k === "ordem" ? "antigo" : "";
+    if (soColecao) soColecao.setAttribute("aria-checked", "false");
     aplica();
     campos.q.focus();
   });

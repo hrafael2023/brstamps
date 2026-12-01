@@ -6,7 +6,7 @@
 
   const campos = { ordem: $("f-ordem"), tema: $("f-tema"), desenhista: $("f-desenhista"), cor: $("f-cor") };
   for (const k in campos) if (!campos[k]) delete campos[k];  // filtro de cor só existe se houver cores
-  const total = $("total"), limpar = $("limpar");
+  const total = $("total"), limpar = $("limpar"), soColecao = $("chave-colecao");
   const norm = (t) => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   const itens = [...lista.children].map((li, pos) => ({
     li, pos,
@@ -15,11 +15,14 @@
     temas: (li.dataset.temas || "").split("|").filter(Boolean).map(norm),
     des: (li.dataset.des || "").split("|").filter(Boolean).map(norm),
     cor: li.dataset.cor || "",
+    meu: !!li.querySelector(".selo.tem"),
   }));
 
   // ---- estado no endereço (?ordem=&cor=&tema=&desenhista=)
   const p = new URLSearchParams(location.search);
   for (const [k, el] of Object.entries(campos)) if (p.has(k) && !el.disabled) el.value = p.get(k);
+  if (soColecao) soColecao.setAttribute("aria-checked", String(p.get("colecao") === "1"));
+  const colecaoLigada = () => !!soColecao && soColecao.getAttribute("aria-checked") === "true";
 
   function consulta() {
     const q = new URLSearchParams();
@@ -27,6 +30,7 @@
       const v = el.value.trim();
       if (v && !(k === "ordem" && v === "antigo")) q.set(k, v);
     }
+    if (colecaoLigada()) q.set("colecao", "1");
     return q.toString();
   }
 
@@ -44,7 +48,8 @@
     const tema = norm(campos.tema.value.trim()), des = norm(campos.desenhista.value.trim());
     let n = 0;
     for (const it of itens) {
-      const ok = (!tema || it.temas.some((t) => t.includes(tema)))
+      const ok = (!colecaoLigada() || it.meu)
+        && (!tema || it.temas.some((t) => t.includes(tema)))
         && (!des || it.des.some((t) => t.includes(des)))
         && (!cor || it.cor === cor);   // data-cor só vem preenchido nos selos da coleção
       it.li.hidden = !ok;
@@ -70,8 +75,13 @@
     campos[k].addEventListener("change", aplica);
     campos[k].addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(aplica, 200); });
   }
+  if (soColecao) soColecao.addEventListener("click", () => {
+    soColecao.setAttribute("aria-checked", String(!colecaoLigada()));
+    aplica();
+  });
   limpar.addEventListener("click", () => {
     for (const [k, el] of Object.entries(campos)) el.value = k === "ordem" ? "antigo" : "";
+    if (soColecao) soColecao.setAttribute("aria-checked", "false");
     aplica();
   });
   aplica();
