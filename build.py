@@ -267,7 +267,7 @@ def filtro_cor(selos):
     opc = "".join(f'<option value="{c}" data-hex="{HEX_COR[c]}"{"" if c in tem else " disabled"}>{c}</option>'
                   for c in CORES)
     return f"""    <label><span>Cor</span>
-      <select id="f-cor"><option value="">Todas</option>{opc}</select></label>
+      <span class="campo-lista"><select id="f-cor"><option value="">Todas</option>{opc}</select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
 """
 
 
@@ -416,7 +416,7 @@ def pagina_arquivo(selos, anos, css, js):
         <option value="alfa">Ordem alfabética</option>
       </select></label>
     <label><span>Ano</span>
-      <select id="f-ano"><option value="">Todos</option>{opc_anos}</select></label>
+      <span class="campo-lista"><select id="f-ano"><option value="">Todos</option>{opc_anos}</select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
 {filtro_cor(selos)}    <label><span>Tema</span>
       <span class="campo-lista"><select id="f-tema"><option value="">Todos</option></select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
     <label><span>Designer</span>

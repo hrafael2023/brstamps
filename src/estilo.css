@@ -124,7 +124,7 @@ button { font: inherit; color: inherit; }
 }
 /* Tema e Designer: × para voltar a "Todos" quando há um valor (no lugar da seta) */
 .campo-lista { position: relative; display: block; }
-.campo-lista.tem-valor select, .campo-lista.tem-valor .combo-botao { background-image: none; }
+.campo-lista.tem-valor select, .campo-lista.tem-valor .combo-botao, .campo-lista.tem-valor .combo-cor-botao { background-image: none; }
 .limpa-campo {
   position: absolute; right: 0; top: 50%; transform: translateY(-50%); z-index: 1;
   width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%;

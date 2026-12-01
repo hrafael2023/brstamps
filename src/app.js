@@ -295,6 +295,8 @@
   sel.addEventListener("opcoes", filtraItens);
 
   function mostra() {
+    const embrulho = sel.closest(".campo-lista");
+    if (embrulho) embrulho.classList.toggle("tem-valor", !!sel.value);   // × no lugar da seta
     const o = opcoes.find((x) => x.value === sel.value);
     botao.innerHTML = o ? `<i style="--c:${o.dataset.hex}"></i><span class="vh">${o.value}</span>` : "Todas";
     botao.title = o ? o.value : "";
