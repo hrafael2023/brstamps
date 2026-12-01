@@ -297,45 +297,38 @@ def pagina_ano(ano, selos, anos, css, js):
                   secao="arquivo")
 
 
-def pagina_inicio(por_ano, css):
-    todos = [s for v in por_ano.values() for s in v]
-    n_meu = sum("meu" in s for s in todos)
-    decadas = []
-    for d in range(1900, 2001, 10):
-        celulas = []
-        for a in range(d, min(d + 10, 2001)):
-            ss = por_ano.get(a, [])
-            if ss:
-                m = sum("meu" in s for s in ss)
-                extra = f' · <em>{m} na coleção</em>' if m else ""
-                celulas.append(f'<li><a href="{BASE}/ano/{a}/"><b>{a}</b><span>{plural(len(ss), "selo", "selos")}{extra}</span></a></li>')
-            else:
-                celulas.append(f'<li class="vazio"><a aria-disabled="true"><b>{a}</b><span>sem emissões</span></a></li>')
-        decadas.append(f'<section class="decada"><h2>{d}s</h2><ul class="anos">{"".join(celulas)}</ul></section>')
-    # (formata milhar com ponto sem afetar o resto do HTML)
+def pagina_inicio(selos, colecoes, textos, por_rhm, css):
+    n_meu = sum("meu" in s for s in selos)
     fmt = lambda n: f"{n:,}".replace(",", ".")
     corpo = f"""
 <section class="capa">
   <div>
     <p class="rotulo">Brasil · 1900–2000</p>
-    <h1 style="font-size:clamp(44px,7vw,96px);letter-spacing:-.045em">Selos comemorativos<br>e aéreos</h1>
-    <p class="sub">Um catálogo visual, ano a ano. As imagens em cinza são referências; as coloridas já estão na coleção.</p>
+    <h1 class="h1-medio">Selos comemorativos<br>e aéreos</h1>
+    <p class="sub">Um arquivo visual dos selos do Brasil. As imagens em cinza são referências; as coloridas já estão na coleção.</p>
     <form class="busca-grande" action="{BASE}/arquivo/" role="search">
       <input type="search" name="q" placeholder="Título, ano, RHM, tema ou desenhista" aria-label="Buscar selos" autocomplete="off">
       <button type="submit">Buscar</button>
     </form>
   </div>
 </section>
-<div class="numeros" style="margin-bottom:48px">
-  <div><b>{fmt(len(todos))}</b><span>selos catalogados</span></div>
-  <div><b>{fmt(sum(s['tipo'] == 'comemorativo' for s in todos))}</b><span>comemorativos</span></div>
-  <div><b>{fmt(sum(s['tipo'] == 'aereo' for s in todos))}</b><span>aéreos</span></div>
+<div class="numeros">
+  <div><b>{fmt(len(selos))}</b><span>selos catalogados</span></div>
+  <div><b>{fmt(sum(s['tipo'] == 'comemorativo' for s in selos))}</b><span>comemorativos</span></div>
+  <div><b>{fmt(sum(s['tipo'] == 'aereo' for s in selos))}</b><span>aéreos</span></div>
   <div><b>{fmt(n_meu)}</b><span>na coleção</span></div>
 </div>
-{''.join(decadas)}
+<section class="bloco-home">
+  <header class="bloco-topo"><h2>Coleções</h2><a href="{BASE}/colecoes/">Ver todas →</a></header>
+  {cartoes_colecoes(colecoes[:3])}
+</section>
+<section class="bloco-home">
+  <header class="bloco-topo"><h2>Textos</h2><a href="{BASE}/textos/">Ver todos →</a></header>
+  {itens_textos(textos[:3], por_rhm)}
+</section>
 """
     return pagina(f"{NOME} · Selos comemorativos e aéreos do Brasil",
-                  "Catálogo visual dos selos comemorativos e aéreos do Brasil de 1900 a 2000, ano a ano.",
+                  "Arquivo visual dos selos comemorativos e aéreos do Brasil de 1900 a 2000: busca, coleções e textos.",
                   "/", corpo, css)
 
 
@@ -565,16 +558,16 @@ def capa_img(meta, selos_lista, por_rhm):
     return s
 
 
-def pagina_colecoes(colecoes, css):
-    if colecoes:
-        cards = []
-        for meta, selos_c, capa in colecoes:
-            n_meu = sum("meu" in s for s in selos_c)
-            img = ""
-            if capa:
-                rw, rh, _ = escala(capa)
-                img = f'<span class="selo-img" style="--rw:{rw:.2f}%;--rh:{rh:.2f}%">{img_tag(capa)}</span>'
-            cards.append(f"""<li><a class="cartao-colecao {'tem' if capa and 'meu' in capa else 'falta'}" href="{BASE}/colecoes/{meta['slug']}/">
+def cartoes_colecoes(colecoes):
+    """<ul> com os cartões das coleções (página de Coleções e home)."""
+    cards = []
+    for meta, selos_c, capa in colecoes:
+        n_meu = sum("meu" in s for s in selos_c)
+        img = ""
+        if capa:
+            rw, rh, _ = escala(capa)
+            img = f'<span class="selo-img" style="--rw:{rw:.2f}%;--rh:{rh:.2f}%">{img_tag(capa)}</span>'
+        cards.append(f"""<li><a class="cartao-colecao {'tem' if capa and 'meu' in capa else 'falta'}" href="{BASE}/colecoes/{meta['slug']}/">
   {img}
   <span class="cartao-colecao-info">
     <span class="rotulo">{plural(len(selos_c), 'selo', 'selos')} · {n_meu} na coleção</span>
@@ -582,16 +575,19 @@ def pagina_colecoes(colecoes, css):
     {f'<span class="cartao-colecao-desc">{e(meta["descricao"])}</span>' if meta.get('descricao') else ''}
   </span>
 </a></li>""")
-        lista = f'<ul class="colecoes">{"".join(cards)}</ul>'
-    else:
-        lista = '<p class="vazio-msg">Nenhuma coleção publicada ainda.</p>'
+    if not cards:
+        return '<p class="vazio-msg">Nenhuma coleção publicada ainda.</p>'
+    return f'<ul class="colecoes">{"".join(cards)}</ul>'
+
+
+def pagina_colecoes(colecoes, css):
     corpo = f"""
 <section class="capa"><div>
   <p class="rotulo">Coleções</p>
   <h1 class="h1-medio">Coleções temáticas</h1>
   <p class="sub">Recortes do arquivo por tema, época ou história.</p>
 </div></section>
-{lista}
+{cartoes_colecoes(colecoes)}
 """
     return pagina(f"Coleções · {NOME}", "Coleções temáticas de selos comemorativos e aéreos do Brasil.",
                   "/colecoes/", corpo, css, secao="colecoes")
@@ -632,16 +628,16 @@ def pagina_colecao(meta, corpo_md, selos_c, por_rhm, avisos, css, js):
                   f"/colecoes/{meta['slug']}/", corpo, css, js, secao="colecoes")
 
 
-def pagina_textos(textos, por_rhm, css):
-    if textos:
-        itens = []
-        for meta, _ in textos:
-            capa = por_rhm.get(compacto(meta.get("capa", ""))) if meta.get("capa") else None
-            img = ""
-            if capa:
-                rw, rh, _ = escala(capa)
-                img = f'<span class="selo-img {"tem" if "meu" in capa else "falta"}" style="--rw:{rw:.2f}%;--rh:{rh:.2f}%">{img_tag(capa)}</span>'
-            itens.append(f"""<li><a class="item-texto" href="{BASE}/textos/{meta['slug']}/">
+def itens_textos(textos, por_rhm):
+    """<ul> com as chamadas dos textos (página de Textos e home)."""
+    itens = []
+    for meta, _ in textos:
+        capa = por_rhm.get(compacto(meta.get("capa", ""))) if meta.get("capa") else None
+        img = ""
+        if capa:
+            rw, rh, _ = escala(capa)
+            img = f'<span class="selo-img {"tem" if "meu" in capa else "falta"}" style="--rw:{rw:.2f}%;--rh:{rh:.2f}%">{img_tag(capa)}</span>'
+        itens.append(f"""<li><a class="item-texto" href="{BASE}/textos/{meta['slug']}/">
   {img}
   <span class="item-texto-info">
     <span class="rotulo">{e(data_extenso(meta.get('data', '')))}</span>
@@ -649,16 +645,19 @@ def pagina_textos(textos, por_rhm, css):
     {f'<span class="item-texto-resumo">{e(meta["resumo"])}</span>' if meta.get('resumo') else ''}
   </span>
 </a></li>""")
-        lista = f'<ul class="lista-textos">{"".join(itens)}</ul>'
-    else:
-        lista = '<p class="vazio-msg">Nenhum texto publicado ainda.</p>'
+    if not itens:
+        return '<p class="vazio-msg">Nenhum texto publicado ainda.</p>'
+    return f'<ul class="lista-textos">{"".join(itens)}</ul>'
+
+
+def pagina_textos(textos, por_rhm, css):
     corpo = f"""
 <section class="capa"><div>
   <p class="rotulo">Textos</p>
   <h1 class="h1-medio">Textos</h1>
   <p class="sub">Histórias, contextos e bastidores dos selos e da coleção.</p>
 </div></section>
-{lista}
+{itens_textos(textos, por_rhm)}
 """
     return pagina(f"Textos · {NOME}", "Textos sobre selos comemorativos e aéreos do Brasil.",
                   "/textos/", corpo, css, secao="textos")
@@ -709,7 +708,6 @@ def main():
     shutil.copytree(PUBLIC, DIST)
     css, js, js_ano = asset("estilo.css"), asset("app.js"), asset("ano.js")
 
-    grava(DIST / "index.html", pagina_inicio(por_ano, css))
     for a in anos:
         grava(DIST / "ano" / str(a) / "index.html", pagina_ano(a, por_ano[a], anos, css, [js, js_ano]))
     grava(DIST / "404.html", pagina_404(css))
@@ -730,8 +728,12 @@ def main():
             else:
                 avisos.append(f"colecoes/{meta['slug']}.md: RHM {cod} não encontrado")
         colecoes.append((meta, selos_c, capa_img(meta, selos_c, por_rhm)))
+        if not meta.get("data"):
+            avisos.append(f"colecoes/{meta['slug']}.md: sem 'data' (usada para ordenar)")
         grava(DIST / "colecoes" / meta["slug"] / "index.html",
               pagina_colecao(meta, corpo_md, selos_c, por_rhm, avisos, css, js))
+    # mais recentes primeiro (campo data: AAAA-MM-DD)
+    colecoes.sort(key=lambda c: c[0].get("data", ""), reverse=True)
     grava(DIST / "colecoes" / "index.html", pagina_colecoes(colecoes, css))
 
     textos = sorted(le_pasta("textos"), key=lambda t: t[0].get("data", ""), reverse=True)
@@ -743,6 +745,7 @@ def main():
         arq = CONTEUDO / "paginas" / f"{secao}.md"
         meta, corpo_md = le_md(arq) if arq.exists() else ({"slug": secao}, "Em breve.")
         grava(DIST / secao / "index.html", pagina_simples(secao, meta, corpo_md, por_rhm, avisos, css))
+    grava(DIST / "index.html", pagina_inicio(selos, colecoes, textos, por_rhm, css))
     for a in avisos:
         print("  aviso:", a)
 

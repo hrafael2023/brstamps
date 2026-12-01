@@ -27,6 +27,11 @@ O Colnect cadastra os títulos em inglês. As traduções ficam em
 ser corrigidas à mão. Se surgir um selo sem tradução, ele aparece em inglês e o
 `tools/importar.py` lista os que faltam.
 
+## Home
+
+Busca, números do acervo, as 3 coleções mais recentes e as chamadas dos 3
+textos mais recentes. Os anos ficam no Arquivo.
+
 ## Menu e páginas
 
 | Menu | Endereço | Fonte |
@@ -44,6 +49,7 @@ O nome do arquivo `.md` vira o endereço (`santos-dumont.md` → `/colecoes/sant
 ```markdown
 ---
 titulo: Santos Dumont
+data: 2026-11-30
 descricao: O inventor nos selos brasileiros, do dirigível ao 14 Bis.
 capa: C-271
 selos:
@@ -54,7 +60,8 @@ selos:
 Texto de abertura (opcional), em Markdown.
 ```
 
-`selos` é a lista de números RHM, na ordem em que devem aparecer (também
+`data` (AAAA-MM-DD) define a ordem: as coleções mais recentes aparecem
+primeiro, e a home mostra as 3 últimas. `selos` é a lista de números RHM, na ordem em que devem aparecer (também
 aceita `selos: A-18, A-20, C-270`). `capa` é opcional; sem ela, usa o primeiro
 selo que já está na coleção.
 
@@ -74,7 +81,8 @@ listas com "- ", citações com "> ".
 {{selos C-91 C-92 A-20}} ← vários lado a lado
 ```
 
-Os textos aparecem do mais recente para o mais antigo (campo `data`).
+Os textos aparecem do mais recente para o mais antigo (campo `data`); a home
+mostra as chamadas dos 3 últimos.
 Um RHM que não existir é avisado ao rodar `python3 build.py`.
 
 ## Busca
