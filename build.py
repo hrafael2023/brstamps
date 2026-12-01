@@ -198,7 +198,7 @@ def cartao(s, i, mostra_ano=False):
     dados = (f'data-tipo="{s["tipo"]}" data-data="{e(s["data"])}" data-titulo="{e(s["titulo"])}" '
              f'data-temas="{e("|".join(s["temas"]))}" data-des="{e("|".join(s["desenhistas"]))}" '
              f'data-cor="{e(s.get("cor", "") if "meu" in s else "")}"')
-    return f"""<li {dados}><button class="selo {'tem' if tem else 'falta'}" type="button" data-i="{i}" aria-haspopup="dialog">
+    return f"""<li {dados}><button class="selo {'tem' if tem else 'falta'}" type="button" data-slug="{e(s['slug'])}" aria-haspopup="dialog">
   <span class="selo-img" style="--rw:{rw:.2f}%;--rh:{rh:.2f}%">{img_tag(s, eager=i < 4)}</span>
   <span class="selo-info">
     <span class="selo-meta"><span class="selo-rhm">{e('RHM ' + s['rhm']) if s['rhm'] else '—'}</span><span class="selo-tipo">{TIPOS[s['tipo']] + (f' · {s["ano"]}' if mostra_ano else '')}</span></span>
@@ -442,6 +442,7 @@ def pagina_arquivo(selos, anos, css, js):
 </div>
 <ul class="grade" id="resultados"></ul>
 <nav class="paginas" id="paginas" aria-label="Páginas" hidden></nav>
+{FICHA.replace('<dialog class="ficha"', f'<dialog class="ficha" data-fichas="{BASE}/arquivo/fichas.json"', 1)}
 """
     return pagina(f"Arquivo · {NOME}", f"Todos os selos {DESC_TIPOS} do Brasil, 1900–2000: busca por título, ano, RHM, tema ou designer.",
                   "/arquivo/", corpo, css, js, secao="arquivo")
@@ -843,6 +844,8 @@ def main():
         grava(DIST / "ano" / str(a) / "index.html", pagina_ano(a, por_ano[a], anos, css, [js, js_ano]))
     grava(DIST / "404.html", pagina_404(css))
     grava(DIST / "arquivo" / "indice.json", indice_busca(selos))
+    # fichas completas para o detalhe no Arquivo (carregado só quando abre a 1ª ficha)
+    grava(DIST / "arquivo" / "fichas.json", json.dumps([dados_modal(s) for s in selos], ensure_ascii=False, separators=(",", ":")))
     grava(DIST / "arquivo" / "index.html", pagina_arquivo(selos, anos, css, [js, asset("busca.js")]))
     grava(DIST / "busca" / "index.html", redireciona("/arquivo/"))
 

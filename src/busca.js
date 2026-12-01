@@ -39,6 +39,7 @@
       $("l-desenhistas").innerHTML = ix.desenhistas.map((t) => `<option value="${esc(t)}">`).join("");
       lerEndereco();
       aplica("inicio");
+      if (window.brstampsAbreFicha) window.brstampsAbreFicha();   // link com #selo: abre a ficha
       if (location.search) rolaParaBusca();   // chegou com busca/filtro (ex.: busca da home)
     })
     .catch(() => { total.textContent = "Não foi possível carregar a busca."; });
@@ -60,11 +61,14 @@
     limpar.hidden = !p.toString();
     if (pagina > 1) p.set("p", pagina);
     const qs = p.toString();
-    history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
+    history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
   }
 
   // ---- filtro e ordem
   // leva o campo de busca para o topo da tela (abaixo do cabeçalho fixo), escondendo a capa
+  // a ficha (app.js) navega por TODOS os resultados da busca, não só pela página atual
+  window.brstampsOrdem = () => resultado.map((s) => s.slug);
+
   function rolaParaBusca() {
     const alvo = document.querySelector(".filtros");
     if (!alvo) return;
@@ -113,7 +117,7 @@
     const rw = (s.mm[0] * k * 100).toFixed(2), rh = (s.mm[1] * k * 100).toFixed(2);
     const srcset = s.srcset ? ` srcset="${s.srcset}" sizes="(min-width: 1100px) 240px, (min-width: 800px) 24vw, 36vw"` : "";
     const autor = s.desenhistas.join(", ");
-    return `<li><a class="selo ${s.meu ? "tem" : "falta"}" href="${BASE}/ano/${s.ano}/#${s.slug}">
+    return `<li><a class="selo ${s.meu ? "tem" : "falta"}" href="${BASE}/ano/${s.ano}/#${s.slug}" data-slug="${s.slug}" aria-haspopup="dialog">
   <span class="selo-img" style="--rw:${rw}%;--rh:${rh}%"><img src="${s.img}"${srcset} width="${s.w}" height="${s.h}" alt="${esc(s.titulo)}" loading="lazy" decoding="async"></span>
   <span class="selo-info">
     <span class="selo-meta"><span class="selo-rhm">${s.rhm ? "RHM " + esc(s.rhm) : "—"}</span><span class="selo-tipo">${TIPOS[s.tipo]} · ${s.ano}</span></span>

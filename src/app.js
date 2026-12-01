@@ -37,28 +37,41 @@
   });
 })();
 (() => {
-  const dados = document.getElementById("dados");
+  // ---------- ficha do selo (modal)
+  // Dados: no ano e nas coleções vêm na página (#dados); no Arquivo, de fichas.json (carregado na 1ª abertura).
+  // Navegação: segue a lista que está na tela (filtros e ordem); no Arquivo, todos os resultados da busca.
   const dlg = document.querySelector("dialog.ficha");
-  if (!dados || !dlg) return;
-  const selos = JSON.parse(dados.textContent);
-  const porSlug = new Map(selos.map((s, i) => [s.slug, i]));
+  if (!dlg) return;
+  const dadosEl = document.getElementById("dados");
+  const urlFichas = dlg.dataset.fichas || "";
+  const selos = new Map();
+  if (dadosEl) JSON.parse(dadosEl.textContent).forEach((s) => selos.set(s.slug, s));
+  let carregando = null;
+  const carrega = () => {
+    if (!urlFichas) return Promise.resolve();
+    return carregando || (carregando = fetch(urlFichas).then((r) => r.json())
+      .then((lista) => lista.forEach((s) => selos.set(s.slug, s))));
+  };
   const $ = (sel) => dlg.querySelector(sel);
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  let atual = -1;
-  let origem = null; // botão que abriu (para devolver o foco)
+  let atual = null;
+  let origem = null; // cartão que abriu (para devolver o foco)
 
-  // ordem dos cartões visíveis na tela (respeita filtros e ordenação)
-  const visiveis = () => [...document.querySelectorAll(".grade > li:not([hidden]) button.selo")].map((b) => +b.dataset.i);
+  // ordem da navegação: a busca do Arquivo informa a sua; senão, os cartões visíveis na tela
+  const ordem = () => (typeof window.brstampsOrdem === "function"
+    ? window.brstampsOrdem()
+    : [...document.querySelectorAll(".grade > li:not([hidden]) .selo[data-slug]")].map((b) => b.dataset.slug));
+
   function passo(d) {
-    const o = visiveis();
-    if (!o.length) return;
-    const p = o.indexOf(atual);
-    mostra(o[((p < 0 ? 0 : p + d) + o.length) % o.length]);
+    const o = ordem(), p = o.indexOf(atual), n = p + d;
+    if (p < 0 || n < 0 || n >= o.length) return;   // sem loop: para no primeiro e no último
+    mostra(o[n]);
   }
 
-  function mostra(i) {
-    atual = (i + selos.length) % selos.length;
-    const s = selos[atual];
+  function mostra(slug) {
+    const s = selos.get(slug);
+    if (!s) return;
+    atual = slug;
     dlg.classList.toggle("tem", !!s.meu);
     dlg.classList.toggle("falta", !s.meu);
     const img = $(".ficha-img img");
@@ -78,17 +91,19 @@
     $(".ficha-rotulo").textContent = [s.rhm ? "RHM " + s.rhm : null, s.tipo, s.ano].filter(Boolean).join(" · ");
     $(".ficha-topo h2").textContent = s.titulo;
     $(".ficha-dados").innerHTML = s.ficha.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
-    const o = visiveis(), pos = o.indexOf(atual);
-    $(".ficha-contador").textContent = pos < 0 ? `${atual + 1} de ${selos.length}` : `${pos + 1} de ${o.length}`;
+    const o = ordem(), pos = o.indexOf(slug);
+    $(".ficha-contador").textContent = pos < 0 ? "" : `${(pos + 1).toLocaleString("pt-BR")} de ${o.length.toLocaleString("pt-BR")}`;
+    $(".ficha-ant").disabled = pos <= 0;
+    $(".ficha-prox").disabled = pos < 0 || pos >= o.length - 1;
     // ao trocar de selo, volta o conteúdo para o topo
     $(".ficha-conteudo").scrollTop = 0;
     $(".ficha-corpo").scrollTop = 0;
-    history.replaceState(null, "", "#" + s.slug);
+    history.replaceState(null, "", location.pathname + location.search + "#" + slug);
   }
 
   // na ficha, o modo tamanho real usa a mesma escala da grade
   function escalaFicha() {
-    const s = selos[atual];
+    const s = selos.get(atual);
     const img = $(".ficha-img img");
     if (!s || document.documentElement.classList.contains("ajustado") || !s.mm) {
       img.style.cssText = "";
@@ -104,9 +119,11 @@
   window.addEventListener("resize", () => dlg.open && escalaFicha());
   document.addEventListener("escala", () => dlg.open && escalaFicha());
 
-  function abre(i, botao) {
-    origem = botao || null;
-    mostra(i);
+  async function abre(slug, cartao) {
+    await carrega();
+    if (!selos.has(slug)) return;
+    origem = cartao || null;
+    mostra(slug);
     if (!dlg.open) dlg.showModal();
     escalaFicha();       // mede a caixa depois de aberta
   }
@@ -117,12 +134,15 @@
 
   dlg.addEventListener("close", () => {
     history.replaceState(null, "", location.pathname + location.search);
-    if (origem) origem.focus();
+    if (origem && document.contains(origem)) origem.focus({ preventScroll: true });
   });
 
   document.addEventListener("click", (e) => {
-    const b = e.target.closest("button.selo");
-    if (b) abre(+b.dataset.i, b);
+    const b = e.target.closest(".selo[data-slug]");
+    if (!b || dlg.contains(b)) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;   // abrir em nova aba continua valendo
+    e.preventDefault();
+    abre(b.dataset.slug, b);
   });
   $(".ficha-fechar").addEventListener("click", fecha);
   $(".ficha-ant").addEventListener("click", () => passo(-1));
@@ -145,15 +165,15 @@
     if (Math.abs(dx) > 60 && Math.abs(dx) > 1.5 * Math.abs(dy)) passo(dx < 0 ? 1 : -1);
   }, { passive: true });
 
-  // link direto: /ano/1934/#c-92 abre a ficha
+  // link direto: /ano/1934/#c-92 (ou /arquivo/?q=...#c-92) abre a ficha
   function peloEndereco() {
     const alvo = decodeURIComponent(location.hash.slice(1));
-    if (!porSlug.has(alvo)) return;
-    const i = porSlug.get(alvo);
-    if (dlg.open && i === atual) return;
-    abre(i, document.querySelector(`button.selo[data-i="${i}"]`));
+    if (!alvo || (dlg.open && alvo === atual)) return;
+    if (!urlFichas && !selos.has(alvo)) return;
+    abre(alvo, document.querySelector(`.selo[data-slug="${CSS.escape(alvo)}"]`));
   }
   window.addEventListener("hashchange", peloEndereco);
+  window.brstampsAbreFicha = peloEndereco;   // a busca do Arquivo chama depois de montar a lista
   peloEndereco();
 })();
 (() => {
