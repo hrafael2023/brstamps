@@ -62,3 +62,8 @@ li.sel .marca { background:var(--ok); border-color:var(--ok); color:#fff; }
 .estrela.ativa, .estrela:hover { color:#d9a400; }
 @media (max-width: 900px) { .app { grid-template-columns: 1fr; } .painel { position:static; height:auto; } }
 .btn.claro.girando::before { border-color:rgba(0,0,0,.15); border-top-color:var(--ink); }
+
+/* versão publicada (rodapé) */
+.versao-admin { margin: 0; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.config .versao-admin { margin-top: 40px; }
+.rodape-admin { padding: 18px 22px 24px; }

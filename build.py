@@ -758,6 +758,7 @@ def pagina_admin(css, js):
   <label>Token<input id="cfg-token" type="password" autocomplete="off" placeholder="github_pat_…"></label>
   <p><button class="btn" id="cfg-salvar">Entrar</button></p>
   <p class="status" id="cfg-status"></p>
+  <p class="versao-admin" title="Versão publicada (commit {VERSAO_COMPLETA})">Versão {VERSAO}</p>
 </section>
 
 <div class="app" id="app" hidden>
@@ -805,6 +806,7 @@ def pagina_admin(css, js):
       <div class="btns"><button class="btn" id="b-publicar">Publicar coleção</button></div>
       <div class="status" id="st-salvar"></div>
     </section>
+    <footer class="rodape-admin"><p class="versao-admin" title="Versão publicada (commit {VERSAO_COMPLETA})">Versão {VERSAO}</p></footer>
   </aside>
 
   <main>
