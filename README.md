@@ -27,10 +27,60 @@ O Colnect cadastra os títulos em inglês. As traduções ficam em
 ser corrigidas à mão. Se surgir um selo sem tradução, ele aparece em inglês e o
 `tools/importar.py` lista os que faltam.
 
+## Menu e páginas
+
+| Menu | Endereço | Fonte |
+|---|---|---|
+| Arquivo | `/arquivo/` (+ `/ano/AAAA/`) | `data/selos.json` |
+| Coleções | `/colecoes/` e `/colecoes/<arquivo>/` | `conteudo/colecoes/*.md` |
+| Textos | `/textos/` e `/textos/<arquivo>/` | `conteudo/textos/*.md` |
+| Sobre | `/sobre/` | `conteudo/paginas/sobre.md` |
+| Contato | `/contato/` | `conteudo/paginas/contato.md` |
+
+O nome do arquivo `.md` vira o endereço (`santos-dumont.md` → `/colecoes/santos-dumont/`).
+
+### Nova coleção — `conteudo/colecoes/<nome>.md`
+
+```markdown
+---
+titulo: Santos Dumont
+descricao: O inventor nos selos brasileiros, do dirigível ao 14 Bis.
+capa: C-271
+selos:
+  - A-18
+  - A-20
+  - C-270
+---
+Texto de abertura (opcional), em Markdown.
+```
+
+`selos` é a lista de números RHM, na ordem em que devem aparecer (também
+aceita `selos: A-18, A-20, C-270`). `capa` é opcional; sem ela, usa o primeiro
+selo que já está na coleção.
+
+### Novo texto — `conteudo/textos/<nome>.md`
+
+```markdown
+---
+titulo: Sobre este arquivo
+data: 2026-11-30
+resumo: Uma frase que aparece na lista de textos.
+capa: C-92
+---
+Texto em Markdown: ## subtítulo, **negrito**, *itálico*, [link](/arquivo/),
+listas com "- ", citações com "> ".
+
+{{selo C-92}}            ← um selo no meio do texto
+{{selos C-91 C-92 A-20}} ← vários lado a lado
+```
+
+Os textos aparecem do mais recente para o mais antigo (campo `data`).
+Um RHM que não existir é avisado ao rodar `python3 build.py`.
+
 ## Busca
 
 Campo no topo de todas as páginas e em destaque na home; resultados em
-`/busca/` (título, ano, RHM, tema, desenhista; sem diferença de acento ou
+`/arquivo/` (título, ano, RHM, tema, desenhista; sem diferença de acento ou
 maiúscula), com ordenação (mais antigo, mais recente, alfabética) e filtros
 (ano, emissão, tema, desenhista). Tudo fica no endereço, ex.:
 `/busca/?q=santos dumont&emissao=aereo`. O índice (`busca/indice.json`) é

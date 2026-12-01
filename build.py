@@ -13,6 +13,7 @@ import hashlib
 import html
 import json
 import os
+import re
 import shutil
 from collections import defaultdict
 from pathlib import Path
@@ -73,7 +74,18 @@ def plural(n, um, varios):
 
 
 # ------------------------------------------------------------------ html
-def pagina(titulo, descricao, caminho, corpo, css, js=None, nav=""):
+MENU = [("arquivo", "Arquivo", "/arquivo/"), ("colecoes", "Coleções", "/colecoes/"),
+        ("textos", "Textos", "/textos/"), ("sobre", "Sobre", "/sobre/"),
+        ("contato", "Contato", "/contato/")]
+
+
+def menu(secao):
+    atual = ' aria-current="page"'
+    return "".join(f'<a href="{BASE}{url}"{atual if chave == secao else ""}>{nome}</a>'
+                   for chave, nome, url in MENU)
+
+
+def pagina(titulo, descricao, caminho, corpo, css, js=None, secao=""):
     canon = f'<link rel="canonical" href="{SITE_URL}{caminho}">' if SITE_URL else ""
     og = (f'<meta property="og:url" content="{SITE_URL}{caminho}">' if SITE_URL else "")
     scripts = [js] if isinstance(js, str) else (js or [])
@@ -102,10 +114,14 @@ def pagina(titulo, descricao, caminho, corpo, css, js=None, nav=""):
 <body data-base="{BASE}">
 <header class="topo"><div class="wrap">
   <a class="marca" href="{BASE}/"><svg class="marca-icone" viewBox="0 0 30 30" aria-hidden="true"><path fill="#16201e" d="M3 3h24v24H3z"/><g fill="#fff"><circle cx="7" cy="3" r="1.4"/><circle cx="7" cy="27" r="1.4"/><circle cx="3" cy="7" r="1.4"/><circle cx="27" cy="7" r="1.4"/><circle cx="11" cy="3" r="1.4"/><circle cx="11" cy="27" r="1.4"/><circle cx="3" cy="11" r="1.4"/><circle cx="27" cy="11" r="1.4"/><circle cx="15" cy="3" r="1.4"/><circle cx="15" cy="27" r="1.4"/><circle cx="3" cy="15" r="1.4"/><circle cx="27" cy="15" r="1.4"/><circle cx="19" cy="3" r="1.4"/><circle cx="19" cy="27" r="1.4"/><circle cx="3" cy="19" r="1.4"/><circle cx="27" cy="19" r="1.4"/><circle cx="23" cy="3" r="1.4"/><circle cx="23" cy="27" r="1.4"/><circle cx="3" cy="23" r="1.4"/><circle cx="27" cy="23" r="1.4"/></g><text x="15" y="19.5" fill="#fff" font-family="Arial,sans-serif" font-weight="700" font-size="10" text-anchor="middle">BR</text></svg><span class="marca-nome">{NOME}</span></a>
-  <form class="busca-topo" action="{BASE}/busca/" role="search">
+  <nav class="menu" aria-label="Principal">{menu(secao)}</nav>
+  <form class="busca-topo" action="{BASE}/arquivo/" role="search">
     <input type="search" name="q" placeholder="Buscar selos" aria-label="Buscar por título, ano, RHM, tema ou desenhista" autocomplete="off">
   </form>
-  <nav>{nav}</nav>
+  <details class="menu-movel">
+    <summary aria-label="Abrir menu"><span></span><span></span><span></span></summary>
+    <nav aria-label="Principal">{menu(secao)}</nav>
+  </details>
 </div></header>
 <main class="wrap">
 {corpo}
@@ -137,7 +153,7 @@ def img_tag(s, eager=False):
     return ""
 
 
-def cartao(s, i):
+def cartao(s, i, mostra_ano=False):
     tem = "meu" in s
     rw, rh, reduz = escala(s)
     temas = " · ".join(s["temas"])
@@ -147,7 +163,7 @@ def cartao(s, i):
     return f"""<li {dados}><button class="selo {'tem' if tem else 'falta'}" type="button" data-i="{i}" aria-haspopup="dialog">
   <span class="selo-img" style="--rw:{rw:.2f}%;--rh:{rh:.2f}%">{img_tag(s, eager=i < 4)}</span>
   <span class="selo-info">
-    <span class="selo-meta"><span class="selo-rhm">{e('RHM ' + s['rhm']) if s['rhm'] else '—'}</span><span class="selo-tipo">{TIPOS[s['tipo']]}</span></span>
+    <span class="selo-meta"><span class="selo-rhm">{e('RHM ' + s['rhm']) if s['rhm'] else '—'}</span><span class="selo-tipo">{TIPOS[s['tipo']] + (f' · {s["ano"]}' if mostra_ano else '')}</span></span>
     <span class="selo-titulo">{e(s['titulo'])}</span>
     {f'<span class="selo-temas">{e(temas)}</span>' if temas else ''}
     {f'<span class="selo-autor">Desenho: <b>{e(autor)}</b></span>' if autor else ''}
@@ -245,7 +261,7 @@ def pagina_ano(ano, selos, anos, css, js):
     dados = json.dumps([dados_modal(s) for s in selos], ensure_ascii=False,
                        separators=(",", ":")).replace("</", "<\\/")
     corpo = f"""
-<nav class="migalhas" aria-label="Você está em"><a href="{BASE}/">Início</a><span>/</span>{ano}</nav>
+<nav class="migalhas" aria-label="Você está em"><a href="{BASE}/arquivo/">Arquivo</a><span>/</span>{ano}</nav>
 <section class="capa">
   <div>
     <p class="rotulo">Brasil · selos de</p>
@@ -278,7 +294,7 @@ def pagina_ano(ano, selos, anos, css, js):
 """
     desc = f"Selos comemorativos e aéreos do Brasil de {ano}: {len(selos)} emissões com código RHM, temas e desenhistas."
     return pagina(f"{ano} · Selos do Brasil · {NOME}", desc, f"/ano/{ano}/", corpo, css, js,
-                  nav=f'<a href="{BASE}/">Anos</a>')
+                  secao="arquivo")
 
 
 def pagina_inicio(por_ano, css):
@@ -304,7 +320,7 @@ def pagina_inicio(por_ano, css):
     <p class="rotulo">Brasil · 1900–2000</p>
     <h1 style="font-size:clamp(44px,7vw,96px);letter-spacing:-.045em">Selos comemorativos<br>e aéreos</h1>
     <p class="sub">Um catálogo visual, ano a ano. As imagens em cinza são referências; as coloridas já estão na coleção.</p>
-    <form class="busca-grande" action="{BASE}/busca/" role="search">
+    <form class="busca-grande" action="{BASE}/arquivo/" role="search">
       <input type="search" name="q" placeholder="Título, ano, RHM, tema ou desenhista" aria-label="Buscar selos" autocomplete="off">
       <button type="submit">Buscar</button>
     </form>
@@ -320,7 +336,7 @@ def pagina_inicio(por_ano, css):
 """
     return pagina(f"{NOME} · Selos comemorativos e aéreos do Brasil",
                   "Catálogo visual dos selos comemorativos e aéreos do Brasil de 1900 a 2000, ano a ano.",
-                  "/", corpo, css, nav=f'<a href="{BASE}/" aria-current="page">Anos</a>')
+                  "/", corpo, css)
 
 
 def indice_busca(selos):
@@ -347,10 +363,20 @@ def indice_busca(selos):
                        "selos": linhas}, ensure_ascii=False, separators=(",", ":"))
 
 
-def pagina_busca(anos, css, js):
+def pagina_arquivo(selos, anos, css, js):
     opc_anos = "".join(f'<option value="{a}">{a}</option>' for a in anos)
+    faixa = "".join(f'<a href="{BASE}/ano/{a}/">{a}</a>' for a in anos)
+    n_meu = sum("meu" in s for s in selos)
+    fmt = lambda n: f"{n:,}".replace(",", ".")
     corpo = f"""
-<nav class="migalhas" aria-label="Você está em"><a href="{BASE}/">Início</a><span>/</span>Busca</nav>
+<section class="capa">
+  <div>
+    <p class="rotulo">Arquivo · 1900–2000</p>
+    <h1 class="h1-medio">Todos os selos</h1>
+    <p class="sub">{fmt(len(selos))} selos comemorativos e aéreos, {fmt(n_meu)} deles na coleção. Busque, filtre ou entre por ano.</p>
+  </div>
+</section>
+<nav class="anos-faixa" aria-label="Anos">{faixa}</nav>
 <section class="filtros" aria-label="Busca e filtros">
   <form class="filtros-busca" role="search" onsubmit="return false">
     <input type="search" id="f-q" placeholder="Título, ano, RHM, tema ou desenhista" aria-label="Buscar" autocomplete="off">
@@ -389,8 +415,17 @@ def pagina_busca(anos, css, js):
 <ul class="grade" id="resultados"></ul>
 <div id="mais" class="mais" hidden></div>
 """
-    return pagina(f"Busca · {NOME}", "Busque selos comemorativos e aéreos do Brasil por título, ano, RHM, tema ou desenhista.",
-                  "/busca/", corpo, css, js, nav=f'<a href="{BASE}/">Anos</a>')
+    return pagina(f"Arquivo · {NOME}", "Todos os selos comemorativos e aéreos do Brasil, 1900–2000: busca por título, ano, RHM, tema ou desenhista.",
+                  "/arquivo/", corpo, css, js, secao="arquivo")
+
+
+def redireciona(destino):
+    """Página que leva para outro endereço (mantém ?filtros e #ficha)."""
+    return f"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<title>{NOME}</title><meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0; url={BASE}{destino}">
+<script>location.replace("{BASE}{destino}" + location.search + location.hash)</script>
+</head><body><a href="{BASE}{destino}">Continuar</a></body></html>"""
 
 
 def pagina_404(css):
@@ -398,11 +433,267 @@ def pagina_404(css):
 <section class="capa"><div>
   <p class="rotulo">Erro 404</p>
   <h1>Ops.</h1>
-  <p class="sub">Esta página não existe. <a href="BASE/">Voltar para os anos</a>.</p>
+  <p class="sub">Esta página não existe. <a href="BASE/arquivo/">Ir para o arquivo</a>.</p>
 </div></section>
 """
     corpo = corpo.replace('href="BASE/', f'href="{BASE}/')
     return pagina(f"Página não encontrada · {NOME}", "Página não encontrada.", "/404.html", corpo, css)
+
+
+# ------------------------------------------------------------------ conteúdo (Markdown)
+CONTEUDO = RAIZ / "conteudo"
+MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho",
+         "agosto", "setembro", "outubro", "novembro", "dezembro"]
+
+
+def compacto(t):
+    return re.sub(r"[^a-z0-9]", "", str(t).lower())
+
+
+def le_md(arq):
+    """Lê um .md com cabeçalho entre --- (chave: valor; listas com '- item')."""
+    texto = arq.read_text(encoding="utf-8")
+    meta, corpo = {}, texto
+    m = re.match(r"^---\s*\n(.*?)\n---\s*\n?(.*)$", texto, re.S)
+    if m:
+        cab, corpo = m.group(1), m.group(2)
+        chave = None
+        for linha in cab.splitlines():
+            if re.match(r"^\s*-\s+", linha) and chave:
+                meta.setdefault(chave, [])
+                if isinstance(meta[chave], str):
+                    meta[chave] = [meta[chave]] if meta[chave] else []
+                meta[chave].append(re.sub(r"^\s*-\s+", "", linha).strip())
+            elif ":" in linha:
+                chave, valor = linha.split(":", 1)
+                chave = chave.strip().lower()
+                meta[chave] = valor.strip()
+    meta["slug"] = arq.stem
+    return meta, corpo.strip()
+
+
+def lista_rhm(valor):
+    if isinstance(valor, list):
+        itens = valor
+    else:
+        itens = re.split(r"[,\s]+", valor or "")
+    return [i.strip() for i in itens if i.strip()]
+
+
+def data_extenso(iso):
+    try:
+        a, m, d = (int(x) for x in iso.split("-"))
+        return f"{d} de {MESES[m - 1]} de {a}"
+    except Exception:
+        return iso
+
+
+def inline(t):
+    t = e(t, quote=False)
+    t = re.sub(r"!\[([^\]]*)\]\(([^)\s]+)\)", lambda m: f'<img src="{m.group(2)}" alt="{m.group(1)}" loading="lazy">', t)
+    t = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)",
+               lambda m: f'<a href="{(BASE + m.group(2)) if m.group(2).startswith("/") else m.group(2)}">{m.group(1)}</a>', t)
+    t = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
+    t = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"<em>\1</em>", t)
+    t = re.sub(r"`([^`]+)`", r"<code>\1</code>", t)
+    return t
+
+
+def cartao_link(s):
+    """Cartão que leva à página do ano com a ficha aberta (textos)."""
+    rw, rh, _ = escala(s)
+    return f"""<a class="selo {'tem' if 'meu' in s else 'falta'}" href="{BASE}/ano/{s['ano']}/#{s['slug']}">
+  <span class="selo-img" style="--rw:{rw:.2f}%;--rh:{rh:.2f}%">{img_tag(s)}</span>
+  <span class="selo-info">
+    <span class="selo-meta"><span class="selo-rhm">{e('RHM ' + s['rhm']) if s['rhm'] else '—'}</span><span class="selo-tipo">{s['ano']}</span></span>
+    <span class="selo-titulo">{e(s['titulo'])}</span>
+  </span>
+</a>"""
+
+
+def md(texto, por_rhm, avisos, origem):
+    """Markdown simples -> HTML. {{selo C-92}} / {{selos C-91 C-92}} inserem selos."""
+    blocos = re.split(r"\n\s*\n", texto.strip())
+    saida = []
+    for b in blocos:
+        b = b.strip("\n")
+        if not b.strip():
+            continue
+        sc = re.fullmatch(r"\s*\{\{\s*selos?\s+(.+?)\s*\}\}\s*", b, re.S)
+        if sc:
+            cards = []
+            for cod in lista_rhm(sc.group(1)):
+                s = por_rhm.get(compacto(cod))
+                if s:
+                    cards.append(f"<li>{cartao_link(s)}</li>")
+                else:
+                    avisos.append(f"{origem}: RHM {cod} não encontrado")
+            if cards:
+                saida.append(f'<ul class="selos-texto n{min(len(cards), 4)}">{"".join(cards)}</ul>')
+            continue
+        m = re.match(r"^(#{1,4})\s+(.*)$", b)
+        if m and "\n" not in b:
+            n = min(len(m.group(1)) + 1, 4)          # # vira h2 (o h1 é o título)
+            saida.append(f"<h{n}>{inline(m.group(2))}</h{n}>")
+        elif re.fullmatch(r"\s*(-{3,}|\*{3,})\s*", b):
+            saida.append("<hr>")
+        elif all(re.match(r"^\s*>", l) for l in b.splitlines()):
+            q = " ".join(re.sub(r"^\s*>\s?", "", l) for l in b.splitlines())
+            saida.append(f"<blockquote><p>{inline(q)}</p></blockquote>")
+        elif all(re.match(r"^\s*[-*]\s+", l) for l in b.splitlines()):
+            itens = "".join("<li>" + inline(re.sub(r"^\s*[-*]\s+", "", l)) + "</li>" for l in b.splitlines())
+            saida.append(f"<ul>{itens}</ul>")
+        elif all(re.match(r"^\s*\d+[.)]\s+", l) for l in b.splitlines()):
+            itens = "".join("<li>" + inline(re.sub(r"^\s*\d+[.)]\s+", "", l)) + "</li>" for l in b.splitlines())
+            saida.append(f"<ol>{itens}</ol>")
+        else:
+            # linhas seguidas = um parágrafo; dois espaços no fim da linha = quebra
+            partes = re.split(r" {2,}\n", b)
+            saida.append("<p>" + "<br>".join(inline(" ".join(x.split())) for x in partes) + "</p>")
+    return "\n".join(saida)
+
+
+def le_pasta(nome):
+    pasta = CONTEUDO / nome
+    return [le_md(a) for a in sorted(pasta.glob("*.md"))] if pasta.exists() else []
+
+
+def capa_img(meta, selos_lista, por_rhm):
+    s = por_rhm.get(compacto(meta.get("capa", ""))) if meta.get("capa") else None
+    if not s:
+        s = next((x for x in selos_lista if "meu" in x), selos_lista[0] if selos_lista else None)
+    return s
+
+
+def pagina_colecoes(colecoes, css):
+    if colecoes:
+        cards = []
+        for meta, selos_c, capa in colecoes:
+            n_meu = sum("meu" in s for s in selos_c)
+            img = ""
+            if capa:
+                rw, rh, _ = escala(capa)
+                img = f'<span class="selo-img" style="--rw:{rw:.2f}%;--rh:{rh:.2f}%">{img_tag(capa)}</span>'
+            cards.append(f"""<li><a class="cartao-colecao {'tem' if capa and 'meu' in capa else 'falta'}" href="{BASE}/colecoes/{meta['slug']}/">
+  {img}
+  <span class="cartao-colecao-info">
+    <span class="rotulo">{plural(len(selos_c), 'selo', 'selos')} · {n_meu} na coleção</span>
+    <span class="cartao-colecao-titulo">{e(meta.get('titulo', meta['slug']))}</span>
+    {f'<span class="cartao-colecao-desc">{e(meta["descricao"])}</span>' if meta.get('descricao') else ''}
+  </span>
+</a></li>""")
+        lista = f'<ul class="colecoes">{"".join(cards)}</ul>'
+    else:
+        lista = '<p class="vazio-msg">Nenhuma coleção publicada ainda.</p>'
+    corpo = f"""
+<section class="capa"><div>
+  <p class="rotulo">Coleções</p>
+  <h1 class="h1-medio">Coleções temáticas</h1>
+  <p class="sub">Recortes do arquivo por tema, época ou história.</p>
+</div></section>
+{lista}
+"""
+    return pagina(f"Coleções · {NOME}", "Coleções temáticas de selos comemorativos e aéreos do Brasil.",
+                  "/colecoes/", corpo, css, secao="colecoes")
+
+
+def pagina_colecao(meta, corpo_md, selos_c, por_rhm, avisos, css, js):
+    titulo = meta.get("titulo", meta["slug"])
+    n_meu = sum("meu" in s for s in selos_c)
+    texto = md(corpo_md, por_rhm, avisos, f"colecoes/{meta['slug']}.md") if corpo_md else ""
+    dados = json.dumps([dados_modal(s) for s in selos_c], ensure_ascii=False,
+                       separators=(",", ":")).replace("</", "<\\/")
+    corpo = f"""
+<nav class="migalhas" aria-label="Você está em"><a href="{BASE}/colecoes/">Coleções</a><span>/</span>{e(titulo)}</nav>
+<section class="capa"><div>
+  <p class="rotulo">Coleção</p>
+  <h1 class="h1-medio">{e(titulo)}</h1>
+  {f'<p class="sub">{e(meta["descricao"])}</p>' if meta.get('descricao') else ''}
+</div></section>
+<div class="numeros numeros-2">
+  <div><b>{len(selos_c)}</b><span>selos</span></div>
+  <div><b>{n_meu}</b><span>na coleção</span></div>
+</div>
+{f'<div class="texto texto-colecao">{texto}</div>' if texto else ''}
+<div class="vista">
+  <p class="resultado-total">{plural(len(selos_c), 'selo', 'selos')}</p>
+  <button type="button" class="chave" role="switch" aria-checked="true" id="chave-escala">
+    <span class="chave-trilho" aria-hidden="true"><span class="chave-botao"></span></span>
+    <span class="chave-rotulo">Tamanho real</span>
+  </button>
+</div>
+<ul class="grade">
+{''.join(cartao(s, i, mostra_ano=True) for i, s in enumerate(selos_c))}
+</ul>
+{FICHA}
+<script id="dados" type="application/json">{dados}</script>
+"""
+    return pagina(f"{titulo} · Coleções · {NOME}", meta.get("descricao") or f"Coleção {titulo}: {len(selos_c)} selos.",
+                  f"/colecoes/{meta['slug']}/", corpo, css, js, secao="colecoes")
+
+
+def pagina_textos(textos, por_rhm, css):
+    if textos:
+        itens = []
+        for meta, _ in textos:
+            capa = por_rhm.get(compacto(meta.get("capa", ""))) if meta.get("capa") else None
+            img = ""
+            if capa:
+                rw, rh, _ = escala(capa)
+                img = f'<span class="selo-img {"tem" if "meu" in capa else "falta"}" style="--rw:{rw:.2f}%;--rh:{rh:.2f}%">{img_tag(capa)}</span>'
+            itens.append(f"""<li><a class="item-texto" href="{BASE}/textos/{meta['slug']}/">
+  {img}
+  <span class="item-texto-info">
+    <span class="rotulo">{e(data_extenso(meta.get('data', '')))}</span>
+    <span class="item-texto-titulo">{e(meta.get('titulo', meta['slug']))}</span>
+    {f'<span class="item-texto-resumo">{e(meta["resumo"])}</span>' if meta.get('resumo') else ''}
+  </span>
+</a></li>""")
+        lista = f'<ul class="lista-textos">{"".join(itens)}</ul>'
+    else:
+        lista = '<p class="vazio-msg">Nenhum texto publicado ainda.</p>'
+    corpo = f"""
+<section class="capa"><div>
+  <p class="rotulo">Textos</p>
+  <h1 class="h1-medio">Textos</h1>
+  <p class="sub">Histórias, contextos e bastidores dos selos e da coleção.</p>
+</div></section>
+{lista}
+"""
+    return pagina(f"Textos · {NOME}", "Textos sobre selos comemorativos e aéreos do Brasil.",
+                  "/textos/", corpo, css, secao="textos")
+
+
+def pagina_texto(meta, corpo_md, por_rhm, avisos, css):
+    titulo = meta.get("titulo", meta["slug"])
+    texto = md(corpo_md, por_rhm, avisos, f"textos/{meta['slug']}.md")
+    corpo = f"""
+<nav class="migalhas" aria-label="Você está em"><a href="{BASE}/textos/">Textos</a><span>/</span>{e(titulo)}</nav>
+<article class="artigo">
+  <header class="artigo-topo">
+    <p class="rotulo">{e(data_extenso(meta.get('data', '')))}</p>
+    <h1>{e(titulo)}</h1>
+    {f'<p class="artigo-resumo">{e(meta["resumo"])}</p>' if meta.get('resumo') else ''}
+  </header>
+  <div class="texto">{texto}</div>
+  <p class="artigo-volta"><a href="{BASE}/textos/">← Todos os textos</a></p>
+</article>
+"""
+    return pagina(f"{titulo} · Textos · {NOME}", meta.get("resumo") or titulo,
+                  f"/textos/{meta['slug']}/", corpo, css, secao="textos")
+
+
+def pagina_simples(secao, meta, corpo_md, por_rhm, avisos, css):
+    titulo = meta.get("titulo", secao.capitalize())
+    texto = md(corpo_md, por_rhm, avisos, f"paginas/{secao}.md")
+    corpo = f"""
+<section class="capa"><div>
+  <p class="rotulo">{e(titulo)}</p>
+  <h1 class="h1-medio">{e(meta.get('chamada', titulo))}</h1>
+</div></section>
+<article class="artigo artigo-pagina"><div class="texto">{texto}</div></article>
+"""
+    return pagina(f"{titulo} · {NOME}", meta.get("descricao") or titulo, f"/{secao}/", corpo, css, secao=secao)
 
 
 # ------------------------------------------------------------------ main
@@ -422,17 +713,51 @@ def main():
     for a in anos:
         grava(DIST / "ano" / str(a) / "index.html", pagina_ano(a, por_ano[a], anos, css, [js, js_ano]))
     grava(DIST / "404.html", pagina_404(css))
-    grava(DIST / "busca" / "indice.json", indice_busca(selos))
-    grava(DIST / "busca" / "index.html", pagina_busca(anos, css, [js, asset("busca.js")]))
+    grava(DIST / "arquivo" / "indice.json", indice_busca(selos))
+    grava(DIST / "arquivo" / "index.html", pagina_arquivo(selos, anos, css, [js, asset("busca.js")]))
+    grava(DIST / "busca" / "index.html", redireciona("/arquivo/"))
+
+    # ---- conteúdo: coleções, textos e páginas
+    por_rhm = {compacto(s["rhm"]): s for s in selos if s["rhm"]}
+    avisos = []
+    colecoes = []
+    for meta, corpo_md in le_pasta("colecoes"):
+        selos_c = []
+        for cod in lista_rhm(meta.get("selos", "")):
+            s = por_rhm.get(compacto(cod))
+            if s:
+                selos_c.append(s)
+            else:
+                avisos.append(f"colecoes/{meta['slug']}.md: RHM {cod} não encontrado")
+        colecoes.append((meta, selos_c, capa_img(meta, selos_c, por_rhm)))
+        grava(DIST / "colecoes" / meta["slug"] / "index.html",
+              pagina_colecao(meta, corpo_md, selos_c, por_rhm, avisos, css, js))
+    grava(DIST / "colecoes" / "index.html", pagina_colecoes(colecoes, css))
+
+    textos = sorted(le_pasta("textos"), key=lambda t: t[0].get("data", ""), reverse=True)
+    for meta, corpo_md in textos:
+        grava(DIST / "textos" / meta["slug"] / "index.html", pagina_texto(meta, corpo_md, por_rhm, avisos, css))
+    grava(DIST / "textos" / "index.html", pagina_textos(textos, por_rhm, css))
+
+    for secao in ("sobre", "contato"):
+        arq = CONTEUDO / "paginas" / f"{secao}.md"
+        meta, corpo_md = le_md(arq) if arq.exists() else ({"slug": secao}, "Em breve.")
+        grava(DIST / secao / "index.html", pagina_simples(secao, meta, corpo_md, por_rhm, avisos, css))
+    for a in avisos:
+        print("  aviso:", a)
 
     if SITE_URL:
-        urls = [f"{SITE_URL}/"] + [f"{SITE_URL}/ano/{a}/" for a in anos]
+        urls = ([f"{SITE_URL}/", f"{SITE_URL}/arquivo/", f"{SITE_URL}/colecoes/", f"{SITE_URL}/textos/",
+                 f"{SITE_URL}/sobre/", f"{SITE_URL}/contato/"]
+                + [f"{SITE_URL}/ano/{a}/" for a in anos]
+                + [f"{SITE_URL}/colecoes/{m['slug']}/" for m, _, _ in colecoes]
+                + [f"{SITE_URL}/textos/{m['slug']}/" for m, _ in textos])
         grava(DIST / "sitemap.xml",
               '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
               + "".join(f"<url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n")
         grava(DIST / "robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n")
     print(f"Site gerado em {DIST}: {len(anos)} anos, {len(selos)} selos, "
-          f"{sum('meu' in s for s in selos)} na coleção.")
+          f"{sum('meu' in s for s in selos)} na coleção, {len(colecoes)} coleções, {len(textos)} textos.")
 
 
 if __name__ == "__main__":

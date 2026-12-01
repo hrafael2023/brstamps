@@ -17,7 +17,7 @@
 
   let selos = [], resultado = [], mostrados = 0, REF = 55, OCUPA = 0.84;
 
-  fetch(BASE + "/busca/indice.json")
+  fetch(BASE + "/arquivo/indice.json")
     .then((r) => r.json())
     .then((ix) => {
       REF = ix.ref; OCUPA = ix.ocupa;
