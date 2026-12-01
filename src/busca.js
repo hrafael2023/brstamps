@@ -62,6 +62,8 @@
 
   // ---- filtro e ordem
   function aplica() {
+    // cor só existe nos selos da coleção: com uma cor escolhida, o toggle Coleção fica ligado
+    if (campos.cor && campos.cor.value && soColecao) soColecao.setAttribute("aria-checked", "true");
     const termos = norm(campos.q.value).split(/\s+/).filter(Boolean);
     const ano = campos.ano.value, cor = campos.cor ? campos.cor.value : "";
     const tema = norm(campos.tema.value.trim()), des = norm(campos.designer.value.trim());
@@ -131,7 +133,9 @@
     campos[k].addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(aplica, 250); });
   }
   if (soColecao) soColecao.addEventListener("click", () => {
-    soColecao.setAttribute("aria-checked", String(!colecaoLigada()));
+    const liga = !colecaoLigada();
+    if (!liga && campos.cor) campos.cor.value = "";   // desligar Coleção tira a cor
+    soColecao.setAttribute("aria-checked", String(liga));
     aplica();
   });
   limpar.addEventListener("click", () => {

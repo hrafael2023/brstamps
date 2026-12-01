@@ -44,6 +44,8 @@
   links.forEach((a) => { a.dataset.base = a.getAttribute("href"); });
 
   function aplica() {
+    // cor só existe nos selos da coleção: com uma cor escolhida, o toggle Coleção fica ligado
+    if (campos.cor && campos.cor.value && soColecao) soColecao.setAttribute("aria-checked", "true");
     const cor = campos.cor ? campos.cor.value : "";
     const tema = norm(campos.tema.value.trim()), des = norm(campos.designer.value.trim());
     let n = 0;
@@ -76,7 +78,9 @@
     campos[k].addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(aplica, 200); });
   }
   if (soColecao) soColecao.addEventListener("click", () => {
-    soColecao.setAttribute("aria-checked", String(!colecaoLigada()));
+    const liga = !colecaoLigada();
+    if (!liga && campos.cor) campos.cor.value = "";   // desligar Coleção tira a cor
+    soColecao.setAttribute("aria-checked", String(liga));
     aplica();
   });
   limpar.addEventListener("click", () => {
