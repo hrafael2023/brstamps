@@ -3,18 +3,29 @@
 # O resultado vai para resultados/<ref>.json no branch admin-resultados
 # (fora da main, para não republicar o site a cada busca).
 name: Coleção com IA
-run-name: "Coleção: ${{ inputs.pedido }} (${{ inputs.ref }})"
+run-name: "Coleção (${{ inputs.modo || 'filtros' }}): ${{ inputs.pedido }} (${{ inputs.ref }})"
 
 on:
   workflow_dispatch:
     inputs:
       pedido:
         description: Pedido em linguagem natural
-        required: true
+        required: false
+        default: ""
         type: string
       ref:
         description: Código para achar o resultado
         required: true
+        type: string
+      modo:
+        description: "filtros (montar a coleção) ou textos (sugerir título, descrição e texto)"
+        required: false
+        default: filtros
+        type: string
+      selos:
+        description: Slugs dos selos escolhidos, separados por vírgula (modo textos)
+        required: false
+        default: ""
         type: string
 
 permissions:
@@ -53,7 +64,9 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           PEDIDO: ${{ inputs.pedido }}
           REF: ${{ inputs.ref }}
-        run: python3 tools/gerar_colecao.py --pedido "$PEDIDO" --ref "$REF" --saida /tmp/res
+          MODO: ${{ inputs.modo }}
+          SELOS: ${{ inputs.selos }}
+        run: python3 tools/gerar_colecao.py --pedido "$PEDIDO" --ref "$REF" --modo "$MODO" --selos "$SELOS" --saida /tmp/res
 
       - name: Gravar o resultado
         env:

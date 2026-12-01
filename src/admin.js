@@ -147,7 +147,7 @@
     return c.map((x) => `<span class="chip">${esc(x)}</span>`).join("");
   }
 
-  async function acompanha(ref, inicio) {
+  async function acompanha(ref, inicio, rotulo) {
     let tentativa = 0;
     while (Date.now() - inicio < 6 * 60 * 1000) {
       await espera(tentativa < 5 ? 5000 : 4000);
@@ -159,7 +159,7 @@
         const runs = await gh(`/repos/${REPO}/actions/workflows/${WORKFLOW}/runs?event=workflow_dispatch&per_page=15`);
         const run = runs.workflow_runs?.find((x) => (x.display_title || x.name || "").includes(ref));
         if (run) {
-          $("b-ia-txt").textContent = run.status === "queued" ? "Na fila…" : "Gerando…";
+          rotulo.textContent = run.status === "queued" ? "Na fila…" : "Gerando…";
           if (run.status === "completed" && run.conclusion !== "success") {
             throw new Error(`O Action falhou (${run.conclusion}). <a href="${run.html_url}" target="_blank" rel="noopener">Ver detalhes</a>`);
           }
@@ -168,21 +168,23 @@
     }
     throw new Error("Demorou demais. Confira a aba Actions do repositório.");
   }
+  const novoRef = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+  async function disparaIA(inputs, rotulo) {
+    await gh(`/repos/${REPO}/actions/workflows/${WORKFLOW}/dispatches`, { metodo: "POST", corpo: { ref: "main", inputs } });
+    rotulo.textContent = "Gerando…";
+    const r = await acompanha(inputs.ref, Date.now(), rotulo);
+    if (r.status !== "ok") throw new Error(esc(r.motivo || "Falhou."));
+    return r;
+  }
 
   $("b-ia").onclick = async () => {
     const pedido = $("pedido").value.trim();
     if (!pedido) return status($("st-ia"), "Descreva a coleção primeiro.", "erro");
-    const ref = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
     const botao = $("b-ia");
     botao.disabled = true; botao.classList.add("girando"); $("b-ia-txt").textContent = "Enviando…";
     status($("st-ia"), ""); $("criterios").innerHTML = "";
     try {
-      await gh(`/repos/${REPO}/actions/workflows/${WORKFLOW}/dispatches`, {
-        metodo: "POST", corpo: { ref: "main", inputs: { pedido, ref } },
-      });
-      $("b-ia-txt").textContent = "Gerando…";
-      const r = await acompanha(ref, Date.now());
-      if (r.status !== "ok") throw new Error(esc(r.motivo || "Falhou."));
+      const r = await disparaIA({ pedido, ref: novoRef(), modo: "filtros" }, $("b-ia-txt"));
       $("criterios").innerHTML = chipsFiltros(r.filtros);
       resultados = r.slugs.filter((s) => SELOS.has(s));
       selecionados = new Set(resultados); capa = null; mostraCapa();
@@ -194,6 +196,25 @@
       aba = "res"; desenha();
     } catch (e) { status($("st-ia"), e.message, "erro"); }
     botao.disabled = false; botao.classList.remove("girando"); $("b-ia-txt").textContent = "Gerar com IA";
+  };
+
+  // ---------- sugerir textos com IA (título, descrição e texto de abertura)
+  $("b-textos").onclick = async () => {
+    const slugs = ordenar(selecionados).slice(0, 200);
+    if (!slugs.length) return status($("st-textos"), "Selecione alguns selos antes de pedir os textos.", "erro");
+    const botao = $("b-textos");
+    botao.disabled = true; botao.classList.add("girando"); $("b-textos-txt").textContent = "Enviando…";
+    status($("st-textos"), "");
+    try {
+      const r = await disparaIA({ pedido: $("pedido").value.trim().slice(0, 500), ref: novoRef(), modo: "textos", selos: slugs.join(",") }, $("b-textos-txt"));
+      const preenchido = $("c-titulo").value || $("c-descricao").value || $("c-texto").value;
+      if (!preenchido || confirm("Substituir título, descrição e texto pelas sugestões da IA?")) {
+        $("c-titulo").value = r.titulo; $("c-descricao").value = r.descricao; $("c-texto").value = r.texto;
+        if (!slugManual) $("c-slug").value = slugify(r.titulo);
+      }
+      status($("st-textos"), selecionados.size > 200 ? "Textos sugeridos a partir dos 200 primeiros selos." : "Textos sugeridos. Revise antes de publicar.", "ok");
+    } catch (e) { status($("st-textos"), e.message, "erro"); }
+    botao.disabled = false; botao.classList.remove("girando"); $("b-textos-txt").textContent = "Sugerir textos com IA";
   };
 
   // ---------- busca manual no arquivo (sem IA)

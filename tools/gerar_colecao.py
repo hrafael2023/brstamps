@@ -9,6 +9,9 @@ O Claude recebe um resumo do catálogo (campos e contagens) e devolve só
 FILTROS + título, descrição e aviso. Quem escolhe os selos é este script, de
 forma determinística, a partir de data/selos.json.
 
+Com --modo textos (botão "Sugerir textos com IA"), recebe os selos escolhidos
+(--selos slug1,slug2,...) e devolve título, descrição e texto de abertura.
+
 Grava <saida>/resultados/<ref>.json. Em caso de erro, grava o mesmo arquivo
 com status "erro" e acrescenta o ref e o motivo em <saida>/resultados/falhas.json.
 A chave vem de ANTHROPIC_API_KEY (secret do repositório).
@@ -157,6 +160,56 @@ def pede_filtros(pedido, selos):
     return r.parsed_output.model_dump()
 
 
+SISTEMA_TEXTOS = """Você escreve para o brstamps, um arquivo visual de selos do Brasil \
+voltado a designers. Escreva em português do Brasil, tom claro e sóbrio. Use SOMENTE as \
+informações fornecidas sobre os selos; não invente fatos, datas ou números.
+- titulo: curto (até 5 palavras).
+- descricao: uma frase de até 20 palavras.
+- texto: 1 ou 2 parágrafos curtos de apresentação, em Markdown simples (sem títulos)."""
+
+MAX_SELOS_TEXTOS = 200
+
+
+def linha_selo(s):
+    d = campo(s, "Descrição")[:180]
+    return (f'{s["ano"]} | {s["titulo"]} | série: {campo(s, "Série")} | '
+            f'temas: {", ".join(s["temas"])}' + (f" | {d}" if d else ""))
+
+
+def pede_textos(pedido, slugs, selos):
+    import anthropic
+    from pydantic import BaseModel
+
+    class Textos(BaseModel):
+        titulo: str
+        descricao: str
+        texto: str
+
+    por_slug = {s["slug"]: s for s in selos}
+    escolhidos = [por_slug[x] for x in slugs if x in por_slug]
+    if not escolhidos:
+        raise RuntimeError("Selecione alguns selos antes de pedir os textos.")
+    escolhidos.sort(key=lambda s: (s["data"] or str(s["ano"]), s["rhm"]))
+    r = anthropic.Anthropic().beta.messages.parse(
+        model=MODELO,
+        max_tokens=4000,
+        betas=["server-side-fallback-2026-07-01"],
+        fallbacks="default",
+        output_config={"effort": "low"},
+        system=SISTEMA_TEXTOS,
+        messages=[{"role": "user", "content":
+                   f"Ideia da coleção: {pedido or '(não informada)'}\n\n{len(escolhidos)} selos "
+                   f"escolhidos (ano | título | série | temas | descrição):\n"
+                   + "\n".join(linha_selo(s) for s in escolhidos[:MAX_SELOS_TEXTOS])}],
+        output_format=Textos,
+    )
+    if r.stop_reason == "refusal":
+        raise RuntimeError("O modelo recusou o pedido. Tente reformular.")
+    if r.stop_reason == "max_tokens" or r.parsed_output is None:
+        raise RuntimeError("A resposta do modelo veio incompleta. Tente de novo.")
+    return r.parsed_output.model_dump()
+
+
 # ------------------------------------------------------------------ filtros (determinístico)
 def valida(filtros, selos):
     """Mantém só valores que existem no catálogo (nomes exatos, sem diferenciar caixa)."""
@@ -227,19 +280,28 @@ def grava(destino, dados):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--pedido", required=True)
+    ap.add_argument("--pedido", default="")
+    ap.add_argument("--modo", default="filtros", choices=["filtros", "textos", ""])
+    ap.add_argument("--selos", default="", help="slugs separados por vírgula (modo textos)")
     ap.add_argument("--ref", required=True)
     ap.add_argument("--saida", required=True, type=Path, help="pasta do branch de resultados")
     a = ap.parse_args()
     pasta = a.saida / "resultados"
     agora = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    base = {"ref": a.ref, "pedido": a.pedido, "criado": agora}
+    modo = a.modo or "filtros"
+    base = {"ref": a.ref, "pedido": a.pedido, "criado": agora, "modo": modo}
     try:
         pedido = a.pedido.strip()
-        if not pedido:
-            raise RuntimeError("Pedido vazio.")
         if len(pedido) > 500:
             raise RuntimeError("Pedido longo demais (máximo 500 caracteres).")
+        if modo == "textos":
+            slugs = [x.strip() for x in a.selos.split(",") if x.strip()]
+            txt = pede_textos(pedido, slugs, carrega())
+            grava(pasta / f"{a.ref}.json", {**base, "status": "ok", **txt})
+            print("Textos:", txt["titulo"])
+            return
+        if not pedido:
+            raise RuntimeError("Pedido vazio.")
         selos = carrega()
         resp = pede_filtros(pedido, selos)
         filtros, descartados = valida(resp["filtros"], selos)

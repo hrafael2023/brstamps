@@ -61,3 +61,4 @@ li.sel .marca { background:var(--ok); border-color:var(--ok); color:#fff; }
 .estrela { position:absolute; top:8px; right:8px; width:30px; height:30px; border:0; background:none; font-size:18px; color:var(--line); cursor:pointer; }
 .estrela.ativa, .estrela:hover { color:#d9a400; }
 @media (max-width: 900px) { .app { grid-template-columns: 1fr; } .painel { position:static; height:auto; } }
+.btn.claro.girando::before { border-color:rgba(0,0,0,.15); border-top-color:var(--ink); }

@@ -762,6 +762,8 @@ def pagina_admin(css, js):
       </div>
       <label>Descrição (uma frase)<input id="c-descricao"></label>
       <label>Texto de abertura (Markdown)<textarea id="c-texto" rows="5"></textarea></label>
+      <div class="btns"><button class="btn claro" id="b-textos"><span id="b-textos-txt">Sugerir textos com IA</span></button></div>
+      <div class="status" id="st-textos"></div>
     </section>
 
     <section class="bloco">

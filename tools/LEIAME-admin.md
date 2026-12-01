@@ -42,7 +42,10 @@ disparar a IA nem publicar.
    escolhe os selos é o script, sempre do mesmo jeito.
 2. Ajuste: clique para marcar/desmarcar, ★ para a capa; **Buscar no arquivo**
    acrescenta selos sem IA. Para editar uma coleção, escolha-a em **Coleção**.
-3. **Publicar coleção** grava `conteudo/colecoes/<nome>.md` na main; em ~1 min
+3. **Sugerir textos com IA** (em *Dados da coleção*): com os selos marcados,
+   a IA escreve título, descrição e texto de abertura usando só as informações
+   desses selos (até 200). Também roda no Action, ~30–60 s. Revise antes de publicar.
+4. **Publicar coleção** grava `conteudo/colecoes/<nome>.md` na main; em ~1 min
    está no site.
 
 ## Onde ficam os resultados
