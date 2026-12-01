@@ -66,7 +66,7 @@
     $("l-desenhistas").innerHTML = ordena(des).map((x) => `<option value="${x.replace(/"/g, "&quot;")}">`).join("");
     if (campos.cor) {
       const atual = campos.cor.value;
-      for (const o of campos.cor.options) if (o.value) o.hidden = !cores.has(o.value) && o.value !== atual;
+      for (const o of campos.cor.options) if (o.value) o.disabled = !cores.has(o.value) && o.value !== atual;
       campos.cor.dispatchEvent(new Event("opcoes"));
     }
     // Ano: com tema/designer/cor/coleção, só os anos que têm selos assim (consulta o índice do Arquivo)

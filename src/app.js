@@ -204,10 +204,17 @@
   const botao = caixa.querySelector(".combo-cor-botao"), lista = caixa.querySelector(".combo-cor-lista");
   const todosItens = [...lista.querySelectorAll("[role=option]")];
   let itens = todosItens;
-  // filtros contextuais: some com as cores que não existem com os outros filtros (option.hidden)
+  // filtros contextuais: as 10 cores ficam sempre; as que não existem com os outros filtros
+  // (option.disabled) aparecem cinza-claro e riscadas, sem clique
   function filtraItens() {
-    todosItens.forEach((b) => { const o = opcoes.find((x) => x.value === b.dataset.valor); b.hidden = !!(o && o.hidden); });
-    itens = todosItens.filter((b) => !b.hidden);
+    todosItens.forEach((b) => {
+      const o = opcoes.find((x) => x.value === b.dataset.valor);
+      const off = !!(o && o.disabled);
+      b.disabled = off;
+      b.title = o ? (off ? `${o.value} — indisponível nesta página` : o.value) : b.title;
+      b.setAttribute("aria-disabled", String(off));
+    });
+    itens = todosItens.filter((b) => !b.disabled);
   }
   sel.addEventListener("opcoes", filtraItens);
 
@@ -240,6 +247,7 @@
     else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); itens[(i - 1 + itens.length) % itens.length].focus(); }
   });
   document.addEventListener("click", (e) => { if (!caixa.contains(e.target)) abre(false); });
+  filtraItens();
   mostra();
 })();
 

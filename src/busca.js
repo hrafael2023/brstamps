@@ -92,7 +92,7 @@
     sel.value = atualAno;
     if (campos.cor) {
       const atualCor = campos.cor.value;
-      for (const o of campos.cor.options) if (o.value) o.hidden = !cores.has(o.value) && o.value !== atualCor;
+      for (const o of campos.cor.options) if (o.value) o.disabled = !cores.has(o.value) && o.value !== atualCor;
       campos.cor.dispatchEvent(new Event("opcoes"));   // o combo de círculos se redesenha
     }
     const ordena = (xs) => [...xs].sort((a, b) => a.localeCompare(b, "pt"));

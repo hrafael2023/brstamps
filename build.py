@@ -261,12 +261,11 @@ FICHA = f"""<dialog class="ficha" aria-labelledby="ficha-titulo" data-ref="{REF_
 
 # ------------------------------------------------------------------ páginas
 def filtro_cor(selos):
-    """Select de cor predominante. Filtra só selos da coleção (escaneados), então
-    lista só as cores que existem entre eles; some se não houver nenhum."""
-    cores = [c for c in CORES if any(s.get("cor") == c and "meu" in s for s in selos)]
-    if not cores:
-        return ""
-    opc = "".join(f'<option value="{c}" data-hex="{HEX_COR[c]}">{c}</option>' for c in cores)
+    """Select de cor predominante (vira o combo de círculos). Sempre as 10 cores;
+    as que não existem entre os selos da coleção desta página vêm desabilitadas."""
+    tem = {s.get("cor") for s in selos if "meu" in s}
+    opc = "".join(f'<option value="{c}" data-hex="{HEX_COR[c]}"{"" if c in tem else " disabled"}>{c}</option>'
+                  for c in CORES)
     return f"""    <label><span>Cor</span>
       <select id="f-cor"><option value="">Todas</option>{opc}</select></label>
 """
