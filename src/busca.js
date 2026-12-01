@@ -169,6 +169,7 @@
     pagina = Math.min(pagina, nPag);
     lista.innerHTML = resultado.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA).map(cartao).join("");
     paginas.hidden = nPag < 2;
+    if (nPag < 2) paginas.innerHTML = "";
     if (nPag > 1) {
       const nums = new Set([1, nPag]);
       const raio = innerWidth <= 560 ? 1 : 2;   // no celular, menos números para caber numa linha

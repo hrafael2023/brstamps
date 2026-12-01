@@ -30,6 +30,7 @@ body {
 img { display: block; max-width: 100%; height: auto; }
 a { color: inherit; }
 button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }   /* nenhum display de classe vence o atributo hidden */
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* foco (Tab) nos cartões de selo: cinza, da cor do fio do box */
 .selo:focus-visible { outline: 2px solid var(--line); outline-offset: -2px; }
@@ -173,6 +174,7 @@ button { font: inherit; color: inherit; }
 }
 .resultado-total { margin: 0; font-size: 14px; font-weight: 600; }
 .limpar { border: 0; background: none; padding: 0; font-size: 13px; color: var(--muted); text-decoration: underline; cursor: pointer; }
+.paginas[hidden] { display: none; }   /* o display:flex abaixo não pode vencer o hidden */
 .paginas { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; padding: 32px 16px 8px; }
 .paginas button {
   min-width: 41px; height: 41px; padding: 0 14px; border: 1px solid var(--line); background: var(--paper);
