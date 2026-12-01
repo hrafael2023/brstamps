@@ -76,7 +76,8 @@ def plural(n, um, varios):
 def pagina(titulo, descricao, caminho, corpo, css, js=None, nav=""):
     canon = f'<link rel="canonical" href="{SITE_URL}{caminho}">' if SITE_URL else ""
     og = (f'<meta property="og:url" content="{SITE_URL}{caminho}">' if SITE_URL else "")
-    script = f'<script src="{js}" defer></script>' if js else ""
+    scripts = [js] if isinstance(js, str) else (js or [])
+    script = "".join(f'<script src="{j}" defer></script>' for j in scripts)
     return f"""<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -98,9 +99,12 @@ def pagina(titulo, descricao, caminho, corpo, css, js=None, nav=""):
 <script>try{{if(localStorage.getItem("brstamps-escala")==="ajustado")document.documentElement.classList.add("ajustado")}}catch(e){{}}</script>
 {script}
 </head>
-<body>
+<body data-base="{BASE}">
 <header class="topo"><div class="wrap">
   <a class="marca" href="{BASE}/"><svg class="marca-icone" viewBox="0 0 30 30" aria-hidden="true"><path fill="#16201e" d="M3 3h24v24H3z"/><g fill="#fff"><circle cx="7" cy="3" r="1.4"/><circle cx="7" cy="27" r="1.4"/><circle cx="3" cy="7" r="1.4"/><circle cx="27" cy="7" r="1.4"/><circle cx="11" cy="3" r="1.4"/><circle cx="11" cy="27" r="1.4"/><circle cx="3" cy="11" r="1.4"/><circle cx="27" cy="11" r="1.4"/><circle cx="15" cy="3" r="1.4"/><circle cx="15" cy="27" r="1.4"/><circle cx="3" cy="15" r="1.4"/><circle cx="27" cy="15" r="1.4"/><circle cx="19" cy="3" r="1.4"/><circle cx="19" cy="27" r="1.4"/><circle cx="3" cy="19" r="1.4"/><circle cx="27" cy="19" r="1.4"/><circle cx="23" cy="3" r="1.4"/><circle cx="23" cy="27" r="1.4"/><circle cx="3" cy="23" r="1.4"/><circle cx="27" cy="23" r="1.4"/></g><text x="15" y="19.5" fill="#fff" font-family="Arial,sans-serif" font-weight="700" font-size="10" text-anchor="middle">BR</text></svg><span class="marca-nome">{NOME}</span></a>
+  <form class="busca-topo" action="{BASE}/busca/" role="search">
+    <input type="search" name="q" placeholder="Buscar selos" aria-label="Buscar por título, ano, RHM, tema ou desenhista" autocomplete="off">
+  </form>
   <nav>{nav}</nav>
 </div></header>
 <main class="wrap">
@@ -266,6 +270,10 @@ def pagina_inicio(por_ano, css):
     <p class="rotulo">Brasil · 1900–2000</p>
     <h1 style="font-size:clamp(44px,7vw,96px);letter-spacing:-.045em">Selos comemorativos<br>e aéreos</h1>
     <p class="sub">Um catálogo visual, ano a ano. As imagens em cinza são referências; as coloridas já estão na coleção.</p>
+    <form class="busca-grande" action="{BASE}/busca/" role="search">
+      <input type="search" name="q" placeholder="Título, ano, RHM, tema ou desenhista" aria-label="Buscar selos" autocomplete="off">
+      <button type="submit">Buscar</button>
+    </form>
   </div>
 </section>
 <div class="numeros" style="margin-bottom:48px">
@@ -279,6 +287,76 @@ def pagina_inicio(por_ano, css):
     return pagina(f"{NOME} · Selos comemorativos e aéreos do Brasil",
                   "Catálogo visual dos selos comemorativos e aéreos do Brasil de 1900 a 2000, ano a ano.",
                   "/", corpo, css, nav=f'<a href="{BASE}/" aria-current="page">Anos</a>')
+
+
+def indice_busca(selos):
+    """Índice compacto para a busca (temas e desenhistas como listas de índices)."""
+    temas = sorted({t for s in selos for t in s["temas"]}, key=str.lower)
+    desenh = sorted({x for s in selos for x in s["desenhistas"]}, key=str.lower)
+    it, id_ = {t: i for i, t in enumerate(temas)}, {x: i for i, x in enumerate(desenh)}
+    linhas = []
+    for s in selos:
+        if "meu" in s:
+            src = s["meu"]["src"]
+            larg = sorted(int(w) for w in src)
+            img = f"{BASE}/{src[str(larg[0])]}"
+            srcset = ", ".join(f"{BASE}/{src[str(w)]} {w}w" for w in larg)
+            w, h = s["meu"]["w"], s["meu"]["h"]
+        else:
+            img, srcset = f"{BASE}/{s['cat']['src']}", ""
+            w, h = s["cat"]["w"], s["cat"]["h"]
+        linhas.append([s["slug"], s["ano"], s["data"], s["titulo"], s["rhm"],
+                       1 if s["tipo"] == "aereo" else 0,
+                       [it[t] for t in s["temas"]], [id_[x] for x in s["desenhistas"]],
+                       img, w, h, srcset, s["mm"][0], s["mm"][1], 1 if "meu" in s else 0])
+    return json.dumps({"ref": REF_MM, "ocupa": OCUPA, "temas": temas, "desenhistas": desenh,
+                       "selos": linhas}, ensure_ascii=False, separators=(",", ":"))
+
+
+def pagina_busca(anos, css, js):
+    opc_anos = "".join(f'<option value="{a}">{a}</option>' for a in anos)
+    corpo = f"""
+<nav class="migalhas" aria-label="Você está em"><a href="{BASE}/">Início</a><span>/</span>Busca</nav>
+<section class="filtros" aria-label="Busca e filtros">
+  <form class="filtros-busca" role="search" onsubmit="return false">
+    <input type="search" id="f-q" placeholder="Título, ano, RHM, tema ou desenhista" aria-label="Buscar" autocomplete="off">
+  </form>
+  <div class="filtros-campos">
+    <label><span>Ordenar</span>
+      <select id="f-ordem">
+        <option value="antigo">Mais antigo</option>
+        <option value="recente">Mais recente</option>
+        <option value="alfa">Ordem alfabética</option>
+      </select></label>
+    <label><span>Ano</span>
+      <select id="f-ano"><option value="">Todos</option>{opc_anos}</select></label>
+    <label><span>Emissão</span>
+      <select id="f-emissao">
+        <option value="">Todas</option>
+        <option value="comemorativo">Comemorativo</option>
+        <option value="aereo">Aéreo</option>
+      </select></label>
+    <label><span>Tema</span>
+      <input id="f-tema" list="l-temas" placeholder="Todos" autocomplete="off"></label>
+    <label><span>Desenhista</span>
+      <input id="f-desenhista" list="l-desenhistas" placeholder="Todos" autocomplete="off"></label>
+  </div>
+  <datalist id="l-temas"></datalist>
+  <datalist id="l-desenhistas"></datalist>
+</section>
+<div class="vista">
+  <p class="resultado-total" id="total" aria-live="polite">Carregando…</p>
+  <button type="button" class="limpar" id="limpar" hidden>Limpar filtros</button>
+  <button type="button" class="chave" role="switch" aria-checked="true" id="chave-escala">
+    <span class="chave-trilho" aria-hidden="true"><span class="chave-botao"></span></span>
+    <span class="chave-rotulo">Tamanho real</span>
+  </button>
+</div>
+<ul class="grade" id="resultados"></ul>
+<div id="mais" class="mais" hidden></div>
+"""
+    return pagina(f"Busca · {NOME}", "Busque selos comemorativos e aéreos do Brasil por título, ano, RHM, tema ou desenhista.",
+                  "/busca/", corpo, css, js, nav=f'<a href="{BASE}/">Anos</a>')
 
 
 def pagina_404(css):
@@ -310,6 +388,8 @@ def main():
     for a in anos:
         grava(DIST / "ano" / str(a) / "index.html", pagina_ano(a, por_ano[a], anos, css, js))
     grava(DIST / "404.html", pagina_404(css))
+    grava(DIST / "busca" / "indice.json", indice_busca(selos))
+    grava(DIST / "busca" / "index.html", pagina_busca(anos, css, [js, asset("busca.js")]))
 
     if SITE_URL:
         urls = [f"{SITE_URL}/"] + [f"{SITE_URL}/ano/{a}/" for a in anos]

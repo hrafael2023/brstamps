@@ -1,0 +1,140 @@
+// brstamps — busca, ordenação e filtros. Sem dependências.
+(() => {
+  const BASE = document.body.dataset.base || "";
+  const $ = (id) => document.getElementById(id);
+  const campos = {
+    q: $("f-q"), ordem: $("f-ordem"), ano: $("f-ano"),
+    emissao: $("f-emissao"), tema: $("f-tema"), desenhista: $("f-desenhista"),
+  };
+  const lista = $("resultados"), total = $("total"), mais = $("mais"), limpar = $("limpar");
+  const POR_VEZ = 48;
+  const TIPOS = ["Comemorativo", "Aéreo"];
+
+  // sem acento, minúsculo
+  const norm = (t) => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const compacto = (t) => norm(t).replace(/[^a-z0-9]/g, "");
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  let selos = [], resultado = [], mostrados = 0, REF = 55, OCUPA = 0.84;
+
+  fetch(BASE + "/busca/indice.json")
+    .then((r) => r.json())
+    .then((ix) => {
+      REF = ix.ref; OCUPA = ix.ocupa;
+      selos = ix.selos.map(([slug, ano, data, titulo, rhm, tipo, temas, des, img, w, h, srcset, mmw, mmh, meu]) => {
+        const t = temas.map((i) => ix.temas[i]);
+        const d = des.map((i) => ix.desenhistas[i]);
+        return {
+          slug, ano, data: data || `${ano}-99`, titulo, rhm, tipo, temas: t, desenhistas: d,
+          img, w, h, srcset, mm: [mmw, mmh], meu,
+          texto: norm([titulo, rhm, ano, t.join(" "), d.join(" ")].join(" ")),
+          rhmc: compacto(rhm),
+          temasN: t.map(norm), desN: d.map(norm),
+        };
+      });
+      $("l-temas").innerHTML = ix.temas.map((t) => `<option value="${esc(t)}">`).join("");
+      $("l-desenhistas").innerHTML = ix.desenhistas.map((t) => `<option value="${esc(t)}">`).join("");
+      lerEndereco();
+      aplica();
+    })
+    .catch(() => { total.textContent = "Não foi possível carregar a busca."; });
+
+  // ---- estado no endereço (?q=&ordem=&ano=&emissao=&tema=&desenhista=)
+  function lerEndereco() {
+    const p = new URLSearchParams(location.search);
+    for (const [k, el] of Object.entries(campos)) if (p.has(k)) el.value = p.get(k);
+  }
+  function gravaEndereco() {
+    const p = new URLSearchParams();
+    for (const [k, el] of Object.entries(campos)) {
+      const v = el.value.trim();
+      if (v && !(k === "ordem" && v === "antigo")) p.set(k, v);
+    }
+    const qs = p.toString();
+    history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
+    limpar.hidden = !qs;
+  }
+
+  // ---- filtro e ordem
+  function aplica() {
+    const termos = norm(campos.q.value).split(/\s+/).filter(Boolean);
+    const ano = campos.ano.value, emissao = campos.emissao.value;
+    const tema = norm(campos.tema.value.trim()), des = norm(campos.desenhista.value.trim());
+    const tipo = emissao === "aereo" ? 1 : emissao === "comemorativo" ? 0 : -1;
+    // digitou exatamente um nº RHM ("C-92", "c92", "c 92")? mostra só ele
+    const inteiro = compacto(campos.q.value);
+    const rhmExato = inteiro && /\d/.test(inteiro) && selos.some((s) => s.rhmc === inteiro);
+
+    resultado = selos.filter((s) => {
+      if (rhmExato) return s.rhmc === inteiro;
+      if (ano && s.ano !== +ano) return false;
+      if (tipo >= 0 && s.tipo !== tipo) return false;
+      if (tema && !s.temasN.some((t) => t.includes(tema))) return false;
+      if (des && !s.desN.some((t) => t.includes(des))) return false;
+      // cada palavra tem que aparecer (no texto ou no RHM sem pontuação: "c92" = "C-92")
+      return termos.every((t) => s.texto.includes(t) || (compacto(t) && s.rhmc.includes(compacto(t))));
+    });
+
+    const ordem = campos.ordem.value;
+    if (ordem === "alfa") resultado.sort((a, b) => a.titulo.localeCompare(b.titulo, "pt"));
+    else {
+      resultado.sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : a.rhm.localeCompare(b.rhm, "pt", { numeric: true })));
+      if (ordem === "recente") resultado.reverse();
+    }
+
+    lista.innerHTML = "";
+    mostrados = 0;
+    mostraMais();
+    const n = resultado.length;
+    total.textContent = n === 0 ? "Nenhum selo encontrado" : n === 1 ? "1 selo" : `${n.toLocaleString("pt-BR")} selos`;
+    gravaEndereco();
+  }
+
+  function cartao(s) {
+    const k = OCUPA / Math.max(REF, s.mm[0], s.mm[1]);
+    const rw = (s.mm[0] * k * 100).toFixed(2), rh = (s.mm[1] * k * 100).toFixed(2);
+    const srcset = s.srcset ? ` srcset="${s.srcset}" sizes="(min-width: 1100px) 240px, (min-width: 800px) 24vw, 36vw"` : "";
+    const temas = s.temas.join(" · "), autor = s.desenhistas.join(", ");
+    return `<li><a class="selo ${s.meu ? "tem" : "falta"}" href="${BASE}/ano/${s.ano}/#${s.slug}">
+  <span class="selo-img" style="--rw:${rw}%;--rh:${rh}%"><img src="${s.img}"${srcset} width="${s.w}" height="${s.h}" alt="${esc(s.titulo)}" loading="lazy" decoding="async"></span>
+  <span class="selo-info">
+    <span class="selo-meta"><span class="selo-rhm">${s.rhm ? "RHM " + esc(s.rhm) : "—"}</span><span class="selo-tipo">${TIPOS[s.tipo]} · ${s.ano}</span></span>
+    <span class="selo-titulo">${esc(s.titulo)}</span>
+    ${temas ? `<span class="selo-temas">${esc(temas)}</span>` : ""}
+    ${autor ? `<span class="selo-autor">Desenho: <b>${esc(autor)}</b></span>` : ""}
+  </span>
+</a></li>`;
+  }
+
+  function mostraMais() {
+    const fatia = resultado.slice(mostrados, mostrados + POR_VEZ);
+    lista.insertAdjacentHTML("beforeend", fatia.map(cartao).join(""));
+    mostrados += fatia.length;
+    mais.hidden = mostrados >= resultado.length;
+  }
+
+  // carrega mais conforme a rolagem
+  new IntersectionObserver((e) => { if (e[0].isIntersecting && mostrados < resultado.length) mostraMais(); },
+    { rootMargin: "800px" }).observe(mais);
+
+  // ---- eventos
+  let espera;
+  campos.q.addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(aplica, 120); });
+  for (const k of ["ordem", "ano", "emissao"]) campos[k].addEventListener("change", aplica);
+  for (const k of ["tema", "desenhista"]) {
+    campos[k].addEventListener("change", aplica);
+    campos[k].addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(aplica, 250); });
+  }
+  limpar.addEventListener("click", () => {
+    for (const [k, el] of Object.entries(campos)) el.value = k === "ordem" ? "antigo" : "";
+    aplica();
+    campos.q.focus();
+  });
+  // a busca do topo, nesta página, só preenche o campo principal
+  const topo = document.querySelector(".busca-topo");
+  if (topo) topo.addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    campos.q.value = topo.q.value;
+    aplica();
+  });
+})();
