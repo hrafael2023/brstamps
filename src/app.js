@@ -1,6 +1,6 @@
 // brstamps — ficha completa do selo (modal) e escala. Sem dependências.
 (() => {
-  // escala: tamanho real x ajustado (preferência fica salva no navegador)
+  // escala: ajustado (padrão) x tamanho real (preferência fica salva no navegador)
   const raiz = document.documentElement;
   const chave = document.getElementById("chave-escala");
   if (!chave) return;
@@ -8,7 +8,7 @@
   chave.addEventListener("click", () => {
     const ajustado = !raiz.classList.contains("ajustado");
     raiz.classList.toggle("ajustado", ajustado);
-    try { localStorage.setItem("brstamps-escala", ajustado ? "ajustado" : "real"); } catch (e) {}
+    try { localStorage.setItem("brstamps-tamanho-real", ajustado ? "0" : "1"); } catch (e) {}
     marca();
     document.dispatchEvent(new Event("escala"));
   });

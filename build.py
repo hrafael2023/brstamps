@@ -110,7 +110,7 @@ def pagina(titulo, descricao, caminho, corpo, css, js=None, secao=""):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&display=swap">
 <link rel="stylesheet" href="{css}">
-<script>try{{if(localStorage.getItem("brstamps-escala")==="ajustado")document.documentElement.classList.add("ajustado")}}catch(e){{}}</script>
+<script>(function(){{var r=false;try{{r=localStorage.getItem("brstamps-tamanho-real")==="1"}}catch(e){{}}if(!r)document.documentElement.classList.add("ajustado")}})()</script>
 {script}
 </head>
 <body data-base="{BASE}">
@@ -297,7 +297,7 @@ def pagina_ano(ano, selos, anos, css, js):
     <span class="chave-trilho" aria-hidden="true"><span class="chave-botao"></span></span>
     <span class="chave-rotulo">Coleção</span>
   </button>
-  <button type="button" class="chave" role="switch" aria-checked="true" id="chave-escala">
+  <button type="button" class="chave" role="switch" aria-checked="false" id="chave-escala">
     <span class="chave-trilho" aria-hidden="true"><span class="chave-botao"></span></span>
     <span class="chave-rotulo">Tamanho real</span>
   </button>
@@ -412,7 +412,7 @@ def pagina_arquivo(selos, anos, css, js):
     <span class="chave-trilho" aria-hidden="true"><span class="chave-botao"></span></span>
     <span class="chave-rotulo">Coleção</span>
   </button>
-  <button type="button" class="chave" role="switch" aria-checked="true" id="chave-escala">
+  <button type="button" class="chave" role="switch" aria-checked="false" id="chave-escala">
     <span class="chave-trilho" aria-hidden="true"><span class="chave-botao"></span></span>
     <span class="chave-rotulo">Tamanho real</span>
   </button>
@@ -625,7 +625,7 @@ def pagina_colecao(meta, corpo_md, selos_c, por_rhm, avisos, css, js):
 {f'<div class="texto texto-colecao">{texto}</div>' if texto else ''}
 <div class="vista">
   <p class="resultado-total">{plural(len(selos_c), 'selo', 'selos')}</p>
-  <button type="button" class="chave" role="switch" aria-checked="true" id="chave-escala">
+  <button type="button" class="chave" role="switch" aria-checked="false" id="chave-escala">
     <span class="chave-trilho" aria-hidden="true"><span class="chave-botao"></span></span>
     <span class="chave-rotulo">Tamanho real</span>
   </button>
