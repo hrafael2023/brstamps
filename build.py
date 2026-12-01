@@ -31,6 +31,10 @@ TIPOS = {"comemorativo": "Comemorativo", "aereo": "Aéreo"}
 # escala real: um quadro da grade equivale a REF_MM milímetros
 REF_MM = 55
 CORES = ["Vermelho", "Laranja", "Amarelo", "Verde", "Azul", "Roxo", "Marrom", "Preto", "Branco", "Cinza"]
+# amostra de cada cor no filtro (círculos)
+HEX_COR = {"Vermelho": "#c62828", "Laranja": "#ef7d22", "Amarelo": "#f4c430", "Verde": "#2e8b57",
+           "Azul": "#1e5bb8", "Roxo": "#7b3fa0", "Marrom": "#8b5a2b", "Preto": "#1b1b1b",
+           "Branco": "#ffffff", "Cinza": "#9e9e9e"}
 OCUPA = 0.84          # fração do quadro usada pelo maior selo que cabe inteiro
 e = html.escape
 
@@ -232,7 +236,7 @@ def filtro_cor(selos):
     cores = [c for c in CORES if any(s.get("cor") == c and "meu" in s for s in selos)]
     if not cores:
         return ""
-    opc = "".join(f'<option value="{c}">{c}</option>' for c in cores)
+    opc = "".join(f'<option value="{c}" data-hex="{HEX_COR[c]}">{c}</option>' for c in cores)
     return f"""    <label><span>Cor</span>
       <select id="f-cor"><option value="">Todas</option>{opc}</select></label>
 """

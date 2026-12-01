@@ -156,3 +156,52 @@
     input.dispatchEvent(new Event("change", { bubbles: true }));
   });
 })();
+(() => {
+  // filtro de cor: combo com círculos (o <select> continua por baixo, escondido)
+  const sel = document.getElementById("f-cor");
+  if (!sel) return;
+  const opcoes = [...sel.options].filter((o) => o.value);
+  const caixa = document.createElement("div");
+  caixa.className = "combo-cor";
+  caixa.innerHTML = `<button type="button" class="combo-cor-botao" aria-haspopup="listbox" aria-expanded="false"></button>
+    <div class="combo-cor-lista" role="listbox" aria-label="Cor" hidden>
+      <button type="button" role="option" class="combo-cor-todas" data-valor="">Todas</button>
+      ${opcoes.map((o) => `<button type="button" role="option" class="combo-cor-op" data-valor="${o.value}" title="${o.value}" aria-label="${o.value}"><i style="--c:${o.dataset.hex}"></i></button>`).join("")}
+    </div>`;
+  sel.hidden = true;
+  sel.after(caixa);
+  const botao = caixa.querySelector(".combo-cor-botao"), lista = caixa.querySelector(".combo-cor-lista");
+  const itens = [...lista.querySelectorAll("[role=option]")];
+
+  function mostra() {
+    const o = opcoes.find((x) => x.value === sel.value);
+    botao.innerHTML = o ? `<i style="--c:${o.dataset.hex}"></i><span class="vh">${o.value}</span>` : "Todas";
+    botao.title = o ? o.value : "";
+    itens.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.valor === sel.value)));
+  }
+  // o "Limpar filtros" e a leitura do endereço mudam sel.value direto: acompanha
+  const prop = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value");
+  Object.defineProperty(sel, "value", { get() { return prop.get.call(this); }, set(v) { prop.set.call(this, v); mostra(); } });
+
+  const abre = (sim) => {
+    lista.hidden = !sim; botao.setAttribute("aria-expanded", String(sim));
+    if (sim) (itens.find((b) => b.getAttribute("aria-selected") === "true") || itens[0]).focus();
+  };
+  botao.addEventListener("click", (e) => { e.preventDefault(); abre(lista.hidden); });
+  lista.addEventListener("click", (e) => {
+    const b = e.target.closest("[role=option]"); if (!b) return;
+    e.preventDefault();
+    sel.value = b.dataset.valor;
+    sel.dispatchEvent(new Event("change", { bubbles: true }));
+    abre(false); botao.focus();
+  });
+  lista.addEventListener("keydown", (e) => {
+    const i = itens.indexOf(document.activeElement);
+    if (e.key === "Escape") { abre(false); botao.focus(); }
+    else if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); itens[(i + 1) % itens.length].focus(); }
+    else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); itens[(i - 1 + itens.length) % itens.length].focus(); }
+  });
+  document.addEventListener("click", (e) => { if (!caixa.contains(e.target)) abre(false); });
+  mostra();
+})();
+
