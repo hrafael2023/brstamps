@@ -142,17 +142,18 @@ def dados_modal(s):
 
 FICHA = """<dialog class="ficha" aria-label="Ficha do selo">
   <button class="ficha-fechar" type="button" aria-label="Fechar">×</button>
-  <div class="ficha-img"><img alt="" decoding="async"><p class="ficha-aviso">Imagem de referência — ainda não está na coleção</p></div>
-  <div class="ficha-corpo">
-    <p class="rotulo ficha-rotulo"></p>
-    <h2></h2>
-    <dl class="ficha-dados"></dl>
-    <div class="ficha-rodape">
-      <div class="ficha-nav">
-        <button class="ficha-ant" type="button" aria-label="Selo anterior">←</button>
-        <button class="ficha-prox" type="button" aria-label="Próximo selo">→</button>
-      </div>
+  <div class="ficha-conteudo">
+    <div class="ficha-img"><img alt="" decoding="async"><p class="ficha-aviso">Imagem de referência — ainda não está na coleção</p></div>
+    <div class="ficha-corpo">
+      <p class="rotulo ficha-rotulo"></p>
+      <h2></h2>
+      <dl class="ficha-dados"></dl>
     </div>
+  </div>
+  <div class="ficha-rodape">
+    <button class="ficha-ant" type="button" aria-label="Selo anterior"><span aria-hidden="true">←</span> Anterior</button>
+    <span class="ficha-contador" aria-live="polite"></span>
+    <button class="ficha-prox" type="button" aria-label="Próximo selo">Próximo <span aria-hidden="true">→</span></button>
   </div>
 </dialog>"""
 

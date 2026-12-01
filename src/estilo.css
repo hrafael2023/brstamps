@@ -166,44 +166,57 @@ button { font: inherit; color: inherit; }
 
 /* ---------- ficha (modal) ---------- */
 dialog.ficha {
-  width: min(1120px, calc(100vw - 32px)); max-height: calc(100vh - 32px);
-  padding: 0; border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+  width: min(1120px, calc(100vw - 32px)); height: min(820px, calc(100vh - 32px));
+  max-height: calc(100vh - 32px); padding: 0; overflow: hidden;
+  border: 1px solid var(--line); background: var(--paper); color: var(--ink);
   box-shadow: 0 30px 80px rgba(10, 20, 15, .25);
 }
 dialog.ficha::backdrop { background: rgba(14, 22, 20, .55); backdrop-filter: blur(3px); }
-dialog.ficha[open] { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); animation: abre .22s ease-out; }
+/* conteúdo rola; a barra de navegação fica sempre embaixo */
+dialog.ficha[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; animation: abre .22s ease-out; }
 @keyframes abre { from { opacity: 0; transform: translateY(8px); } }
+.ficha-conteudo { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); min-height: 0; }
 .ficha-img {
   background: var(--tile); display: grid; place-items: center; padding: 8%;
-  min-height: 420px; position: relative;
+  position: relative; min-height: 0;
 }
-.ficha-img img { max-height: calc(100vh - 200px); max-width: 100%; width: auto; height: auto; object-fit: contain; }
+.ficha-img img { position: absolute; inset: 8%; width: 84%; height: 84%; object-fit: contain; }
 .ficha.falta .ficha-img img { opacity: .45; mix-blend-mode: multiply; }
 .ficha.tem .ficha-img img { filter: drop-shadow(0 10px 24px rgba(20, 30, 25, .22)); }
 .ficha-aviso {
-  position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 18px;
+  position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 12px 18px;
   font-size: 12px; color: var(--muted); text-align: center;
 }
-.ficha-corpo { padding: 32px 32px 28px; overflow-y: auto; max-height: calc(100vh - 34px); }
+.ficha-corpo { padding: 32px 32px 28px; overflow-y: auto; min-height: 0; }
 .ficha-corpo h2 { margin: 6px 0 20px; font-size: 26px; line-height: 1.15; letter-spacing: -.02em; font-weight: 700; padding-right: 40px; }
 .ficha-dados { margin: 0; display: grid; grid-template-columns: 9.5em 1fr; border-top: 1px solid var(--line); }
 .ficha-dados dt, .ficha-dados dd { margin: 0; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
 .ficha-dados dt { color: var(--muted); padding-right: 12px; }
 .ficha-dados dd { color: var(--ink); overflow-wrap: anywhere; }
-.ficha-rodape { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 20px; font-size: 13px; }
-.ficha-rodape a { color: var(--muted); }
-.ficha-nav { display: flex; gap: 6px; }
-.ficha-nav button, .ficha-fechar {
-  width: 40px; height: 40px; display: grid; place-items: center; cursor: pointer;
-  border: 1px solid var(--line); background: var(--paper); font-size: 18px; line-height: 1;
+.ficha-rodape {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 12px 16px; border-top: 1px solid var(--line); background: var(--paper);
 }
-.ficha-nav button:hover, .ficha-fechar:hover { border-color: var(--ink); }
-.ficha-fechar { position: absolute; top: 16px; right: 16px; z-index: 2; font-size: 22px; }
+.ficha-rodape button {
+  height: 42px; padding: 0 18px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--paper); font-size: 14px; font-weight: 600;
+}
+.ficha-rodape button:hover { border-color: var(--ink); }
+.ficha-contador { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ficha-fechar {
+  position: absolute; top: 16px; right: 16px; z-index: 2; width: 40px; height: 40px;
+  display: grid; place-items: center; cursor: pointer; font-size: 22px; line-height: 1;
+  border: 1px solid var(--line); background: var(--paper);
+}
+.ficha-fechar:hover { border-color: var(--ink); }
 @media (max-width: 820px) {
-  dialog.ficha[open] { grid-template-columns: 1fr; overflow-y: auto; }
-  .ficha-img { min-height: 0; padding: 12% 16%; }
-  .ficha-img img { max-height: 46vh; }
-  .ficha-corpo { max-height: none; padding: 24px 20px; }
+  dialog.ficha { height: calc(100vh - 32px); }
+  .ficha-conteudo { display: block; overflow-y: auto; }
+  .ficha-img { padding: 0; height: 50vh; }
+  .ficha-img img { inset: 8% 10% 12%; width: 80%; height: 80%; }
+  .ficha-corpo { overflow: visible; padding: 24px 20px; }
+  .ficha-rodape { padding: 10px 12px; }
+  .ficha-rodape button { padding: 0 14px; }
 }
 
 /* ---------- rodapé ---------- */
