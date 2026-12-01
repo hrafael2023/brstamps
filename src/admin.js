@@ -141,7 +141,7 @@
     if (f.emissao !== "todas") c.push(f.emissao === "aereo" ? "Aéreo" : "Comemorativo");
     f.temas.forEach((t) => c.push("tema: " + t));
     f.palavras.forEach((p) => c.push("“" + p + "”"));
-    f.desenhistas.forEach((p) => c.push("desenho: " + p));
+    f.desenhistas.forEach((p) => c.push("designer: " + p));
     f.impressao.forEach((p) => c.push("impressão: " + p));
     f.cores.forEach((p) => c.push("cor: " + p));
     (f.cor_predominante || []).forEach((p) => c.push("cor predominante: " + p));

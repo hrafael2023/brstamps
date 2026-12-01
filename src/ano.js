@@ -4,7 +4,7 @@
   const $ = (id) => document.getElementById(id);
   if (!lista || !$("f-ordem")) return;
 
-  const campos = { ordem: $("f-ordem"), tema: $("f-tema"), desenhista: $("f-desenhista"), cor: $("f-cor") };
+  const campos = { ordem: $("f-ordem"), tema: $("f-tema"), designer: $("f-desenhista"), cor: $("f-cor") };
   for (const k in campos) if (!campos[k]) delete campos[k];  // filtro de cor só existe se houver cores
   const total = $("total"), limpar = $("limpar"), soColecao = $("chave-colecao");
   const norm = (t) => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -18,7 +18,7 @@
     meu: !!li.querySelector(".selo.tem"),
   }));
 
-  // ---- estado no endereço (?ordem=&cor=&tema=&desenhista=)
+  // ---- estado no endereço (?ordem=&cor=&tema=&designer=)
   const p = new URLSearchParams(location.search);
   for (const [k, el] of Object.entries(campos)) if (p.has(k) && !el.disabled) el.value = p.get(k);
   if (soColecao) soColecao.setAttribute("aria-checked", String(p.get("colecao") === "1"));
@@ -45,7 +45,7 @@
 
   function aplica() {
     const cor = campos.cor ? campos.cor.value : "";
-    const tema = norm(campos.tema.value.trim()), des = norm(campos.desenhista.value.trim());
+    const tema = norm(campos.tema.value.trim()), des = norm(campos.designer.value.trim());
     let n = 0;
     for (const it of itens) {
       const ok = (!colecaoLigada() || it.meu)
@@ -71,7 +71,7 @@
 
   let espera;
   for (const k of ["ordem", "cor"]) if (campos[k]) campos[k].addEventListener("change", aplica);
-  for (const k of ["tema", "desenhista"]) {
+  for (const k of ["tema", "designer"]) {
     campos[k].addEventListener("change", aplica);
     campos[k].addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(aplica, 200); });
   }

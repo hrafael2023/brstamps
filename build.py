@@ -118,7 +118,7 @@ def pagina(titulo, descricao, caminho, corpo, css, js=None, secao=""):
   <a class="marca" href="{BASE}/"><svg class="marca-icone" viewBox="0 0 30 30" aria-hidden="true"><path fill="#16201e" d="M3 3h24v24H3z"/><g fill="#fff"><circle cx="7" cy="3" r="1.4"/><circle cx="7" cy="27" r="1.4"/><circle cx="3" cy="7" r="1.4"/><circle cx="27" cy="7" r="1.4"/><circle cx="11" cy="3" r="1.4"/><circle cx="11" cy="27" r="1.4"/><circle cx="3" cy="11" r="1.4"/><circle cx="27" cy="11" r="1.4"/><circle cx="15" cy="3" r="1.4"/><circle cx="15" cy="27" r="1.4"/><circle cx="3" cy="15" r="1.4"/><circle cx="27" cy="15" r="1.4"/><circle cx="19" cy="3" r="1.4"/><circle cx="19" cy="27" r="1.4"/><circle cx="3" cy="19" r="1.4"/><circle cx="27" cy="19" r="1.4"/><circle cx="23" cy="3" r="1.4"/><circle cx="23" cy="27" r="1.4"/><circle cx="3" cy="23" r="1.4"/><circle cx="27" cy="23" r="1.4"/></g><text x="15" y="19.5" fill="#fff" font-family="Arial,sans-serif" font-weight="700" font-size="10" text-anchor="middle">BR</text></svg><span class="marca-nome">{NOME}</span></a>
   <nav class="menu" aria-label="Principal">{menu(secao)}</nav>
   <form class="busca-topo" action="{BASE}/arquivo/" role="search">
-    <input type="search" name="q" placeholder="Buscar selos" aria-label="Buscar por título, ano, RHM, tema ou desenhista" autocomplete="off">
+    <input type="search" name="q" placeholder="Buscar selos" aria-label="Buscar por título, ano, RHM, tema ou designer" autocomplete="off">
   </form>
   <details class="menu-movel">
     <summary aria-label="Abrir menu"><span></span><span></span><span></span></summary>
@@ -169,7 +169,7 @@ def cartao(s, i, mostra_ano=False):
     <span class="selo-meta"><span class="selo-rhm">{e('RHM ' + s['rhm']) if s['rhm'] else '—'}</span><span class="selo-tipo">{TIPOS[s['tipo']] + (f' · {s["ano"]}' if mostra_ano else '')}</span></span>
     <span class="selo-titulo">{e(s['titulo'])}</span>
     {f'<span class="selo-temas">{e(temas)}</span>' if temas else ''}
-    {f'<span class="selo-autor">Desenho: <b>{e(autor)}</b></span>' if autor else ''}
+    {f'<span class="selo-autor">Designer: <b>{e(autor)}</b></span>' if autor else ''}
   </span>
 </button></li>"""
 
@@ -189,6 +189,7 @@ def dados_modal(s):
         campos = [c for c, _ in ficha]
         pos = campos.index("Cores") if "Cores" in campos else len(ficha)
         ficha.insert(pos, ["Cor predominante", s["cor"]])
+    ficha = [["Designers" if c == "Desenhistas" else c, v] for c, v in ficha]
     d["ficha"] = ficha
     if "cat" in s:
         d["cat"] = {"src": BASE + "/" + s["cat"]["src"], "w": s["cat"]["w"], "h": s["cat"]["h"]}
@@ -253,9 +254,9 @@ def barra_filtros(selos, ano=None, anos=()):
     <label><span>Ano</span>
       <select id="f-ano-pagina" data-base="{BASE}/ano/">{"".join(f'<option value="{a}"{" selected" if a == ano else ""}>{a}</option>' for a in anos)}</select></label>
 {filtro_cor(selos)}    <label><span>Tema</span>
-      <input id="f-tema" list="l-temas" placeholder="Todos" autocomplete="off"></label>
-    <label><span>Desenhista</span>
-      <input id="f-desenhista" list="l-desenhistas" placeholder="Todos" autocomplete="off"></label>
+      <span class="campo-lista"><input id="f-tema" list="l-temas" placeholder="Todos" autocomplete="off"><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
+    <label><span>Designer</span>
+      <span class="campo-lista"><input id="f-desenhista" list="l-desenhistas" placeholder="Todos" autocomplete="off"><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
   </div>
   <datalist id="l-temas">{opc(temas)}</datalist>
   <datalist id="l-desenhistas">{opc(desenh)}</datalist>
@@ -308,7 +309,7 @@ def pagina_ano(ano, selos, anos, css, js):
 {FICHA}
 <script id="dados" type="application/json">{dados}</script>
 """
-    desc = f"Selos comemorativos e aéreos do Brasil de {ano}: {len(selos)} emissões com código RHM, temas e desenhistas."
+    desc = f"Selos comemorativos e aéreos do Brasil de {ano}: {len(selos)} emissões com código RHM, temas e designers."
     return pagina(f"{ano} · Selos do Brasil · {NOME}", desc, f"/ano/{ano}/", corpo, css, js,
                   secao="arquivo")
 
@@ -323,7 +324,7 @@ def pagina_inicio(selos, colecoes, textos, por_rhm, css):
     <h1 class="h1-medio">Selos comemorativos<br>e aéreos</h1>
     <p class="sub">Um arquivo visual dos selos do Brasil. As imagens em cinza são referências; as coloridas já estão na coleção.</p>
     <form class="busca-grande" action="{BASE}/arquivo/" role="search">
-      <input type="search" name="q" placeholder="Título, ano, RHM, tema ou desenhista" aria-label="Buscar selos" autocomplete="off">
+      <input type="search" name="q" placeholder="Título, ano, RHM, tema ou designer" aria-label="Buscar selos" autocomplete="off">
       <button type="submit">Buscar</button>
     </form>
   </div>
@@ -386,7 +387,7 @@ def pagina_arquivo(selos, anos, css, js):
 </section>
 <section class="filtros" aria-label="Busca e filtros">
   <form class="filtros-busca" role="search" onsubmit="return false">
-    <input type="search" id="f-q" placeholder="Título, ano, RHM, tema ou desenhista" aria-label="Buscar" autocomplete="off">
+    <input type="search" id="f-q" placeholder="Título, ano, RHM, tema ou designer" aria-label="Buscar" autocomplete="off">
   </form>
   <div class="filtros-campos">
     <label><span>Ordenar</span>
@@ -398,9 +399,9 @@ def pagina_arquivo(selos, anos, css, js):
     <label><span>Ano</span>
       <select id="f-ano"><option value="">Todos</option>{opc_anos}</select></label>
 {filtro_cor(selos)}    <label><span>Tema</span>
-      <input id="f-tema" list="l-temas" placeholder="Todos" autocomplete="off"></label>
-    <label><span>Desenhista</span>
-      <input id="f-desenhista" list="l-desenhistas" placeholder="Todos" autocomplete="off"></label>
+      <span class="campo-lista"><input id="f-tema" list="l-temas" placeholder="Todos" autocomplete="off"><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
+    <label><span>Designer</span>
+      <span class="campo-lista"><input id="f-desenhista" list="l-desenhistas" placeholder="Todos" autocomplete="off"><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
   </div>
   <datalist id="l-temas"></datalist>
   <datalist id="l-desenhistas"></datalist>
@@ -420,7 +421,7 @@ def pagina_arquivo(selos, anos, css, js):
 <ul class="grade" id="resultados"></ul>
 <div id="mais" class="mais" hidden></div>
 """
-    return pagina(f"Arquivo · {NOME}", "Todos os selos comemorativos e aéreos do Brasil, 1900–2000: busca por título, ano, RHM, tema ou desenhista.",
+    return pagina(f"Arquivo · {NOME}", "Todos os selos comemorativos e aéreos do Brasil, 1900–2000: busca por título, ano, RHM, tema ou designer.",
                   "/arquivo/", corpo, css, js, secao="arquivo")
 
 
@@ -755,7 +756,7 @@ def pagina_admin(css, js):
 
     <section class="bloco">
       <h2>Buscar no arquivo</h2>
-      <input id="busca" placeholder="Título, RHM, tema ou desenhista">
+      <input id="busca" placeholder="Título, RHM, tema ou designer">
       <div class="linha">
         <label>Ano de<input id="f-de" type="number" min="1900" max="2000"></label>
         <label>Ano até<input id="f-ate" type="number" min="1900" max="2000"></label>

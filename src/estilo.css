@@ -113,6 +113,23 @@ button { font: inherit; color: inherit; }
   font: inherit; font-size: 14px; font-weight: 500; color: var(--ink); cursor: pointer;
 }
 .filtros-campos input { cursor: text; }
+/* Tema e Designer: seta da lista quando vazio, X para limpar quando preenchido */
+.campo-lista { position: relative; display: block; }
+.campo-lista input { padding-right: 26px; }
+.campo-lista input::-webkit-calendar-picker-indicator { opacity: 0; cursor: pointer; }  /* abre a lista; a seta é desenhada abaixo */
+.campo-lista input:placeholder-shown {
+  background: no-repeat right 4px center / 14px
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316201e' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+.campo-lista input:not(:placeholder-shown)::-webkit-calendar-picker-indicator { display: none !important; }
+.limpa-campo {
+  position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+  width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%;
+  background: none; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer;
+  display: none; place-items: center;
+}
+.limpa-campo:hover { color: var(--ink); background: var(--line); }
+.campo-lista input:not(:placeholder-shown) + .limpa-campo { display: grid; }
 .filtros-campos select:focus, .filtros-campos input:focus { outline: none; }
 .filtros-campos label:focus-within { background: var(--tile); }
 @media (max-width: 900px) {

@@ -6,6 +6,6 @@ descricao: O que é o brstamps.
 O brstamps é um arquivo visual dos selos comemorativos e aéreos do Brasil,
 de 1900 a 2000, organizado ano a ano.
 
-Cada selo traz o seu número no catálogo RHM, os temas, os desenhistas e a
+Cada selo traz o seu número no catálogo RHM, os temas, os designers e a
 ficha técnica completa. As imagens coloridas são de exemplares da coleção,
 digitalizados em alta resolução.

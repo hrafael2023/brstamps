@@ -145,3 +145,14 @@
   window.addEventListener("hashchange", peloEndereco);
   peloEndereco();
 })();
+(() => {
+  // X dos filtros Tema e Designer: volta para "Todos"
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest(".limpa-campo");
+    if (!b) return;
+    e.preventDefault();
+    const input = b.parentElement.querySelector("input");
+    input.value = "";
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+})();

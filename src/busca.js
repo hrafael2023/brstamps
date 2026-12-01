@@ -4,7 +4,7 @@
   const $ = (id) => document.getElementById(id);
   const campos = {
     q: $("f-q"), ordem: $("f-ordem"), ano: $("f-ano"),
-    tema: $("f-tema"), desenhista: $("f-desenhista"), cor: $("f-cor"),
+    tema: $("f-tema"), designer: $("f-desenhista"), cor: $("f-cor"),
   };
   for (const k in campos) if (!campos[k]) delete campos[k];  // filtro de cor só existe se houver cores
   const lista = $("resultados"), total = $("total"), mais = $("mais"), limpar = $("limpar");
@@ -42,7 +42,7 @@
     })
     .catch(() => { total.textContent = "Não foi possível carregar a busca."; });
 
-  // ---- estado no endereço (?q=&ordem=&ano=&cor=&tema=&desenhista=)
+  // ---- estado no endereço (?q=&ordem=&ano=&cor=&tema=&designer=)
   function lerEndereco() {
     const p = new URLSearchParams(location.search);
     for (const [k, el] of Object.entries(campos)) if (p.has(k)) el.value = p.get(k);
@@ -64,7 +64,7 @@
   function aplica() {
     const termos = norm(campos.q.value).split(/\s+/).filter(Boolean);
     const ano = campos.ano.value, cor = campos.cor ? campos.cor.value : "";
-    const tema = norm(campos.tema.value.trim()), des = norm(campos.desenhista.value.trim());
+    const tema = norm(campos.tema.value.trim()), des = norm(campos.designer.value.trim());
     // digitou exatamente um nº RHM ("C-92", "c92", "c 92")? mostra só ele
     const inteiro = compacto(campos.q.value);
     const rhmExato = inteiro && /\d/.test(inteiro) && selos.some((s) => s.rhmc === inteiro);
@@ -106,7 +106,7 @@
     <span class="selo-meta"><span class="selo-rhm">${s.rhm ? "RHM " + esc(s.rhm) : "—"}</span><span class="selo-tipo">${TIPOS[s.tipo]} · ${s.ano}</span></span>
     <span class="selo-titulo">${esc(s.titulo)}</span>
     ${temas ? `<span class="selo-temas">${esc(temas)}</span>` : ""}
-    ${autor ? `<span class="selo-autor">Desenho: <b>${esc(autor)}</b></span>` : ""}
+    ${autor ? `<span class="selo-autor">Designer: <b>${esc(autor)}</b></span>` : ""}
   </span>
 </a></li>`;
   }
@@ -126,7 +126,7 @@
   let espera;
   campos.q.addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(aplica, 120); });
   for (const k of ["ordem", "ano", "cor"]) if (campos[k]) campos[k].addEventListener("change", aplica);
-  for (const k of ["tema", "desenhista"]) {
+  for (const k of ["tema", "designer"]) {
     campos[k].addEventListener("change", aplica);
     campos[k].addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(aplica, 250); });
   }
