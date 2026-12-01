@@ -61,10 +61,10 @@ def resumo_catalogo(selos):
         return "\n".join(f"- {v} ({n})" for v, n in sorted(cont.items(), key=lambda x: (-x[1], x[0].lower())))
 
     decadas = Counter(f"{s['ano'] // 10 * 10}s" for s in selos)
-    return f"""Catálogo: {len(selos)} selos comemorativos e aéreos do Brasil, de {min(s['ano'] for s in selos)} a {max(s['ano'] for s in selos)}.
+    return f"""Catálogo: {len(selos)} selos comemorativos, aéreos, semipostais e de taxa postal do Brasil, de {min(s['ano'] for s in selos)} a {max(s['ano'] for s in selos)}.
 Na coleção do dono do site: {sum('meu' in s for s in selos)}.
 
-Emissão: comemorativo ({sum(s['tipo'] == 'comemorativo' for s in selos)}), aereo ({sum(s['tipo'] == 'aereo' for s in selos)})
+Emissão: {', '.join(f"{t} ({n})" for t, n in Counter(s['tipo'] for s in selos).most_common())}
 
 Selos por década:
 {lista(decadas)}
@@ -91,12 +91,12 @@ Temas:
 
 # ------------------------------------------------------------------ Claude
 SISTEMA = """Você monta coleções temáticas para o brstamps, um arquivo de selos \
-comemorativos e aéreos do Brasil (1900–2000). Converta o pedido do usuário em FILTROS \
+comemorativos, aéreos, semipostais e de taxa postal do Brasil (1900–2000). Converta o pedido do usuário em FILTROS \
 sobre o catálogo descrito abaixo. Você não escolhe selos: um programa aplica os filtros.
 
 Como o programa aplica os filtros (todos combinados com E):
 - ano_de / ano_ate: limites de ano; 0 = sem limite. "Década de 70" = 1970 a 1979.
-- emissao: "comemorativo", "aereo" ou "todas".
+- emissao: "comemorativo", "aereo", "semipostal" (selos com sobretaxa beneficente), "taxa" (taxa postal obrigatória) ou "todas".
 - ASSUNTO: o selo entra se tiver QUALQUER um dos temas OU contiver QUALQUER uma das \
 palavras (no título, série ou descrição, sem diferenciar acentos). Se temas e palavras \
 estiverem vazios, não há filtro de assunto.
@@ -135,7 +135,7 @@ def pede_filtros(pedido, selos):
     class Filtros(BaseModel):
         ano_de: int
         ano_ate: int
-        emissao: Literal["todas", "comemorativo", "aereo"]
+        emissao: Literal["todas", "comemorativo", "aereo", "semipostal", "taxa"]
         temas: List[str]
         palavras: List[str]
         desenhistas: List[str]

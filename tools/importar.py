@@ -31,7 +31,8 @@ TITULOS = RAIZ / "data" / "titulos_pt.json"   # {título no Colnect: título em 
 IMG = RAIZ / "public" / "img"
 COLECAO_PADRAO = Path.home() / "Downloads" / "colecao-selos"
 
-EMISSOES = {"Comemorativa": "comemorativo", "Correio Aéreo": "aereo"}
+EMISSOES = {"Comemorativa": "comemorativo", "Correio Aéreo": "aereo",
+            "Semi-Postal": "semipostal", "Taxa Postal": "taxa"}
 ANO_MAX = 2000
 LARGURAS_MEU = (400, 800, 1600)     # foto da coleção
 LARGURA_CAT = 300                   # imagem do Colnect (já vem com ~300 px)
@@ -279,8 +280,7 @@ def main():
     print(f"Tamanhos: {fontes['catalogo']} do catálogo, {fontes['scan']} do scan, "
           f"{fontes['manual']} manuais, {fontes['estimado']} estimados "
           f"(corrija em data/tamanhos.json).")
-    print(f"{len(saida)} selos ({sum(i['tipo'] == 'comemorativo' for i in saida)} "
-          f"comemorativos, {sum(i['tipo'] == 'aereo' for i in saida)} aéreos), "
+    print(f"{len(saida)} selos (" + ", ".join(f"{sum(i['tipo'] == v for i in saida)} {v}" for v in EMISSOES.values()) + "), "
           f"{n_meu} na coleção. Imagens antigas removidas: {removidas}.")
     if sem_traducao:
         print(f"Títulos sem tradução ({len(sem_traducao)}) — aparecem em inglês; "

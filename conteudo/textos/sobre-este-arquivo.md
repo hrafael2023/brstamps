@@ -4,8 +4,8 @@ data: 2026-11-30
 resumo: Como o brstamps está organizado e o que significam as imagens em cinza e coloridas.
 capa: C-92
 ---
-O brstamps reúne os selos **comemorativos** e **aéreos** do Brasil emitidos
-entre 1900 e 2000. Os selos regulares ficam de fora.
+O brstamps reúne os selos **comemorativos**, **aéreos**, **semipostais** e de
+**taxa postal** do Brasil emitidos entre 1900 e 2000. Os selos regulares ficam de fora.
 
 ## Cinza e cor
 

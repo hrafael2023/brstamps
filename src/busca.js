@@ -11,7 +11,7 @@
   const soColecao = $("chave-colecao");
   const colecaoLigada = () => !!soColecao && soColecao.getAttribute("aria-checked") === "true";
   const POR_PAGINA = 100;
-  const TIPOS = ["Comemorativo", "Aéreo"];
+  const TIPOS = ["Comemorativo", "Aéreo", "Semipostal", "Taxa postal"];   // mesma ordem de ORDEM_TIPOS (build.py)
 
   // sem acento, minúsculo
   const norm = (t) => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();

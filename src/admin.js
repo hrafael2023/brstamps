@@ -138,7 +138,7 @@
   function chipsFiltros(f) {
     const c = [];
     if (f.ano_de || f.ano_ate) c.push(`${f.ano_de || "…"}–${f.ano_ate || "…"}`);
-    if (f.emissao !== "todas") c.push(f.emissao === "aereo" ? "Aéreo" : "Comemorativo");
+    if (f.emissao !== "todas") c.push({ comemorativo: "Comemorativo", aereo: "Aéreo", semipostal: "Semipostal", taxa: "Taxa postal" }[f.emissao] || f.emissao);
     f.temas.forEach((t) => c.push("tema: " + t));
     f.palavras.forEach((p) => c.push("“" + p + "”"));
     f.desenhistas.forEach((p) => c.push("designer: " + p));

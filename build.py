@@ -29,7 +29,10 @@ SITE_URL = os.environ.get("SITE_URL", "").rstrip("/")
 BASE = os.environ.get("BASE_PATH", "").rstrip("/")
 NOME = "brstamps"
 REPO = os.environ.get("GITHUB_REPOSITORY", "hrafael2023/brstamps")   # usado pelo /admin
-TIPOS = {"comemorativo": "Comemorativo", "aereo": "Aéreo"}
+TIPOS = {"comemorativo": "Comemorativo", "aereo": "Aéreo", "semipostal": "Semipostal", "taxa": "Taxa postal"}
+TIPOS_PLURAL = {"comemorativo": "comemorativos", "aereo": "aéreos", "semipostal": "semipostais", "taxa": "taxa postal"}
+ORDEM_TIPOS = list(TIPOS)          # índice do tipo no indice.json (mesma ordem em busca.js)
+DESC_TIPOS = "comemorativos, aéreos, semipostais e de taxa postal"
 # escala real: um quadro da grade equivale a REF_MM milímetros
 REF_MM = 55
 
@@ -97,6 +100,16 @@ def plural(n, um, varios):
     return f"{n} {um if n == 1 else varios}"
 
 
+def numeros(selos, rotulo_total):
+    """Faixa de números: total, cada tipo que existe nesses selos, e quantos na coleção."""
+    fmt = lambda n: f"{n:,}".replace(",", ".")
+    itens = [(len(selos), rotulo_total)]
+    itens += [(n, TIPOS_PLURAL[t]) for t in ORDEM_TIPOS if (n := sum(s["tipo"] == t for s in selos))]
+    itens.append((sum("meu" in s for s in selos), "na coleção"))
+    return (f'<div class="numeros" style="--n:{len(itens)}">'
+            + "".join(f"<div><b>{fmt(n)}</b><span>{r}</span></div>" for n, r in itens) + "</div>")
+
+
 # ------------------------------------------------------------------ html
 MENU = [("arquivo", "Arquivo", "/arquivo/"), ("colecoes", "Coleções", "/colecoes/"),
         ("textos", "Textos", "/textos/"), ("sobre", "Sobre", "/sobre/"),
@@ -151,7 +164,7 @@ def pagina(titulo, descricao, caminho, corpo, css, js=None, secao=""):
 {corpo}
 </main>
 <footer class="rodape"><div class="wrap">
-  <span>{NOME} — selos comemorativos e aéreos do Brasil, 1900–2000.</span>
+  <span>{NOME} — selos {DESC_TIPOS} do Brasil, 1900–2000.</span>
   <span class="versao" title="Versão publicada (commit {VERSAO_COMPLETA})">Versão {VERSAO}</span>
 </div></footer>
 </body>
@@ -289,8 +302,6 @@ def pagina_ano(ano, selos, anos, css, js):
     ant = anos[i - 1] if i > 0 else None
     prox = anos[i + 1] if i < len(anos) - 1 else None
     n_meu = sum("meu" in s for s in selos)
-    n_com = sum(s["tipo"] == "comemorativo" for s in selos)
-    n_aer = len(selos) - n_com
     passo = lambda a, txt, rot: (f'<a class="passo" href="{BASE}/ano/{a}/" aria-label="{rot} {a}">{txt}</a>' if a
                                  else f'<a class="passo" aria-disabled="true">{txt}</a>')
     dados = json.dumps([dados_modal(s) for s in selos], ensure_ascii=False,
@@ -301,16 +312,11 @@ def pagina_ano(ano, selos, anos, css, js):
   <div>
     <p class="rotulo">Brasil · selos de</p>
     <h1>{ano}</h1>
-    <p class="sub">{plural(len(selos), 'selo', 'selos')} comemorativos e aéreos emitidos em {ano}.</p>
+    <p class="sub">{plural(len(selos), 'selo emitido', 'selos emitidos')} em {ano}.</p>
   </div>
   <div class="passos">{passo(ant, '← ' + str(ant) if ant else '←', 'Ano anterior')}{passo(prox, (str(prox) + ' →') if prox else '→', 'Próximo ano')}</div>
 </section>
-<div class="numeros">
-  <div><b>{len(selos)}</b><span>selos</span></div>
-  <div><b>{n_com}</b><span>comemorativos</span></div>
-  <div><b>{n_aer}</b><span>aéreos</span></div>
-  <div><b>{n_meu}</b><span>na coleção</span></div>
-</div>
+{numeros(selos, 'selos')}
 {barra_filtros(selos, ano, anos)}
 <div class="vista">
   <p class="resultado-total" id="total" aria-live="polite">{plural(len(selos), 'selo', 'selos')}</p>
@@ -330,7 +336,7 @@ def pagina_ano(ano, selos, anos, css, js):
 {FICHA}
 <script id="dados" type="application/json">{dados}</script>
 """
-    desc = f"Selos comemorativos e aéreos do Brasil de {ano}: {len(selos)} emissões com código RHM, temas e designers."
+    desc = f"Selos {DESC_TIPOS} do Brasil de {ano}: {len(selos)} emissões com código RHM, temas e designers."
     return pagina(f"{ano} · Selos do Brasil · {NOME}", desc, f"/ano/{ano}/", corpo, css, js,
                   secao="arquivo")
 
@@ -350,12 +356,7 @@ def pagina_inicio(selos, colecoes, textos, por_rhm, css):
     </form>
   </div>
 </section>
-<div class="numeros">
-  <div><b>{fmt(len(selos))}</b><span>selos catalogados</span></div>
-  <div><b>{fmt(sum(s['tipo'] == 'comemorativo' for s in selos))}</b><span>comemorativos</span></div>
-  <div><b>{fmt(sum(s['tipo'] == 'aereo' for s in selos))}</b><span>aéreos</span></div>
-  <div><b>{fmt(n_meu)}</b><span>na coleção</span></div>
-</div>
+{numeros(selos, 'selos catalogados')}
 <section class="bloco-home">
   <header class="bloco-topo"><h2>Coleções</h2><a href="{BASE}/colecoes/">Ver todas →</a></header>
   {cartoes_colecoes(colecoes[:3])}
@@ -365,8 +366,8 @@ def pagina_inicio(selos, colecoes, textos, por_rhm, css):
   {itens_textos(textos[:3], por_rhm)}
 </section>
 """
-    return pagina(f"{NOME} · Selos comemorativos e aéreos do Brasil",
-                  "Arquivo visual dos selos comemorativos e aéreos do Brasil de 1900 a 2000: busca, coleções e textos.",
+    return pagina(f"{NOME} · Selos {DESC_TIPOS} do Brasil",
+                  f"Arquivo visual dos selos {DESC_TIPOS} do Brasil de 1900 a 2000: busca, coleções e textos.",
                   "/", corpo, css)
 
 
@@ -387,7 +388,7 @@ def indice_busca(selos):
             img, srcset = f"{BASE}/{s['cat']['src']}", ""
             w, h = s["cat"]["w"], s["cat"]["h"]
         linhas.append([s["slug"], s["ano"], s["data"], s["titulo"], s["rhm"],
-                       1 if s["tipo"] == "aereo" else 0,
+                       ORDEM_TIPOS.index(s["tipo"]),
                        [it[t] for t in s["temas"]], [id_[x] for x in s["desenhistas"]],
                        img, w, h, srcset, s["mm"][0], s["mm"][1], 1 if "meu" in s else 0, s.get("cor", "")])
     return json.dumps({"ref": REF_MM, "ocupa": OCUPA, "temas": temas, "desenhistas": desenh,
@@ -403,7 +404,7 @@ def pagina_arquivo(selos, anos, css, js):
   <div>
     <p class="rotulo">Arquivo · 1900–2000</p>
     <h1 class="h1-medio">Todos os selos</h1>
-    <p class="sub">{fmt(len(selos))} selos comemorativos e aéreos, {fmt(n_meu)} deles na coleção. Busque, filtre ou entre por ano.</p>
+    <p class="sub">{fmt(len(selos))} selos {DESC_TIPOS}, {fmt(n_meu)} deles na coleção. Busque, filtre ou entre por ano.</p>
   </div>
 </section>
 <section class="filtros" aria-label="Busca e filtros">
@@ -442,7 +443,7 @@ def pagina_arquivo(selos, anos, css, js):
 <ul class="grade" id="resultados"></ul>
 <nav class="paginas" id="paginas" aria-label="Páginas" hidden></nav>
 """
-    return pagina(f"Arquivo · {NOME}", "Todos os selos comemorativos e aéreos do Brasil, 1900–2000: busca por título, ano, RHM, tema ou designer.",
+    return pagina(f"Arquivo · {NOME}", f"Todos os selos {DESC_TIPOS} do Brasil, 1900–2000: busca por título, ano, RHM, tema ou designer.",
                   "/arquivo/", corpo, css, js, secao="arquivo")
 
 
@@ -623,7 +624,7 @@ def pagina_colecoes(colecoes, css):
 </div></section>
 {cartoes_colecoes(colecoes)}
 """
-    return pagina(f"Coleções · {NOME}", "Coleções temáticas de selos comemorativos e aéreos do Brasil.",
+    return pagina(f"Coleções · {NOME}", f"Coleções temáticas de selos {DESC_TIPOS} do Brasil.",
                   "/colecoes/", corpo, css, secao="colecoes")
 
 
@@ -693,7 +694,7 @@ def pagina_textos(textos, por_rhm, css):
 </div></section>
 {itens_textos(textos, por_rhm)}
 """
-    return pagina(f"Textos · {NOME}", "Textos sobre selos comemorativos e aéreos do Brasil.",
+    return pagina(f"Textos · {NOME}", f"Textos sobre selos {DESC_TIPOS} do Brasil.",
                   "/textos/", corpo, css, secao="textos")
 
 

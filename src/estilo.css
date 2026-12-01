@@ -183,11 +183,10 @@ button { font: inherit; color: inherit; }
 
 /* números */
 .numeros {
-  display: grid; grid-template-columns: repeat(4, 1fr);
+  display: flex; flex-wrap: wrap; gap: 1px; background: var(--line);
   border: 1px solid var(--line); border-top: 0;
-}
-.numeros div { padding: 18px clamp(16px, 2.5vw, 28px); border-left: 1px solid var(--line); }
-.numeros div:first-child { border-left: 0; }
+}  /* 3 a 6 números (tipos variam); quebram de linha sozinhos */
+.numeros div { flex: 1 1 140px; background: var(--paper); padding: 18px clamp(16px, 2.5vw, 28px); }
 .numeros b { display: block; font-size: 28px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; }
 .numeros span { font-size: 13px; color: var(--muted); }
 
@@ -244,7 +243,7 @@ button { font: inherit; color: inherit; }
 }
 .grade > li { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); min-width: 0; }
 @media (max-width: 1100px) { .grade { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 800px)  { .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); } .numeros { grid-template-columns: repeat(2, 1fr); } .numeros div:nth-child(3) { border-left: 0; } .numeros div:nth-child(n+3) { border-top: 1px solid var(--line); } }
+@media (max-width: 800px)  { .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 520px)  { .capa { grid-template-columns: 1fr; } }
 
 .selo {
@@ -397,7 +396,6 @@ dialog.ficha[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto
 .cartao-colecao-desc { font-size: 14px; color: var(--muted); }
 @media (max-width: 900px) { .colecoes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .colecoes { grid-template-columns: 1fr; } }
-.numeros-2 { grid-template-columns: repeat(2, 1fr); }
 .texto-colecao { max-width: 720px; margin: 32px 0 8px; }
 .vazio-msg { margin: 32px 0 64px; color: var(--muted); }
 
@@ -500,12 +498,10 @@ dialog.ficha[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto
   /* capa e números mais compactos: os selos aparecem mais cedo */
   .capa { padding: 24px 20px; gap: 18px; }
   .capa p.sub { font-size: 15px; margin-top: 12px; }
-  .numeros { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .numeros div { padding: 12px 8px; border-top: 0 !important; border-left: 1px solid var(--line) !important; }
-  .numeros div:first-child { border-left: 0 !important; }
+  .numeros div { flex-basis: 76px; padding: 12px 8px; }
+  .numeros[style*="--n:5"] div, .numeros[style*="--n:6"] div { flex-basis: 100px; }  /* 5–6 números: 3 por linha */
   .numeros b { font-size: 20px; }
   .numeros span { font-size: 10.5px; line-height: 1.25; display: block; letter-spacing: -.01em; hyphens: auto; -webkit-hyphens: auto; }
-  .numeros-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .passo { height: 40px; padding: 0 14px; }
 
   /* busca e filtros */
