@@ -237,7 +237,7 @@ def filtro_cor(selos):
 """
 
 
-def barra_filtros(selos):
+def barra_filtros(selos, ano=None, anos=()):
     """Ordenação e filtros da página de ano (tema/desenhista só os do ano)."""
     temas = sorted({t for s in selos for t in s["temas"]}, key=str.lower)
     desenh = sorted({x for s in selos for x in s["desenhistas"]}, key=str.lower)
@@ -250,6 +250,8 @@ def barra_filtros(selos):
         <option value="recente">Mais recente</option>
         <option value="alfa">Ordem alfabética</option>
       </select></label>
+    <label><span>Ano</span>
+      <select id="f-ano-pagina" data-base="{BASE}/ano/">{"".join(f'<option value="{a}"{" selected" if a == ano else ""}>{a}</option>' for a in anos)}</select></label>
 {filtro_cor(selos)}    <label><span>Tema</span>
       <input id="f-tema" list="l-temas" placeholder="Todos" autocomplete="off"></label>
     <label><span>Desenhista</span>
@@ -267,8 +269,6 @@ def pagina_ano(ano, selos, anos, css, js):
     n_meu = sum("meu" in s for s in selos)
     n_com = sum(s["tipo"] == "comemorativo" for s in selos)
     n_aer = len(selos) - n_com
-    atual = ' aria-current="page"'
-    faixa = "".join(f'<a href="{BASE}/ano/{a}/"{atual if a == ano else ""}>{a}</a>' for a in anos)
     passo = lambda a, txt, rot: (f'<a class="passo" href="{BASE}/ano/{a}/" aria-label="{rot} {a}">{txt}</a>' if a
                                  else f'<a class="passo" aria-disabled="true">{txt}</a>')
     dados = json.dumps([dados_modal(s) for s in selos], ensure_ascii=False,
@@ -289,8 +289,7 @@ def pagina_ano(ano, selos, anos, css, js):
   <div><b>{n_aer}</b><span>aéreos</span></div>
   <div><b>{n_meu}</b><span>na coleção</span></div>
 </div>
-<nav class="anos-faixa" aria-label="Anos">{faixa}</nav>
-{barra_filtros(selos)}
+{barra_filtros(selos, ano, anos)}
 <div class="vista">
   <p class="resultado-total" id="total" aria-live="polite">{plural(len(selos), 'selo', 'selos')}</p>
   <button type="button" class="limpar" id="limpar" hidden>Limpar filtros</button>
@@ -371,7 +370,6 @@ def indice_busca(selos):
 
 def pagina_arquivo(selos, anos, css, js):
     opc_anos = "".join(f'<option value="{a}">{a}</option>' for a in anos)
-    faixa = "".join(f'<a href="{BASE}/ano/{a}/">{a}</a>' for a in anos)
     n_meu = sum("meu" in s for s in selos)
     fmt = lambda n: f"{n:,}".replace(",", ".")
     corpo = f"""
@@ -382,7 +380,6 @@ def pagina_arquivo(selos, anos, css, js):
     <p class="sub">{fmt(len(selos))} selos comemorativos e aéreos, {fmt(n_meu)} deles na coleção. Busque, filtre ou entre por ano.</p>
   </div>
 </section>
-<nav class="anos-faixa" aria-label="Anos">{faixa}</nav>
 <section class="filtros" aria-label="Busca e filtros">
   <form class="filtros-busca" role="search" onsubmit="return false">
     <input type="search" id="f-q" placeholder="Título, ano, RHM, tema ou desenhista" aria-label="Buscar" autocomplete="off">

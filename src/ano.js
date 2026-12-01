@@ -30,8 +30,13 @@
     return q.toString();
   }
 
-  // os filtros acompanham a troca de ano (faixa e setas)
-  const links = [...document.querySelectorAll(".anos-faixa a[href], .passos a[href]")];
+  // os filtros acompanham a troca de ano (setas e seletor de ano)
+  const links = [...document.querySelectorAll(".passos a[href]")];
+  const anoSel = $("f-ano-pagina");
+  if (anoSel) anoSel.addEventListener("change", () => {
+    const qs = consulta();
+    location.href = anoSel.dataset.base + anoSel.value + "/" + (qs ? "?" + qs : "");
+  });
   links.forEach((a) => { a.dataset.base = a.getAttribute("href"); });
 
   function aplica() {

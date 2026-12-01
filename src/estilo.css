@@ -177,10 +177,10 @@ button { font: inherit; color: inherit; }
 .vista .chave { margin-left: auto; }
 .anos-faixa + .vista { margin-top: 0; }
 .anos-faixa + .filtros { margin-top: 0; }
-.filtros-ano .filtros-campos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.filtros-ano .filtros-campos { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }  /* 4 ou 5 campos (Cor só aparece se houver) */
 .filtros-campos select:disabled, .filtros-campos input:disabled { color: var(--line); cursor: default; }
 @media (max-width: 900px) {
-  .filtros-ano .filtros-campos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filtros-ano .filtros-campos { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; }
   .filtros-ano .filtros-campos label:last-child { grid-column: auto; }
 }
 .grade > li[hidden] { display: none; }
