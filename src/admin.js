@@ -1,0 +1,278 @@
+// brstamps — /admin: cria coleções com IA via GitHub Actions. Sem dependências.
+// O token do GitHub fica só no localStorage deste navegador.
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const BASE = document.body.dataset.base || "";
+  const REPO = document.body.dataset.repo;
+  const WORKFLOW = "colecao-ia.yml";
+  const RAMO_RESULTADOS = "admin-resultados";
+  const CHAVE_TOKEN = "brstamps-admin-token";
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const norm = (t) => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const compacto = (t) => norm(t).replace(/[^a-z0-9]/g, "");
+  const slugify = (t) => norm(t).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
+  const hoje = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+  const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  let token = "";
+  try { token = localStorage.getItem(CHAVE_TOKEN) || ""; } catch (e) {}
+
+  // ---------- GitHub
+  async function gh(caminho, { metodo = "GET", corpo, bruto = false } = {}) {
+    const r = await fetch("https://api.github.com" + caminho, {
+      method: metodo,
+      headers: {
+        Authorization: "Bearer " + token,
+        Accept: bruto ? "application/vnd.github.raw+json" : "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        ...(corpo ? { "Content-Type": "application/json" } : {}),
+      },
+      body: corpo ? JSON.stringify(corpo) : undefined,
+      cache: "no-store",
+    });
+    if (r.status === 204) return null;
+    if (r.status === 404) return { naoExiste: true };
+    if (r.status === 401) throw new Error("Token inválido ou expirado. Clique em “Trocar token”.");
+    if (r.status === 403) throw new Error("O token não tem permissão para isso (precisa de Actions e Contents: leitura e escrita).");
+    if (!r.ok) throw new Error(`GitHub respondeu ${r.status}.`);
+    return bruto ? r.text() : r.json();
+  }
+  const b64 = (texto) => { const b = new TextEncoder().encode(texto); let s = ""; b.forEach((x) => (s += String.fromCharCode(x))); return btoa(s); };
+
+  // ---------- tela de configuração
+  function mostraConfig() { $("config").hidden = false; $("app").hidden = true; }
+  $("cfg-salvar").onclick = async () => {
+    token = $("cfg-token").value.trim();
+    if (!token) return;
+    $("cfg-status").textContent = "Verificando…";
+    try {
+      const r = await gh(`/repos/${REPO}`);
+      if (r.naoExiste) throw new Error("O token não enxerga o repositório " + REPO + ".");
+      try { localStorage.setItem(CHAVE_TOKEN, token); } catch (e) {}
+      $("cfg-token").value = "";
+      inicia();
+    } catch (e) { $("cfg-status").textContent = e.message; }
+  };
+  $("trocar-token").onclick = () => { try { localStorage.removeItem(CHAVE_TOKEN); } catch (e) {} token = ""; mostraConfig(); };
+
+  // ---------- estado
+  const SELOS = new Map();          // slug -> selo (do índice público do arquivo)
+  const POR_RHM = new Map();        // rhm compacto -> slug
+  let resultados = [], selecionados = new Set(), capa = null, aba = "res", slugManual = false;
+
+  async function carregaIndice() {
+    const ix = await (await fetch(BASE + "/arquivo/indice.json")).json();
+    for (const [slug, ano, data, titulo, rhm, tipo, temas, des, img, , , , , , meu] of ix.selos) {
+      const s = { slug, ano, data: data || `${ano}-99`, titulo, rhm, tipo, img, meu,
+        temas: temas.map((i) => ix.temas[i]), desenhistas: des.map((i) => ix.desenhistas[i]) };
+      s.texto = norm([titulo, rhm, ano, s.temas.join(" "), s.desenhistas.join(" ")].join(" "));
+      SELOS.set(slug, s);
+      if (rhm) POR_RHM.set(compacto(rhm), slug);
+    }
+  }
+
+  async function carregaColecoes() {
+    const lista = await gh(`/repos/${REPO}/contents/conteudo/colecoes?ref=main`);
+    const sel = $("escolha");
+    sel.length = 1;
+    if (Array.isArray(lista)) lista.filter((f) => f.name.endsWith(".md")).forEach((f) => {
+      const nome = f.name.replace(/\.md$/, "");
+      sel.insertAdjacentHTML("beforeend", `<option value="${esc(nome)}">${esc(nome)}</option>`);
+    });
+  }
+
+  async function inicia() {
+    $("config").hidden = true; $("app").hidden = false;
+    $("c-data").value = hoje();
+    try {
+      await Promise.all([SELOS.size ? null : carregaIndice(), carregaColecoes()]);
+      desenha();
+    } catch (e) { status($("st-ia"), e.message, "erro"); if (/Token/.test(e.message)) mostraConfig(); }
+  }
+
+  // ---------- grade
+  const ordenar = (slugs) => [...slugs].filter((s) => SELOS.has(s)).sort((a, b) => {
+    const x = SELOS.get(a), y = SELOS.get(b);
+    return x.data.localeCompare(y.data) || x.rhm.localeCompare(y.rhm, "pt", { numeric: true });
+  });
+  function status(el, txt, tipo) { el.innerHTML = txt || ""; el.className = "status" + (tipo ? " " + tipo : ""); }
+  function desenha() {
+    const lista = aba === "res" ? resultados.filter((s) => SELOS.has(s)) : ordenar(selecionados);
+    $("n-res").textContent = resultados.length;
+    $("n-sel").textContent = selecionados.size;
+    $("aba-res").setAttribute("aria-selected", aba === "res");
+    $("aba-sel").setAttribute("aria-selected", aba === "sel");
+    $("vazio").hidden = lista.length > 0;
+    $("vazio").innerHTML = aba === "sel" ? "Nenhum selo selecionado ainda."
+      : "Descreva a coleção e clique em <b>Gerar com IA</b>, ou procure selos em <b>Buscar no arquivo</b>. Clique num selo para marcar ou desmarcar; a ★ define a capa.";
+    $("grade").innerHTML = lista.map((slug) => {
+      const s = SELOS.get(slug), sel = selecionados.has(slug);
+      return `<li class="${sel ? "sel" : ""}" data-slug="${esc(slug)}">
+        <button class="cartao ${s.meu ? "tem" : "falta"}" data-acao="marcar">
+          <span class="img"><img src="${s.img}" alt="" loading="lazy"></span>
+          <span class="info"><span class="meta"><span>${s.rhm ? "RHM " + esc(s.rhm) : "—"}</span><span>${s.ano}</span></span>
+          <span class="tit">${esc(s.titulo)}</span></span>
+        </button>
+        <span class="marca">${sel ? "✓" : ""}</span>
+        <button class="estrela ${capa === slug ? "ativa" : ""}" data-acao="capa" title="Usar como capa">★</button>
+      </li>`;
+    }).join("");
+  }
+  function mostraCapa() { const s = capa && SELOS.get(capa); $("c-capa").value = s ? `${s.rhm} · ${s.titulo}` : ""; }
+  $("grade").addEventListener("click", (e) => {
+    const li = e.target.closest("li"); if (!li) return;
+    const slug = li.dataset.slug, acao = e.target.closest("[data-acao]")?.dataset.acao;
+    if (acao === "capa") { capa = capa === slug ? null : slug; if (capa) selecionados.add(slug); }
+    else if (acao === "marcar") { selecionados.has(slug) ? selecionados.delete(slug) : selecionados.add(slug); if (!selecionados.has(capa)) capa = null; }
+    mostraCapa(); desenha();
+  });
+  $("aba-res").onclick = () => { aba = "res"; desenha(); };
+  $("aba-sel").onclick = () => { aba = "sel"; desenha(); };
+  $("b-todos").onclick = () => { (aba === "res" ? resultados : [...selecionados]).forEach((s) => selecionados.add(s)); desenha(); };
+  $("b-nenhum").onclick = () => { (aba === "res" ? resultados : [...selecionados]).forEach((s) => selecionados.delete(s)); if (!selecionados.has(capa)) capa = null; mostraCapa(); desenha(); };
+
+  // ---------- gerar com IA (GitHub Action)
+  function chipsFiltros(f) {
+    const c = [];
+    if (f.ano_de || f.ano_ate) c.push(`${f.ano_de || "…"}–${f.ano_ate || "…"}`);
+    if (f.emissao !== "todas") c.push(f.emissao === "aereo" ? "Aéreo" : "Comemorativo");
+    f.temas.forEach((t) => c.push("tema: " + t));
+    f.palavras.forEach((p) => c.push("“" + p + "”"));
+    f.desenhistas.forEach((p) => c.push("desenho: " + p));
+    f.impressao.forEach((p) => c.push("impressão: " + p));
+    f.cores.forEach((p) => c.push("cor: " + p));
+    if (f.formato !== "todos") c.push(f.formato === "so_blocos" ? "só blocos" : "sem blocos");
+    if (f.colecao !== "todos") c.push(f.colecao === "tenho" ? "só os que tenho" : "só os que faltam");
+    if (f.quantidade) c.push("até " + f.quantidade);
+    return c.map((x) => `<span class="chip">${esc(x)}</span>`).join("");
+  }
+
+  async function acompanha(ref, inicio) {
+    let tentativa = 0;
+    while (Date.now() - inicio < 6 * 60 * 1000) {
+      await espera(tentativa < 5 ? 5000 : 4000);
+      tentativa++;
+      const r = await gh(`/repos/${REPO}/contents/resultados/${ref}.json?ref=${RAMO_RESULTADOS}`, { bruto: true });
+      if (r && !r.naoExiste) return JSON.parse(r);
+      // a cada ~20 s, confere se o Action falhou antes de gravar o resultado
+      if (tentativa % 5 === 0) {
+        const runs = await gh(`/repos/${REPO}/actions/workflows/${WORKFLOW}/runs?event=workflow_dispatch&per_page=15`);
+        const run = runs.workflow_runs?.find((x) => (x.display_title || x.name || "").includes(ref));
+        if (run) {
+          $("b-ia-txt").textContent = run.status === "queued" ? "Na fila…" : "Gerando…";
+          if (run.status === "completed" && run.conclusion !== "success") {
+            throw new Error(`O Action falhou (${run.conclusion}). <a href="${run.html_url}" target="_blank" rel="noopener">Ver detalhes</a>`);
+          }
+        }
+      }
+    }
+    throw new Error("Demorou demais. Confira a aba Actions do repositório.");
+  }
+
+  $("b-ia").onclick = async () => {
+    const pedido = $("pedido").value.trim();
+    if (!pedido) return status($("st-ia"), "Descreva a coleção primeiro.", "erro");
+    const ref = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+    const botao = $("b-ia");
+    botao.disabled = true; botao.classList.add("girando"); $("b-ia-txt").textContent = "Enviando…";
+    status($("st-ia"), ""); $("criterios").innerHTML = "";
+    try {
+      await gh(`/repos/${REPO}/actions/workflows/${WORKFLOW}/dispatches`, {
+        metodo: "POST", corpo: { ref: "main", inputs: { pedido, ref } },
+      });
+      $("b-ia-txt").textContent = "Gerando…";
+      const r = await acompanha(ref, Date.now());
+      if (r.status !== "ok") throw new Error(esc(r.motivo || "Falhou."));
+      $("criterios").innerHTML = chipsFiltros(r.filtros);
+      resultados = r.slugs.filter((s) => SELOS.has(s));
+      selecionados = new Set(resultados); capa = null; mostraCapa();
+      if (!$("c-titulo").value || confirm("Substituir título e descrição pelos sugeridos pela IA?")) {
+        $("c-titulo").value = r.titulo; $("c-descricao").value = r.descricao;
+        if (!slugManual) $("c-slug").value = slugify(r.titulo);
+      }
+      status($("st-ia"), `${r.total} selos encontrados.${r.aviso ? "\n" + esc(r.aviso) : ""}`, r.total ? "ok" : "erro");
+      aba = "res"; desenha();
+    } catch (e) { status($("st-ia"), e.message, "erro"); }
+    botao.disabled = false; botao.classList.remove("girando"); $("b-ia-txt").textContent = "Gerar com IA";
+  };
+
+  // ---------- busca manual no arquivo (sem IA)
+  $("b-buscar").onclick = () => {
+    const termos = norm($("busca").value).split(/\s+/).filter(Boolean);
+    const de = +$("f-de").value || 0, ate = +$("f-ate").value || 0;
+    if (!termos.length && !de && !ate) return;
+    const inteiro = compacto($("busca").value);
+    const exato = inteiro && /\d/.test(inteiro) && POR_RHM.get(inteiro);
+    resultados = exato ? [exato] : [...SELOS.values()].filter((s) =>
+      (!de || s.ano >= de) && (!ate || s.ano <= ate) && termos.every((t) => s.texto.includes(t))).map((s) => s.slug);
+    resultados = ordenar(resultados);
+    status($("st-ia"), `${resultados.length} selos na busca. Clique para marcar.`);
+    aba = "res"; desenha();
+  };
+  $("busca").addEventListener("keydown", (e) => { if (e.key === "Enter") $("b-buscar").click(); });
+
+  // ---------- coleção existente
+  function leMd(texto) {
+    const m = texto.match(/^---\s*\n([\s\S]*?)\n---\s*\n?([\s\S]*)$/);
+    const meta = {}; let chave = null;
+    for (const linha of (m ? m[1] : "").split("\n")) {
+      const item = linha.match(/^\s*-\s+(.*)$/);
+      if (item && chave) { if (!Array.isArray(meta[chave])) meta[chave] = meta[chave] ? [meta[chave]] : []; meta[chave].push(item[1].trim()); }
+      else if (linha.includes(":")) { const i = linha.indexOf(":"); chave = linha.slice(0, i).trim().toLowerCase(); meta[chave] = linha.slice(i + 1).trim(); }
+    }
+    let rhms = meta.selos || [];
+    if (typeof rhms === "string") rhms = rhms.split(/[,\s]+/).filter(Boolean);
+    return { meta, rhms, corpo: m ? m[2].trim() : texto };
+  }
+  $("escolha").onchange = async () => {
+    const nome = $("escolha").value;
+    selecionados = new Set(); resultados = []; capa = null; slugManual = false;
+    ["c-titulo", "c-slug", "c-descricao", "c-texto", "c-capa"].forEach((i) => ($(i).value = ""));
+    $("c-data").value = hoje(); $("criterios").innerHTML = ""; status($("st-ia"), "");
+    if (nome) {
+      try {
+        const md = await gh(`/repos/${REPO}/contents/conteudo/colecoes/${encodeURIComponent(nome)}.md?ref=main`, { bruto: true });
+        const { meta, rhms, corpo } = leMd(md);
+        const slugs = rhms.map((r) => POR_RHM.get(compacto(r))).filter(Boolean);
+        selecionados = new Set(slugs); resultados = slugs;
+        $("c-titulo").value = meta.titulo || ""; $("c-slug").value = nome; slugManual = true;
+        $("c-descricao").value = meta.descricao || ""; $("c-texto").value = corpo; $("c-data").value = meta.data || hoje();
+        capa = meta.capa ? POR_RHM.get(compacto(meta.capa)) || null : null; mostraCapa();
+      } catch (e) { status($("st-ia"), e.message, "erro"); }
+    }
+    aba = nome ? "sel" : "res"; desenha();
+  };
+  $("c-titulo").addEventListener("input", () => { if (!slugManual) $("c-slug").value = slugify($("c-titulo").value); });
+  $("c-slug").addEventListener("input", () => { slugManual = !!$("c-slug").value; });
+
+  // ---------- publicar (grava o .md na main pela API; o site se atualiza sozinho)
+  $("b-publicar").onclick = async () => {
+    const titulo = $("c-titulo").value.trim(), nome = slugify($("c-slug").value || titulo);
+    const slugs = ordenar(selecionados).filter((s) => SELOS.get(s).rhm);
+    if (!titulo) return status($("st-salvar"), "Dê um título à coleção.", "erro");
+    if (!slugs.length) return status($("st-salvar"), "Selecione pelo menos um selo (com número RHM).", "erro");
+    const limpa = (t) => String(t || "").replace(/\s+/g, " ").trim();
+    const linhas = ["---", `titulo: ${limpa(titulo)}`, `data: ${$("c-data").value || hoje()}`];
+    if (limpa($("c-descricao").value)) linhas.push(`descricao: ${limpa($("c-descricao").value)}`);
+    if (capa && SELOS.get(capa)?.rhm) linhas.push(`capa: ${SELOS.get(capa).rhm}`);
+    linhas.push("selos:", ...slugs.map((s) => `  - ${SELOS.get(s).rhm}`), "---");
+    const texto = $("c-texto").value.trim();
+    const conteudo = linhas.join("\n") + "\n" + (texto ? texto + "\n" : "");
+    const caminho = `/repos/${REPO}/contents/conteudo/colecoes/${nome}.md`;
+    const botao = $("b-publicar");
+    botao.disabled = true; botao.classList.add("girando");
+    try {
+      const atual = await gh(caminho + "?ref=main");
+      if (!atual.naoExiste && $("escolha").value !== nome && !confirm(`Já existe a coleção "${nome}". Substituir?`)) throw new Error("Nada foi publicado.");
+      await gh(caminho, { metodo: "PUT", corpo: {
+        message: `Coleção: ${nome}`, content: b64(conteudo), branch: "main", ...(atual.sha ? { sha: atual.sha } : {}),
+      } });
+      if (![...$("escolha").options].some((o) => o.value === nome)) $("escolha").insertAdjacentHTML("beforeend", `<option value="${esc(nome)}">${esc(nome)}</option>`);
+      $("escolha").value = nome; $("c-slug").value = nome; slugManual = true;
+      status($("st-salvar"), `Publicada (${slugs.length} selos). Em cerca de 1 minuto estará em <a href="${BASE}/colecoes/${nome}/" target="_blank" rel="noopener">/colecoes/${nome}/</a>.`, "ok");
+    } catch (e) { status($("st-salvar"), e.message, "erro"); }
+    botao.disabled = false; botao.classList.remove("girando");
+  };
+
+  token ? inicia() : mostraConfig();
+})();

@@ -26,6 +26,7 @@ SITE_URL = os.environ.get("SITE_URL", "").rstrip("/")
 # subpasta onde o site fica (GitHub Pages: "/brstamps"; domínio próprio: "")
 BASE = os.environ.get("BASE_PATH", "").rstrip("/")
 NOME = "brstamps"
+REPO = os.environ.get("GITHUB_REPOSITORY", "hrafael2023/brstamps")   # usado pelo /admin
 TIPOS = {"comemorativo": "Comemorativo", "aereo": "Aéreo"}
 # escala real: um quadro da grade equivale a REF_MM milímetros
 REF_MM = 55
@@ -695,6 +696,98 @@ def pagina_simples(secao, meta, corpo_md, por_rhm, avisos, css):
     return pagina(f"{titulo} · {NOME}", meta.get("descricao") or titulo, f"/{secao}/", corpo, css, secao=secao)
 
 
+def pagina_admin(css, js):
+    return f"""<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin · {NOME}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&display=swap">
+<link rel="stylesheet" href="{css}">
+<script src="{js}" defer></script>
+</head>
+<body data-base="{BASE}" data-repo="{REPO}">
+
+<section class="config" id="config" hidden>
+  <h1>Admin</h1>
+  <p>Para criar coleções, cole o token do GitHub deste site. Ele fica salvo só neste navegador.</p>
+  <ol>
+    <li>No GitHub: <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b>.</li>
+    <li>Repository access: <b>Only select repositories</b> → <code>{e(REPO)}</code>.</li>
+    <li>Permissions: <b>Actions</b> e <b>Contents</b> em <b>Read and write</b>.</li>
+  </ol>
+  <label>Token<input id="cfg-token" type="password" autocomplete="off" placeholder="github_pat_…"></label>
+  <p><button class="btn" id="cfg-salvar">Entrar</button></p>
+  <p class="status" id="cfg-status"></p>
+</section>
+
+<div class="app" id="app" hidden>
+  <aside class="painel">
+    <header><b>Criar coleção</b><button id="trocar-token">Trocar token</button></header>
+
+    <section class="bloco">
+      <h2>Coleção</h2>
+      <select id="escolha"><option value="">+ Nova coleção</option></select>
+    </section>
+
+    <section class="bloco">
+      <h2>Pedir à IA</h2>
+      <textarea id="pedido" maxlength="500" placeholder="Ex.: selos sobre futebol da década de 70"></textarea>
+      <div class="btns"><button class="btn" id="b-ia"><span id="b-ia-txt">Gerar com IA</span></button></div>
+      <div class="chips" id="criterios"></div>
+      <div class="status" id="st-ia"></div>
+    </section>
+
+    <section class="bloco">
+      <h2>Buscar no arquivo</h2>
+      <input id="busca" placeholder="Título, RHM, tema ou desenhista">
+      <div class="linha">
+        <label>Ano de<input id="f-de" type="number" min="1900" max="2000"></label>
+        <label>Ano até<input id="f-ate" type="number" min="1900" max="2000"></label>
+      </div>
+      <div class="btns"><button class="btn claro" id="b-buscar">Buscar</button></div>
+    </section>
+
+    <section class="bloco">
+      <h2>Dados da coleção</h2>
+      <label>Título<input id="c-titulo"></label>
+      <label>Endereço (nome do arquivo)<input id="c-slug" placeholder="gerado a partir do título"></label>
+      <div class="linha">
+        <label>Data<input id="c-data" type="date"></label>
+        <label>Capa<input id="c-capa" readonly placeholder="★ num selo"></label>
+      </div>
+      <label>Descrição (uma frase)<input id="c-descricao"></label>
+      <label>Texto de abertura (Markdown)<textarea id="c-texto" rows="5"></textarea></label>
+    </section>
+
+    <section class="bloco">
+      <div class="btns"><button class="btn" id="b-publicar">Publicar coleção</button></div>
+      <div class="status" id="st-salvar"></div>
+    </section>
+  </aside>
+
+  <main>
+    <nav class="abas" role="tablist">
+      <button class="aba" role="tab" id="aba-res" aria-selected="true">Resultados (<span id="n-res">0</span>)</button>
+      <button class="aba" role="tab" id="aba-sel" aria-selected="false">Selecionados (<span id="n-sel">0</span>)</button>
+      <div class="acoes">
+        <button class="btn claro" id="b-todos">Marcar todos</button>
+        <button class="btn claro" id="b-nenhum">Desmarcar todos</button>
+      </div>
+    </nav>
+    <div id="vazio" class="vazio"></div>
+    <ul class="grade" id="grade"></ul>
+  </main>
+</div>
+</body>
+</html>
+"""
+
+
 # ------------------------------------------------------------------ main
 def main():
     selos = json.loads((RAIZ / "data" / "selos.json").read_text(encoding="utf-8"))
@@ -746,6 +839,7 @@ def main():
         meta, corpo_md = le_md(arq) if arq.exists() else ({"slug": secao}, "Em breve.")
         grava(DIST / secao / "index.html", pagina_simples(secao, meta, corpo_md, por_rhm, avisos, css))
     grava(DIST / "index.html", pagina_inicio(selos, colecoes, textos, por_rhm, css))
+    grava(DIST / "admin" / "index.html", pagina_admin(asset("admin.css"), asset("admin.js")))
     for a in avisos:
         print("  aviso:", a)
 
