@@ -41,7 +41,15 @@ e abrir http://localhost:8000.
 
 Depois é só fazer commit e push; a hospedagem gera o site de novo.
 
-## Hospedagem (fora do GitHub)
+## Publicação atual: GitHub Pages
+
+**https://hrafael2023.github.io/brstamps/**
+
+A cada push na `main`, o workflow `.github/workflows/pages.yml` gera o site
+(com `BASE_PATH=/brstamps`, porque o Pages serve o site numa subpasta) e publica.
+Acompanhe em *Actions* no GitHub.
+
+## Hospedagem definitiva (fora do GitHub)
 
 Qualquer serviço de site estático serve. Configuração para **Cloudflare Pages**
 (recomendado: CDN global, banda ilimitada, domínio próprio gratuito) ou Netlify:
@@ -50,6 +58,6 @@ Qualquer serviço de site estático serve. Configuração para **Cloudflare Page
 |---|---|
 | Comando de build | `python3 build.py` |
 | Pasta de saída | `dist` |
-| Variável de ambiente | `SITE_URL=https://seudominio.com.br` |
+| Variável de ambiente | `SITE_URL=https://seudominio.com.br` (sem `BASE_PATH`) |
 
 `SITE_URL` ativa o link canônico, o `sitemap.xml` e o `robots.txt`.
