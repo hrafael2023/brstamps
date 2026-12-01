@@ -249,17 +249,11 @@ def barra_filtros(selos):
         <option value="recente">Mais recente</option>
         <option value="alfa">Ordem alfabética</option>
       </select></label>
-    <label><span>Emissão</span>
-      <select id="f-emissao">
-        <option value="">Todas</option>
-        <option value="comemorativo">Comemorativo</option>
-        <option value="aereo">Aéreo</option>
-      </select></label>
-    <label><span>Tema</span>
+{filtro_cor(selos)}    <label><span>Tema</span>
       <input id="f-tema" list="l-temas" placeholder="Todos" autocomplete="off"></label>
     <label><span>Desenhista</span>
       <input id="f-desenhista" list="l-desenhistas" placeholder="Todos" autocomplete="off"></label>
-{filtro_cor(selos)}  </div>
+  </div>
   <datalist id="l-temas">{opc(temas)}</datalist>
   <datalist id="l-desenhistas">{opc(desenh)}</datalist>
 </section>"""
@@ -401,17 +395,11 @@ def pagina_arquivo(selos, anos, css, js):
       </select></label>
     <label><span>Ano</span>
       <select id="f-ano"><option value="">Todos</option>{opc_anos}</select></label>
-    <label><span>Emissão</span>
-      <select id="f-emissao">
-        <option value="">Todas</option>
-        <option value="comemorativo">Comemorativo</option>
-        <option value="aereo">Aéreo</option>
-      </select></label>
-    <label><span>Tema</span>
+{filtro_cor(selos)}    <label><span>Tema</span>
       <input id="f-tema" list="l-temas" placeholder="Todos" autocomplete="off"></label>
     <label><span>Desenhista</span>
       <input id="f-desenhista" list="l-desenhistas" placeholder="Todos" autocomplete="off"></label>
-{filtro_cor(selos)}  </div>
+  </div>
   <datalist id="l-temas"></datalist>
   <datalist id="l-desenhistas"></datalist>
 </section>
