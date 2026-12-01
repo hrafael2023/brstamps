@@ -116,7 +116,7 @@ def cartao(s, i):
     temas = " · ".join(s["temas"])
     autor = ", ".join(s["desenhistas"])
     return f"""<li><button class="selo {'tem' if tem else 'falta'}" type="button" data-i="{i}" aria-haspopup="dialog">
-  <span class="selo-img">{'<span class="selo-selo">Na coleção</span>' if tem else ''}{img_tag(s, eager=i < 4)}</span>
+  <span class="selo-img">{img_tag(s, eager=i < 4)}</span>
   <span class="selo-info">
     <span class="selo-meta"><span class="selo-rhm">{e('RHM ' + s['rhm']) if s['rhm'] else '—'}</span><span class="selo-tipo">{TIPOS[s['tipo']]}</span></span>
     <span class="selo-titulo">{e(s['titulo'])}</span>

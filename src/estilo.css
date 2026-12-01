@@ -134,11 +134,6 @@ button { font: inherit; color: inherit; }
 .selo:hover .selo-img { background: var(--tile); }
 .selo-info { border-top: 1px solid var(--line); }
 
-.selo-selo {
-  position: absolute; top: 12px; left: 12px;
-  font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
-  padding: 4px 7px; background: var(--accent); color: #fff;
-}
 .selo-info { padding: 16px 18px 20px; display: grid; gap: 6px; }
 .selo-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
 .selo-rhm { font-family: var(--mono); font-size: 12px; color: var(--ink-2); }

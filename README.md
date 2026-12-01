@@ -20,6 +20,14 @@ brstamps/
     └── img/c/, img/m/  imagens: catálogo (cinza) e coleção (colorida)
 ```
 
+## Títulos em português
+
+O Colnect cadastra os títulos em inglês. As traduções ficam em
+`data/titulos_pt.json` (`"título no Colnect": "título em português"`) e podem
+ser corrigidas à mão. O título original aparece na ficha como "Título no
+Colnect". Se surgir um selo sem tradução, ele aparece em inglês e o
+`tools/importar.py` lista os que faltam.
+
 ## Atualizar com novas fotos da coleção
 
 Depois de exportar novos selos na pasta `colecao-selos`

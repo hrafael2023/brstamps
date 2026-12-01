@@ -26,6 +26,7 @@ from PIL import Image, ImageOps
 
 RAIZ = Path(__file__).resolve().parent.parent
 DADOS = RAIZ / "data" / "selos.json"
+TITULOS = RAIZ / "data" / "titulos_pt.json"   # {título no Colnect: título em português}
 IMG = RAIZ / "public" / "img"
 COLECAO_PADRAO = Path.home() / "Downloads" / "colecao-selos"
 
@@ -122,6 +123,8 @@ def main():
     acervo = json.loads(arq_acervo.read_text(encoding="utf-8")) \
         if arq_acervo.exists() else {}
 
+    titulos = json.loads(TITULOS.read_text(encoding="utf-8")) if TITULOS.exists() else {}
+    sem_traducao = set()
     usados = set()
     saida = []
     for s in sorted(catalogo, key=lambda s: (s["ano"], s.get("dados", {}).get("Cunhada em", ""), s["id"])):
@@ -135,13 +138,20 @@ def main():
             base = f"{base}-{s['id']}"
         usados.add(base)
 
+        titulo = titulos.get(s["nome"])
+        if not titulo:
+            sem_traducao.add(s["nome"])
+            titulo = s["nome"]
+        ficha = [[c, d[c]] for c in CAMPOS_FICHA if d.get(c)]
+        if titulo != s["nome"]:
+            ficha.append(["Título no Colnect", s["nome"]])
         item = {
             "id": s["id"], "slug": base, "ano": s["ano"], "tipo": tipo,
-            "titulo": s["nome"], "rhm": cod_rhm,
+            "titulo": titulo, "rhm": cod_rhm,
             "temas": lista(d.get("Temas")),
             "desenhistas": lista(d.get("Desenhistas")),
             "data": d.get("Cunhada em", ""),
-            "ficha": [[c, d[c]] for c in CAMPOS_FICHA if d.get(c)],
+            "ficha": ficha,
             "fonte": s.get("url", ""),
         }
 
@@ -186,6 +196,11 @@ def main():
     print(f"{len(saida)} selos ({sum(i['tipo'] == 'comemorativo' for i in saida)} "
           f"comemorativos, {sum(i['tipo'] == 'aereo' for i in saida)} aéreos), "
           f"{n_meu} na coleção. Imagens antigas removidas: {removidas}.")
+    if sem_traducao:
+        print(f"Títulos sem tradução ({len(sem_traducao)}) — aparecem em inglês; "
+              f"acrescente-os em data/titulos_pt.json:")
+        for t in sorted(sem_traducao)[:20]:
+            print("   ", t)
 
 
 if __name__ == "__main__":
