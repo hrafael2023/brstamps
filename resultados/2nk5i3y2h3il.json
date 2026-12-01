@@ -1,0 +1,57 @@
+{
+ "ref": "2nk5i3y2h3il",
+ "pedido": "qualquer selo sobre samba",
+ "criado": "2026-12-01T17:41:42+00:00",
+ "modo": "filtros",
+ "status": "ok",
+ "titulo": "Samba nos Selos",
+ "descricao": "Selos brasileiros ligados ao samba, ao carnaval e a seus compositores, de 1900 a 2000.",
+ "aviso": "Não há tema específico de samba no catálogo; a busca usa o tema Carnaval e palavras relacionadas, como aproximação.",
+ "filtros": {
+  "ano_de": 0,
+  "ano_ate": 0,
+  "emissao": "todas",
+  "temas": [
+   "Carnaval"
+  ],
+  "palavras": [
+   "samba",
+   "sambista",
+   "carnaval",
+   "noel rosa",
+   "pixinguinha",
+   "cartola"
+  ],
+  "desenhistas": [],
+  "impressao": [],
+  "cores": [],
+  "cor_predominante": [],
+  "formato": "todos",
+  "colecao": "todos",
+  "quantidade": 0
+ },
+ "total": 21,
+ "slugs": [
+  "b-24",
+  "c-584",
+  "c-662",
+  "c-663",
+  "c-664",
+  "c-665",
+  "c-666",
+  "c-675",
+  "c-981",
+  "c-1305",
+  "c-1306",
+  "c-1307",
+  "c-1308",
+  "c-1722",
+  "c-1723",
+  "c-1724",
+  "c-1861",
+  "c-1862",
+  "c-1868",
+  "c-2026",
+  "c-2031"
+ ]
+}
