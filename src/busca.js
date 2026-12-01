@@ -4,8 +4,9 @@
   const $ = (id) => document.getElementById(id);
   const campos = {
     q: $("f-q"), ordem: $("f-ordem"), ano: $("f-ano"),
-    emissao: $("f-emissao"), tema: $("f-tema"), desenhista: $("f-desenhista"),
+    emissao: $("f-emissao"), tema: $("f-tema"), desenhista: $("f-desenhista"), cor: $("f-cor"),
   };
+  for (const k in campos) if (!campos[k]) delete campos[k];  // filtro de cor só existe se houver cores
   const lista = $("resultados"), total = $("total"), mais = $("mais"), limpar = $("limpar");
   const POR_VEZ = 48;
   const TIPOS = ["Comemorativo", "Aéreo"];
@@ -21,12 +22,12 @@
     .then((r) => r.json())
     .then((ix) => {
       REF = ix.ref; OCUPA = ix.ocupa;
-      selos = ix.selos.map(([slug, ano, data, titulo, rhm, tipo, temas, des, img, w, h, srcset, mmw, mmh, meu]) => {
+      selos = ix.selos.map(([slug, ano, data, titulo, rhm, tipo, temas, des, img, w, h, srcset, mmw, mmh, meu, cor]) => {
         const t = temas.map((i) => ix.temas[i]);
         const d = des.map((i) => ix.desenhistas[i]);
         return {
           slug, ano, data: data || `${ano}-99`, titulo, rhm, tipo, temas: t, desenhistas: d,
-          img, w, h, srcset, mm: [mmw, mmh], meu,
+          img, w, h, srcset, mm: [mmw, mmh], meu, cor: cor || "",
           texto: norm([titulo, rhm, ano, t.join(" "), d.join(" ")].join(" ")),
           rhmc: compacto(rhm),
           temasN: t.map(norm), desN: d.map(norm),
@@ -58,7 +59,7 @@
   // ---- filtro e ordem
   function aplica() {
     const termos = norm(campos.q.value).split(/\s+/).filter(Boolean);
-    const ano = campos.ano.value, emissao = campos.emissao.value;
+    const ano = campos.ano.value, emissao = campos.emissao.value, cor = campos.cor ? campos.cor.value : "";
     const tema = norm(campos.tema.value.trim()), des = norm(campos.desenhista.value.trim());
     const tipo = emissao === "aereo" ? 1 : emissao === "comemorativo" ? 0 : -1;
     // digitou exatamente um nº RHM ("C-92", "c92", "c 92")? mostra só ele
@@ -71,6 +72,7 @@
       if (tipo >= 0 && s.tipo !== tipo) return false;
       if (tema && !s.temasN.some((t) => t.includes(tema))) return false;
       if (des && !s.desN.some((t) => t.includes(des))) return false;
+      if (cor && s.cor !== cor) return false;
       // cada palavra tem que aparecer (no texto ou no RHM sem pontuação: "c92" = "C-92")
       return termos.every((t) => s.texto.includes(t) || (compacto(t) && s.rhmc.includes(compacto(t))));
     });
@@ -120,7 +122,7 @@
   // ---- eventos
   let espera;
   campos.q.addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(aplica, 120); });
-  for (const k of ["ordem", "ano", "emissao"]) campos[k].addEventListener("change", aplica);
+  for (const k of ["ordem", "ano", "emissao", "cor"]) if (campos[k]) campos[k].addEventListener("change", aplica);
   for (const k of ["tema", "desenhista"]) {
     campos[k].addEventListener("change", aplica);
     campos[k].addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(aplica, 250); });

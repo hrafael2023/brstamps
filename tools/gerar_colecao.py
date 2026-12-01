@@ -75,8 +75,11 @@ Formatos:
 Impressão:
 {lista(Counter(campo(s, 'Impressão') for s in selos if campo(s, 'Impressão')))}
 
-Cores (um selo pode ter várias):
+Cores de impressão do catálogo (um selo pode ter várias):
 {lista(Counter(v for s in selos for v in valores(s, 'Cores')))}
+
+Cor predominante (uma por selo, vista na imagem):
+{lista(Counter(s.get('cor') for s in selos if s.get('cor'))) or '- (ainda não classificada)'}
 
 Desenhistas:
 {lista(Counter(x for s in selos for x in s['desenhistas']))}
@@ -104,7 +107,12 @@ Use radicais curtos quando ajudar ("futebol", "copa").
 - desenhistas: o selo precisa ter um desses desenhistas (nomes exatos da lista). \
 Use só se o pedido falar de quem desenhou.
 - impressao: o selo precisa ter um desses tipos de impressão (nomes da lista). Só se pedido.
-- cores: o selo precisa ter uma dessas cores (nomes da lista). Só se o pedido falar de cor.
+- cor_predominante: o selo precisa ter uma dessas cores predominantes (Vermelho, Laranja, \
+Amarelo, Verde, Azul, Roxo, Marrom, Preto, Branco, Cinza). Use quando o pedido falar da cor \
+do selo ("selos azuis", "paleta quente" = Vermelho, Laranja, Amarelo). Agrupe tons: rosa e \
+vinho = Vermelho; dourado = Amarelo; sépia = Marrom; lilás = Roxo.
+- cores: cores de impressão do catálogo (nomes da lista). Use só se o pedido falar de \
+tinta/impressão específica; para "selos azuis", prefira cor_predominante.
 - formato: "todos", "so_selos" (sem blocos/folhinhas) ou "so_blocos".
 - colecao: "todos", "tenho" (só os que estão na coleção) ou "faltam".
 - quantidade: número máximo de selos (em ordem cronológica); 0 = todos.
@@ -132,6 +140,7 @@ def pede_filtros(pedido, selos):
         desenhistas: List[str]
         impressao: List[str]
         cores: List[str]
+        cor_predominante: List[Literal["Vermelho", "Laranja", "Amarelo", "Verde", "Azul", "Roxo", "Marrom", "Preto", "Branco", "Cinza"]]
         formato: Literal["todos", "so_selos", "so_blocos"]
         colecao: Literal["todos", "tenho", "faltam"]
         quantidade: int
@@ -240,6 +249,7 @@ def aplica(filtros, selos):
     desenh = set(f["desenhistas"])
     impressao = {norm(i) for i in f["impressao"]}
     cores = {norm(c) for c in f["cores"]}
+    predominante = set(f.get("cor_predominante") or [])
     saida = []
     for s in selos:
         if f["ano_de"] and s["ano"] < f["ano_de"]:
@@ -256,6 +266,8 @@ def aplica(filtros, selos):
         if impressao and s["_impressao"] not in impressao:
             continue
         if cores and not cores & set(s["_cores"]):
+            continue
+        if predominante and s.get("cor") not in predominante:
             continue
         if f["formato"] == "so_selos" and s["_formato"] in BLOCOS:
             continue

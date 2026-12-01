@@ -38,7 +38,7 @@ disparar a IA nem publicar.
 1. **Pedir à IA**: descreva a coleção e clique em **Gerar com IA**. O botão
    mostra "Na fila…" / "Gerando…" (cerca de 30–60 s). O Claude devolve só os
    filtros (anos, emissão, temas, palavras, desenhistas, impressão, cores,
-   formato, se está na coleção, quantidade), mostrados como etiquetas; quem
+   cor predominante, formato, se está na coleção, quantidade), mostrados como etiquetas; quem
    escolhe os selos é o script, sempre do mesmo jeito.
 2. Ajuste: clique para marcar/desmarcar, ★ para a capa; **Buscar no arquivo**
    acrescenta selos sem IA. Para editar uma coleção, escolha-a em **Coleção**.

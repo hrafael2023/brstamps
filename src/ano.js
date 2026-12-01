@@ -4,7 +4,8 @@
   const $ = (id) => document.getElementById(id);
   if (!lista || !$("f-ordem")) return;
 
-  const campos = { ordem: $("f-ordem"), emissao: $("f-emissao"), tema: $("f-tema"), desenhista: $("f-desenhista") };
+  const campos = { ordem: $("f-ordem"), emissao: $("f-emissao"), tema: $("f-tema"), desenhista: $("f-desenhista"), cor: $("f-cor") };
+  for (const k in campos) if (!campos[k]) delete campos[k];  // filtro de cor só existe se houver cores
   const total = $("total"), limpar = $("limpar");
   const norm = (t) => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   const itens = [...lista.children].map((li, pos) => ({
@@ -13,6 +14,7 @@
     titulo: li.dataset.titulo,
     temas: (li.dataset.temas || "").split("|").filter(Boolean).map(norm),
     des: (li.dataset.des || "").split("|").filter(Boolean).map(norm),
+    cor: li.dataset.cor || "",
   }));
 
   // ---- estado no endereço (?ordem=&emissao=&tema=&desenhista=)
@@ -33,12 +35,14 @@
   links.forEach((a) => { a.dataset.base = a.getAttribute("href"); });
 
   function aplica() {
+    const cor = campos.cor ? campos.cor.value : "";
     const tipo = campos.emissao.value, tema = norm(campos.tema.value.trim()), des = norm(campos.desenhista.value.trim());
     let n = 0;
     for (const it of itens) {
       const ok = (!tipo || it.tipo === tipo)
         && (!tema || it.temas.some((t) => t.includes(tema)))
-        && (!des || it.des.some((t) => t.includes(des)));
+        && (!des || it.des.some((t) => t.includes(des)))
+        && (!cor || it.cor === cor);
       it.li.hidden = !ok;
       if (ok) n++;
     }
@@ -57,7 +61,7 @@
   }
 
   let espera;
-  for (const k of ["ordem", "emissao"]) campos[k].addEventListener("change", aplica);
+  for (const k of ["ordem", "emissao", "cor"]) if (campos[k]) campos[k].addEventListener("change", aplica);
   for (const k of ["tema", "desenhista"]) {
     campos[k].addEventListener("change", aplica);
     campos[k].addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(aplica, 200); });

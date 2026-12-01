@@ -144,6 +144,7 @@
     f.desenhistas.forEach((p) => c.push("desenho: " + p));
     f.impressao.forEach((p) => c.push("impressão: " + p));
     f.cores.forEach((p) => c.push("cor: " + p));
+    (f.cor_predominante || []).forEach((p) => c.push("cor predominante: " + p));
     if (f.formato !== "todos") c.push(f.formato === "so_blocos" ? "só blocos" : "sem blocos");
     if (f.colecao !== "todos") c.push(f.colecao === "tenho" ? "só os que tenho" : "só os que faltam");
     if (f.quantidade) c.push("até " + f.quantidade);

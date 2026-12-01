@@ -189,6 +189,9 @@ def main():
         if arq_acervo.exists() else {}
 
     titulos = json.loads(TITULOS.read_text(encoding="utf-8")) if TITULOS.exists() else {}
+    # cor predominante (scans/cor_selos.py, na pasta colecao-selos)
+    arq_cores = col / "selos" / "cores.json"
+    cores = json.loads(arq_cores.read_text(encoding="utf-8")) if arq_cores.exists() else {}
     sem_traducao = set()
     usados = set()
     saida = []
@@ -214,6 +217,7 @@ def main():
             "temas": lista(d.get("Temas")),
             "desenhistas": lista(d.get("Desenhistas")),
             "data": d.get("Cunhada em", ""),
+            "cor": cores.get(str(s["id"]), {}).get("cor", ""),
             "ficha": ficha,
         }
 

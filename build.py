@@ -30,6 +30,7 @@ REPO = os.environ.get("GITHUB_REPOSITORY", "hrafael2023/brstamps")   # usado pel
 TIPOS = {"comemorativo": "Comemorativo", "aereo": "Aéreo"}
 # escala real: um quadro da grade equivale a REF_MM milímetros
 REF_MM = 55
+CORES = ["Vermelho", "Laranja", "Amarelo", "Verde", "Azul", "Roxo", "Marrom", "Preto", "Branco", "Cinza"]
 OCUPA = 0.84          # fração do quadro usada pelo maior selo que cabe inteiro
 e = html.escape
 
@@ -160,7 +161,8 @@ def cartao(s, i, mostra_ano=False):
     temas = " · ".join(s["temas"])
     autor = ", ".join(s["desenhistas"])
     dados = (f'data-tipo="{s["tipo"]}" data-data="{e(s["data"])}" data-titulo="{e(s["titulo"])}" '
-             f'data-temas="{e("|".join(s["temas"]))}" data-des="{e("|".join(s["desenhistas"]))}"')
+             f'data-temas="{e("|".join(s["temas"]))}" data-des="{e("|".join(s["desenhistas"]))}" '
+             f'data-cor="{e(s.get("cor", ""))}"')
     return f"""<li {dados}><button class="selo {'tem' if tem else 'falta'}" type="button" data-i="{i}" aria-haspopup="dialog">
   <span class="selo-img" style="--rw:{rw:.2f}%;--rh:{rh:.2f}%">{img_tag(s, eager=i < 4)}</span>
   <span class="selo-info">
@@ -183,6 +185,10 @@ def dados_modal(s):
     else:
         pos = campos.index("Cores") if "Cores" in campos else len(ficha)
         ficha.insert(pos, ["Tamanho", texto_mm(s)])
+    if s.get("cor"):
+        campos = [c for c, _ in ficha]
+        pos = campos.index("Cores") if "Cores" in campos else len(ficha)
+        ficha.insert(pos, ["Cor predominante", s["cor"]])
     d["ficha"] = ficha
     if "cat" in s:
         d["cat"] = {"src": BASE + "/" + s["cat"]["src"], "w": s["cat"]["w"], "h": s["cat"]["h"]}
@@ -219,6 +225,17 @@ FICHA = f"""<dialog class="ficha" aria-labelledby="ficha-titulo" data-ref="{REF_
 
 
 # ------------------------------------------------------------------ páginas
+def filtro_cor(selos):
+    """Select de cor predominante (só as cores que existem; some se não houver)."""
+    cores = [c for c in CORES if any(s.get("cor") == c for s in selos)]
+    if not cores:
+        return ""
+    opc = "".join(f'<option value="{c}">{c}</option>' for c in cores)
+    return f"""    <label><span>Cor</span>
+      <select id="f-cor"><option value="">Todas</option>{opc}</select></label>
+"""
+
+
 def barra_filtros(selos):
     """Ordenação e filtros da página de ano (tema/desenhista só os do ano)."""
     temas = sorted({t for s in selos for t in s["temas"]}, key=str.lower)
@@ -242,7 +259,7 @@ def barra_filtros(selos):
       <input id="f-tema" list="l-temas" placeholder="Todos" autocomplete="off"></label>
     <label><span>Desenhista</span>
       <input id="f-desenhista" list="l-desenhistas" placeholder="Todos" autocomplete="off"></label>
-  </div>
+{filtro_cor(selos)}  </div>
   <datalist id="l-temas">{opc(temas)}</datalist>
   <datalist id="l-desenhistas">{opc(desenh)}</datalist>
 </section>"""
@@ -352,7 +369,7 @@ def indice_busca(selos):
         linhas.append([s["slug"], s["ano"], s["data"], s["titulo"], s["rhm"],
                        1 if s["tipo"] == "aereo" else 0,
                        [it[t] for t in s["temas"]], [id_[x] for x in s["desenhistas"]],
-                       img, w, h, srcset, s["mm"][0], s["mm"][1], 1 if "meu" in s else 0])
+                       img, w, h, srcset, s["mm"][0], s["mm"][1], 1 if "meu" in s else 0, s.get("cor", "")])
     return json.dumps({"ref": REF_MM, "ocupa": OCUPA, "temas": temas, "desenhistas": desenh,
                        "selos": linhas}, ensure_ascii=False, separators=(",", ":"))
 
@@ -394,7 +411,7 @@ def pagina_arquivo(selos, anos, css, js):
       <input id="f-tema" list="l-temas" placeholder="Todos" autocomplete="off"></label>
     <label><span>Desenhista</span>
       <input id="f-desenhista" list="l-desenhistas" placeholder="Todos" autocomplete="off"></label>
-  </div>
+{filtro_cor(selos)}  </div>
   <datalist id="l-temas"></datalist>
   <datalist id="l-desenhistas"></datalist>
 </section>
