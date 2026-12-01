@@ -193,11 +193,11 @@
     e.preventDefault();
     sel.value = b.dataset.valor;
     sel.dispatchEvent(new Event("change", { bubbles: true }));
-    abre(false); botao.focus();
+    abre(false); botao.focus({ preventScroll: true });
   });
   lista.addEventListener("keydown", (e) => {
     const i = itens.indexOf(document.activeElement);
-    if (e.key === "Escape") { abre(false); botao.focus(); }
+    if (e.key === "Escape") { abre(false); botao.focus({ preventScroll: true }); }
     else if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); itens[(i + 1) % itens.length].focus(); }
     else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); itens[(i - 1 + itens.length) % itens.length].focus(); }
   });

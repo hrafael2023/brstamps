@@ -489,3 +489,6 @@ dialog.ficha[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto
 
 /* versão publicada no rodapé */
 .rodape .versao { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11px; color: var(--muted); }
+
+/* Arquivo: espaço para a busca sempre poder subir até o topo, mesmo com poucos resultados */
+#resultados { min-height: 100vh; align-content: start; }

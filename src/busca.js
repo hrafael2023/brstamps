@@ -39,6 +39,7 @@
       $("l-desenhistas").innerHTML = ix.desenhistas.map((t) => `<option value="${esc(t)}">`).join("");
       lerEndereco();
       aplica("inicio");
+      if (location.search) rolaParaBusca();   // chegou com busca/filtro (ex.: busca da home)
     })
     .catch(() => { total.textContent = "Não foi possível carregar a busca."; });
 
@@ -63,6 +64,15 @@
   }
 
   // ---- filtro e ordem
+  // leva o campo de busca para o topo da tela (abaixo do cabeçalho fixo), escondendo a capa
+  function rolaParaBusca() {
+    const alvo = document.querySelector(".filtros");
+    if (!alvo) return;
+    const cab = document.querySelector(".topo");
+    const y = alvo.getBoundingClientRect().top + scrollY - (cab ? cab.offsetHeight : 0) - 12;
+    if (Math.abs(scrollY - y) > 4) window.scrollTo({ top: y, behavior: "instant" });
+  }
+
   function aplica(origem) {
     if (origem !== "inicio") pagina = 1;   // mudou filtro/busca: volta para a 1ª página
     // cor só existe nos selos da coleção: com uma cor escolhida, o toggle Coleção fica ligado
@@ -95,6 +105,7 @@
     const n = resultado.length;
     total.textContent = n === 0 ? "Nenhum selo encontrado" : n === 1 ? "1 selo" : `${n.toLocaleString("pt-BR")} selos`;
     mostraPagina();
+    if (origem !== "inicio") setTimeout(rolaParaBusca, 0);   // depois de desenhar: rola até a busca
   }
 
   function cartao(s) {
@@ -138,8 +149,7 @@
     if (!b || b.disabled || b.hasAttribute("aria-current")) return;
     pagina = +b.dataset.p;
     mostraPagina();
-    const topo = document.querySelector(".filtros");
-    window.scrollTo({ top: topo ? topo.getBoundingClientRect().top + scrollY - 70 : 0 });
+    rolaParaBusca();
   });
 
   // ---- eventos
