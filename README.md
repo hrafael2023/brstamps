@@ -65,6 +65,9 @@ primeiro, e a home mostra as 3 últimas. `selos` é a lista de números RHM, na 
 aceita `selos: A-18, A-20, C-270`). `capa` é opcional; sem ela, usa o primeiro
 selo que já está na coleção.
 
+Também dá para criar coleções com ajuda de IA, numa ferramenta local:
+veja [`tools/LEIAME-colecoes.md`](tools/LEIAME-colecoes.md).
+
 ### Novo texto — `conteudo/textos/<nome>.md`
 
 ```markdown
