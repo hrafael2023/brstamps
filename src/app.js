@@ -37,9 +37,6 @@
     $(".ficha-rotulo").textContent = [s.rhm ? "RHM " + s.rhm : null, s.tipo, s.ano].filter(Boolean).join(" · ");
     $(".ficha-corpo h2").textContent = s.titulo;
     $(".ficha-dados").innerHTML = s.ficha.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
-    const fonte = $(".ficha-fonte");
-    fonte.href = s.fonte || "#";
-    fonte.hidden = !s.fonte;
     history.replaceState(null, "", "#" + s.slug);
   }
 

@@ -85,7 +85,6 @@ def pagina(titulo, descricao, caminho, corpo, css, js=None, nav=""):
 </main>
 <footer class="rodape"><div class="wrap">
   <span>{NOME} — selos comemorativos e aéreos do Brasil, 1900–2000.</span>
-  <span>Dados e imagens de referência: <a href="https://colnect.com/br/stamps/list/country/30-Brasil">Colnect</a>.</span>
 </div></footer>
 </body>
 </html>
@@ -128,8 +127,7 @@ def cartao(s, i):
 
 def dados_modal(s):
     d = {"slug": s["slug"], "titulo": s["titulo"], "rhm": s["rhm"],
-         "tipo": TIPOS[s["tipo"]], "ano": s["ano"], "ficha": s["ficha"],
-         "fonte": s["fonte"]}
+         "tipo": TIPOS[s["tipo"]], "ano": s["ano"], "ficha": s["ficha"]}
     if "cat" in s:
         d["cat"] = {"src": BASE + "/" + s["cat"]["src"], "w": s["cat"]["w"], "h": s["cat"]["h"]}
     if "meu" in s:
@@ -150,7 +148,6 @@ FICHA = """<dialog class="ficha" aria-label="Ficha do selo">
     <h2></h2>
     <dl class="ficha-dados"></dl>
     <div class="ficha-rodape">
-      <a class="ficha-fonte" href="#" target="_blank" rel="noopener">Ver no Colnect ↗</a>
       <div class="ficha-nav">
         <button class="ficha-ant" type="button" aria-label="Selo anterior">←</button>
         <button class="ficha-prox" type="button" aria-label="Próximo selo">→</button>

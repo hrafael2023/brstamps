@@ -133,7 +133,7 @@ def main():
         if not tipo or s["ano"] > ANO_MAX:
             continue
         cod_rhm = rhm(d.get("Código de Catálogo"))
-        base = slug(cod_rhm) if cod_rhm else f"colnect-{s['id']}"
+        base = slug(cod_rhm) if cod_rhm else f"selo-{s['id']}"
         if base in usados:                       # RHM repetido: desempata
             base = f"{base}-{s['id']}"
         usados.add(base)
@@ -143,8 +143,6 @@ def main():
             sem_traducao.add(s["nome"])
             titulo = s["nome"]
         ficha = [[c, d[c]] for c in CAMPOS_FICHA if d.get(c)]
-        if titulo != s["nome"]:
-            ficha.append(["Título no Colnect", s["nome"]])
         item = {
             "id": s["id"], "slug": base, "ano": s["ano"], "tipo": tipo,
             "titulo": titulo, "rhm": cod_rhm,
@@ -152,7 +150,6 @@ def main():
             "desenhistas": lista(d.get("Desenhistas")),
             "data": d.get("Cunhada em", ""),
             "ficha": ficha,
-            "fonte": s.get("url", ""),
         }
 
         # imagem do catálogo (cinza)

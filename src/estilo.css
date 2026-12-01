@@ -190,7 +190,7 @@ dialog.ficha[open] { display: grid; grid-template-columns: minmax(0, 1.1fr) minm
 .ficha-dados dt, .ficha-dados dd { margin: 0; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
 .ficha-dados dt { color: var(--muted); padding-right: 12px; }
 .ficha-dados dd { color: var(--ink); overflow-wrap: anywhere; }
-.ficha-rodape { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 20px; font-size: 13px; }
+.ficha-rodape { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 20px; font-size: 13px; }
 .ficha-rodape a { color: var(--muted); }
 .ficha-nav { display: flex; gap: 6px; }
 .ficha-nav button, .ficha-fechar {
