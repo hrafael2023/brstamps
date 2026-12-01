@@ -26,6 +26,7 @@ from PIL import Image, ImageOps
 
 RAIZ = Path(__file__).resolve().parent.parent
 DADOS = RAIZ / "data" / "selos.json"
+TAMANHOS = RAIZ / "data" / "tamanhos.json"     # {RHM: "21 x 26"} medidas à mão
 TITULOS = RAIZ / "data" / "titulos_pt.json"   # {título no Colnect: título em português}
 IMG = RAIZ / "public" / "img"
 COLECAO_PADRAO = Path.home() / "Downloads" / "colecao-selos"
@@ -109,6 +110,70 @@ def imagem_meu(origem, base):
     return saidas, im.width, im.height
 
 
+def proporcao(item):
+    """Largura/altura da imagem mostrada no site (foto ou catálogo)."""
+    im = item.get("meu") or item.get("cat")
+    return im["w"] / im["h"] if im else None
+
+
+def orienta(mm, prop):
+    """Deixa (largura, altura) com a mesma orientação da imagem."""
+    w, h = mm
+    if prop and (w > h) != (prop > 1) and abs(prop - 1) > .08:
+        w, h = h, w
+    return [round(w, 1), round(h, 1)]
+
+
+def calcula_tamanhos(selos):
+    """Tamanho físico (mm) de cada selo, para a escala real.
+
+    0º medida manual em data/tamanhos.json (por RHM), se houver;
+    1º campo "Tamanho" do catálogo (mesmo critério para todos os selos);
+    2º medida do scan (inclui as pontas do picote, ~2,7 mm a mais);
+    3º estimativa: selo da mesma série com proporção parecida, senão o
+       tamanho típico da década com a proporção da imagem."""
+    manuais = json.loads(TAMANHOS.read_text(encoding="utf-8")) if TAMANHOS.exists() else {}
+    for it in selos:
+        prop = proporcao(it)
+        manual = re.match(r"\s*([\d.,]+)\s*[x×]\s*([\d.,]+)", str(manuais.get(it["rhm"], "")))
+        if manual:
+            mm = [float(manual.group(1).replace(",", ".")), float(manual.group(2).replace(",", "."))]
+            it["mm"], it["mm_fonte"] = orienta(mm, prop), "manual"
+            continue
+        m = re.match(r"\s*([\d.,]+)\s*x\s*([\d.,]+)\s*mm", it["_tamanho"])
+        if m:
+            mm = [float(m.group(1).replace(",", ".")), float(m.group(2).replace(",", "."))]
+            it["mm"], it["mm_fonte"] = orienta(mm, prop), "catalogo"
+        elif it.get("_mm_scan"):
+            it["mm"], it["mm_fonte"] = orienta(it["_mm_scan"], prop), "scan"
+
+    conhecidos = [it for it in selos if "mm" in it]
+    lado_decada = {}
+    for it in conhecidos:
+        lado_decada.setdefault(it["ano"] // 10, []).append(max(it["mm"]))
+    lado_geral = sorted(max(it["mm"]) for it in conhecidos)[len(conhecidos) // 2]
+
+    for it in selos:
+        if "mm" in it:
+            continue
+        prop = proporcao(it) or 1
+        irmaos = [o for o in conhecidos if o["_serie"] and o["_serie"] == it["_serie"]
+                  and abs(o["mm"][0] / o["mm"][1] - prop) / prop < .12]
+        if irmaos:
+            ws = sorted(o["mm"][0] for o in irmaos); hs = sorted(o["mm"][1] for o in irmaos)
+            it["mm"] = [ws[len(ws) // 2], hs[len(hs) // 2]]
+        else:
+            lados = sorted(lado_decada.get(it["ano"] // 10, [])) or [lado_geral]
+            lado = lados[len(lados) // 2]
+            it["mm"] = [round(lado, 1), round(lado / prop, 1)] if prop >= 1 \
+                else [round(lado * prop, 1), round(lado, 1)]
+        it["mm_fonte"] = "estimado"
+
+    for it in selos:
+        for k in ("_mm_scan", "_serie", "_tamanho"):
+            it.pop(k, None)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--colecao", type=Path, default=COLECAO_PADRAO,
@@ -171,7 +236,13 @@ def main():
                             for k, v in saidas.items()},
                     "w": w, "h": h,
                 }
+                if fotos[0].get("mm"):
+                    item["_mm_scan"] = fotos[0]["mm"]
+        item["_serie"] = d.get("Série", "")
+        item["_tamanho"] = d.get("Tamanho", "")
         saida.append(item)
+
+    calcula_tamanhos(saida)
 
     # remove imagens que não são mais usadas (fotos trocadas, selos removidos)
     em_uso = set()
@@ -190,6 +261,10 @@ def main():
     DADOS.write_text(json.dumps(saida, ensure_ascii=False, separators=(",", ":")),
                      encoding="utf-8")
     n_meu = sum(1 for i in saida if "meu" in i)
+    fontes = {f: sum(i["mm_fonte"] == f for i in saida) for f in ("manual", "scan", "catalogo", "estimado")}
+    print(f"Tamanhos: {fontes['catalogo']} do catálogo, {fontes['scan']} do scan, "
+          f"{fontes['manual']} manuais, {fontes['estimado']} estimados "
+          f"(corrija em data/tamanhos.json).")
     print(f"{len(saida)} selos ({sum(i['tipo'] == 'comemorativo' for i in saida)} "
           f"comemorativos, {sum(i['tipo'] == 'aereo' for i in saida)} aéreos), "
           f"{n_meu} na coleção. Imagens antigas removidas: {removidas}.")

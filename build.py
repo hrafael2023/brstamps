@@ -26,6 +26,9 @@ SITE_URL = os.environ.get("SITE_URL", "").rstrip("/")
 BASE = os.environ.get("BASE_PATH", "").rstrip("/")
 NOME = "brstamps"
 TIPOS = {"comemorativo": "Comemorativo", "aereo": "Aéreo"}
+# escala real: um quadro da grade equivale a REF_MM milímetros
+REF_MM = 55
+OCUPA = 0.84          # fração do quadro usada pelo maior selo que cabe inteiro
 e = html.escape
 
 
@@ -44,6 +47,25 @@ def asset(nome):
     destino.parent.mkdir(parents=True, exist_ok=True)
     destino.write_bytes(dados)
     return BASE + "/" + destino.relative_to(DIST).as_posix()
+
+
+def num(x):
+    """29.0 -> '29'; 29.4 -> '29,4'"""
+    return (f"{x:.1f}".rstrip("0").rstrip(".")).replace(".", ",")
+
+
+def texto_mm(s):
+    w, h = s["mm"]
+    base = f"{num(w)} × {num(h)} mm"
+    return {"estimado": f"≈ {base} (estimado)",
+            "scan": f"{base} (medido no scan)"}.get(s["mm_fonte"], base)
+
+
+def escala(s):
+    """Largura e altura (% do quadro) no modo tamanho real."""
+    w, h = s["mm"]
+    k = OCUPA / max(REF_MM, w, h)
+    return w * k * 100, h * k * 100, max(w, h) > REF_MM
 
 
 def plural(n, um, varios):
@@ -73,6 +95,7 @@ def pagina(titulo, descricao, caminho, corpo, css, js=None, nav=""):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&display=swap">
 <link rel="stylesheet" href="{css}">
+<script>try{{if(localStorage.getItem("brstamps-escala")==="ajustado")document.documentElement.classList.add("ajustado")}}catch(e){{}}</script>
 {script}
 </head>
 <body>
@@ -112,10 +135,11 @@ def img_tag(s, eager=False):
 
 def cartao(s, i):
     tem = "meu" in s
+    rw, rh, reduz = escala(s)
     temas = " · ".join(s["temas"])
     autor = ", ".join(s["desenhistas"])
     return f"""<li><button class="selo {'tem' if tem else 'falta'}" type="button" data-i="{i}" aria-haspopup="dialog">
-  <span class="selo-img">{img_tag(s, eager=i < 4)}</span>
+  <span class="selo-img" style="--rw:{rw:.2f}%;--rh:{rh:.2f}%">{img_tag(s, eager=i < 4)}<span class="selo-mm">{e(('≈ ' if s['mm_fonte'] == 'estimado' else '') + num(s['mm'][0]) + ' × ' + num(s['mm'][1]) + ' mm' + (' · reduzido' if reduz else ''))}</span></span>
   <span class="selo-info">
     <span class="selo-meta"><span class="selo-rhm">{e('RHM ' + s['rhm']) if s['rhm'] else '—'}</span><span class="selo-tipo">{TIPOS[s['tipo']]}</span></span>
     <span class="selo-titulo">{e(s['titulo'])}</span>
@@ -127,7 +151,16 @@ def cartao(s, i):
 
 def dados_modal(s):
     d = {"slug": s["slug"], "titulo": s["titulo"], "rhm": s["rhm"],
-         "tipo": TIPOS[s["tipo"]], "ano": s["ano"], "ficha": s["ficha"]}
+         "tipo": TIPOS[s["tipo"]], "ano": s["ano"], "mm": s["mm"]}
+    # tamanho na ficha: medida usada na escala (com a origem dela)
+    ficha = [list(c) for c in s["ficha"]]
+    campos = [c for c, _ in ficha]
+    if "Tamanho" in campos:
+        ficha[campos.index("Tamanho")][1] = texto_mm(s)
+    else:
+        pos = campos.index("Cores") if "Cores" in campos else len(ficha)
+        ficha.insert(pos, ["Tamanho", texto_mm(s)])
+    d["ficha"] = ficha
     if "cat" in s:
         d["cat"] = {"src": BASE + "/" + s["cat"]["src"], "w": s["cat"]["w"], "h": s["cat"]["h"]}
     if "meu" in s:
@@ -140,7 +173,7 @@ def dados_modal(s):
     return d
 
 
-FICHA = """<dialog class="ficha" aria-labelledby="ficha-titulo">
+FICHA = f"""<dialog class="ficha" aria-labelledby="ficha-titulo" data-ref="{REF_MM}" data-ocupa="{OCUPA}">
   <div class="ficha-topo">
     <div>
       <p class="rotulo ficha-rotulo"></p>
@@ -193,6 +226,13 @@ def pagina_ano(ano, selos, anos, css, js):
   <div><b>{n_meu}</b><span>na coleção</span></div>
 </div>
 <nav class="anos-faixa" aria-label="Anos">{faixa}</nav>
+<div class="vista">
+  <div class="seg" role="group" aria-label="Escala dos selos">
+    <button type="button" data-escala="real">Tamanho real</button>
+    <button type="button" data-escala="ajustado">Ajustado</button>
+  </div>
+  <p class="vista-nota">Cada quadro equivale a {REF_MM} mm. Medidas com ≈ são estimadas.</p>
+</div>
 <ul class="grade">
 {''.join(cartao(s, i) for i, s in enumerate(selos))}
 </ul>

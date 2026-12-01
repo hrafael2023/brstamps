@@ -1,4 +1,18 @@
-// brstamps — ficha completa do selo (modal). Sem dependências.
+// brstamps — ficha completa do selo (modal) e escala. Sem dependências.
+(() => {
+  // escala: tamanho real x ajustado (preferência fica salva no navegador)
+  const raiz = document.documentElement;
+  const botoes = document.querySelectorAll("[data-escala]");
+  const marca = () => botoes.forEach((b) =>
+    b.setAttribute("aria-pressed", String((b.dataset.escala === "ajustado") === raiz.classList.contains("ajustado"))));
+  botoes.forEach((b) => b.addEventListener("click", () => {
+    raiz.classList.toggle("ajustado", b.dataset.escala === "ajustado");
+    try { localStorage.setItem("brstamps-escala", b.dataset.escala); } catch (e) {}
+    marca();
+    document.dispatchEvent(new Event("escala"));
+  }));
+  marca();
+})();
 (() => {
   // faixa de anos: mostra o ano atual sem mexer na rolagem da página
   const faixa = document.querySelector(".anos-faixa");
@@ -33,6 +47,7 @@
       img.width = s.cat.w; img.height = s.cat.h;
     }
     img.alt = s.titulo;
+    escalaFicha();
     $(".ficha-aviso").hidden = !!s.meu;
     $(".ficha-rotulo").textContent = [s.rhm ? "RHM " + s.rhm : null, s.tipo, s.ano].filter(Boolean).join(" · ");
     $(".ficha-topo h2").textContent = s.titulo;
@@ -44,10 +59,29 @@
     history.replaceState(null, "", "#" + s.slug);
   }
 
+  // na ficha, o modo tamanho real usa a mesma escala da grade
+  function escalaFicha() {
+    const s = selos[atual];
+    const img = $(".ficha-img img");
+    if (!s || document.documentElement.classList.contains("ajustado") || !s.mm) {
+      img.style.cssText = "";
+      return;
+    }
+    const caixa = $(".ficha-img").getBoundingClientRect();
+    const lado = Math.min(caixa.width, caixa.height);
+    const ref = +dlg.dataset.ref, ocupa = +dlg.dataset.ocupa;
+    const k = (lado * ocupa) / Math.max(ref, s.mm[0], s.mm[1]);
+    img.style.cssText = `inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);` +
+      `object-fit:contain;width:${s.mm[0] * k}px;height:${s.mm[1] * k}px`;
+  }
+  window.addEventListener("resize", () => dlg.open && escalaFicha());
+  document.addEventListener("escala", () => dlg.open && escalaFicha());
+
   function abre(i, botao) {
     origem = botao || null;
     mostra(i);
     if (!dlg.open) dlg.showModal();
+    escalaFicha();       // mede a caixa depois de aberta
   }
 
   function fecha() {

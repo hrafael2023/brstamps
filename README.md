@@ -27,6 +27,18 @@ O Colnect cadastra os títulos em inglês. As traduções ficam em
 ser corrigidas à mão. Se surgir um selo sem tradução, ele aparece em inglês e o
 `tools/importar.py` lista os que faltam.
 
+## Escala real
+
+As páginas de ano mostram os selos em escala (botão **Tamanho real / Ajustado**;
+um quadro da grade = 55 mm). A medida de cada selo vem, nesta ordem, de:
+
+1. `data/tamanhos.json` — medidas manuais por RHM, ex.: `{"V-31": "21 x 26"}`
+2. campo "Tamanho" do catálogo
+3. medida do scan da coleção
+4. estimativa (selo da mesma série com a mesma proporção, ou tamanho típico da década)
+
+Medidas estimadas aparecem com "≈". O `tools/importar.py` mostra quantas são.
+
 ## Atualizar com novas fotos da coleção
 
 Depois de exportar novos selos na pasta `colecao-selos`
