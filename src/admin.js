@@ -33,7 +33,10 @@
     if (r.status === 204) return null;
     if (r.status === 404) return { naoExiste: true };
     if (r.status === 401) throw new Error("Token inválido ou expirado. Clique em “Trocar token”.");
-    if (r.status === 403) throw new Error("O token não tem permissão para isso (precisa de Actions e Contents: leitura e escrita).");
+    if (r.status === 403) {
+      const qual = caminho.includes("/actions/") ? "Actions" : "Contents";
+      throw new Error(`O token não tem a permissão <b>${qual}: Read and write</b>. No GitHub, edite o token (Settings → Developer settings → Fine-grained tokens) e adicione essa permissão; o token continua o mesmo.`);
+    }
     if (!r.ok) throw new Error(`GitHub respondeu ${r.status}.`);
     return bruto ? r.text() : r.json();
   }
