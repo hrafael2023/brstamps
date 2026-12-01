@@ -66,15 +66,24 @@ def hash_arquivo(p):
 
 
 def salva_webp(im, destino, qualidade):
+    """Grava num arquivo temporário e só depois renomeia: se a importação for
+    interrompida no meio, não sobra imagem pela metade (ou com 0 bytes)."""
     destino.parent.mkdir(parents=True, exist_ok=True)
-    im.save(destino, "WEBP", quality=qualidade, method=6)
+    tmp = destino.with_name(destino.name + ".tmp")
+    im.save(tmp, "WEBP", quality=qualidade, method=6)
+    tmp.replace(destino)
+
+
+def ja_gerado(p):
+    """Arquivo já gerado e não vazio."""
+    return p.exists() and p.stat().st_size > 0
 
 
 def imagem_catalogo(origem, base):
     """Imagem do Colnect -> WebP em cinza. Devolve (arquivo, largura, altura)."""
     h = hash_arquivo(origem)
     destino = IMG / "c" / f"{base}.{h}.webp"
-    if destino.exists():                         # já feito: só lê o tamanho
+    if ja_gerado(destino):                          # já feito: só lê o tamanho
         with Image.open(destino) as pronto:
             return destino, pronto.width, pronto.height
     im = Image.open(origem)
@@ -82,8 +91,7 @@ def imagem_catalogo(origem, base):
     if im.width > LARGURA_CAT:
         im = im.resize((LARGURA_CAT, round(im.height * LARGURA_CAT / im.width)),
                        Image.LANCZOS)
-    if not destino.exists():
-        salva_webp(im, destino, 72)
+    salva_webp(im, destino, 72)
     return destino, im.width, im.height
 
 
@@ -92,9 +100,11 @@ def imagem_meu(origem, base):
     h = hash_arquivo(origem)
     with Image.open(origem) as cab:
         larg, alt = cab.size
-    feitos = sorted((IMG / "m").glob(f"{base}.{h}.*.webp"))
-    if feitos:                                   # já feito
-        return ({int(f.name.split(".")[-2]): f for f in feitos}, larg, alt)
+    # larguras esperadas (nunca amplia): só reaproveita se TODAS existirem e não estiverem vazias
+    esperadas = sorted({min(w, larg) for w in LARGURAS_MEU})
+    feitos = {w: IMG / "m" / f"{base}.{h}.{w}.webp" for w in esperadas}
+    if all(ja_gerado(f) for f in feitos.values()):  # já feito
+        return feitos, larg, alt
     im = Image.open(origem).convert("RGBA")
     saidas = {}
     for w in LARGURAS_MEU:
@@ -102,7 +112,7 @@ def imagem_meu(origem, base):
         if real in saidas:
             break
         destino = IMG / "m" / f"{base}.{h}.{real}.webp"
-        if not destino.exists():
+        if not ja_gerado(destino):
             alvo = im if im.width <= w else im.resize(
                 (w, round(im.height * w / im.width)), Image.LANCZOS)
             salva_webp(alvo, destino, 82)
