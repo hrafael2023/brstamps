@@ -207,12 +207,15 @@
     status($("st-textos"), "");
     try {
       const r = await disparaIA({ pedido: $("pedido").value.trim().slice(0, 500), ref: novoRef(), modo: "textos", selos: slugs.join(",") }, $("b-textos-txt"));
-      const preenchido = $("c-titulo").value || $("c-descricao").value || $("c-texto").value;
-      if (!preenchido || confirm("Substituir título, descrição e texto pelas sugestões da IA?")) {
-        $("c-titulo").value = r.titulo; $("c-descricao").value = r.descricao; $("c-texto").value = r.texto;
-        if (!slugManual) $("c-slug").value = slugify(r.titulo);
-      }
-      status($("st-textos"), selecionados.size > 200 ? "Textos sugeridos a partir dos 200 primeiros selos." : "Textos sugeridos. Revise antes de publicar.", "ok");
+      // preenche sempre (é um pedido explícito) e guarda o que havia para "Desfazer"
+      const campos = ["c-titulo", "c-descricao", "c-texto", "c-slug"];
+      const antes = campos.map((i) => $(i).value);
+      $("c-titulo").value = r.titulo || ""; $("c-descricao").value = r.descricao || ""; $("c-texto").value = r.texto || "";
+      if (!slugManual) $("c-slug").value = slugify(r.titulo || "");
+      const aviso = selecionados.size > 200 ? "Textos sugeridos a partir dos 200 primeiros selos." : "Título, descrição e texto preenchidos. Revise antes de publicar.";
+      status($("st-textos"), aviso + (antes.some(Boolean) ? ' <a href="#" id="desfazer-textos">Desfazer</a>' : ""), "ok");
+      const d = $("desfazer-textos");
+      if (d) d.onclick = (e) => { e.preventDefault(); campos.forEach((i, k) => ($(i).value = antes[k])); status($("st-textos"), "Textos anteriores restaurados."); };
     } catch (e) { status($("st-textos"), e.message, "erro"); }
     botao.disabled = false; botao.classList.remove("girando"); $("b-textos-txt").textContent = "Sugerir textos com IA";
   };
