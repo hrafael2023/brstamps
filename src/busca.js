@@ -7,10 +7,10 @@
     tema: $("f-tema"), designer: $("f-desenhista"), cor: $("f-cor"),
   };
   for (const k in campos) if (!campos[k]) delete campos[k];  // filtro de cor só existe se houver cores
-  const lista = $("resultados"), total = $("total"), mais = $("mais"), limpar = $("limpar");
+  const lista = $("resultados"), total = $("total"), paginas = $("paginas"), limpar = $("limpar");
   const soColecao = $("chave-colecao");
   const colecaoLigada = () => !!soColecao && soColecao.getAttribute("aria-checked") === "true";
-  const POR_VEZ = 48;
+  const POR_PAGINA = 100;
   const TIPOS = ["Comemorativo", "Aéreo"];
 
   // sem acento, minúsculo
@@ -18,7 +18,7 @@
   const compacto = (t) => norm(t).replace(/[^a-z0-9]/g, "");
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-  let selos = [], resultado = [], mostrados = 0, REF = 55, OCUPA = 0.84;
+  let selos = [], resultado = [], pagina = 1, REF = 55, OCUPA = 0.84;
 
   fetch(BASE + "/arquivo/indice.json")
     .then((r) => r.json())
@@ -38,7 +38,7 @@
       $("l-temas").innerHTML = ix.temas.map((t) => `<option value="${esc(t)}">`).join("");
       $("l-desenhistas").innerHTML = ix.desenhistas.map((t) => `<option value="${esc(t)}">`).join("");
       lerEndereco();
-      aplica();
+      aplica("inicio");
     })
     .catch(() => { total.textContent = "Não foi possível carregar a busca."; });
 
@@ -47,6 +47,7 @@
     const p = new URLSearchParams(location.search);
     for (const [k, el] of Object.entries(campos)) if (p.has(k)) el.value = p.get(k);
     if (soColecao) soColecao.setAttribute("aria-checked", String(p.get("colecao") === "1"));
+    pagina = Math.max(1, parseInt(p.get("p"), 10) || 1);
   }
   function gravaEndereco() {
     const p = new URLSearchParams();
@@ -55,13 +56,15 @@
       if (v && !(k === "ordem" && v === "antigo")) p.set(k, v);
     }
     if (colecaoLigada()) p.set("colecao", "1");
+    limpar.hidden = !p.toString();
+    if (pagina > 1) p.set("p", pagina);
     const qs = p.toString();
     history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
-    limpar.hidden = !qs;
   }
 
   // ---- filtro e ordem
-  function aplica() {
+  function aplica(origem) {
+    if (origem !== "inicio") pagina = 1;   // mudou filtro/busca: volta para a 1ª página
     // cor só existe nos selos da coleção: com uma cor escolhida, o toggle Coleção fica ligado
     if (campos.cor && campos.cor.value && soColecao) soColecao.setAttribute("aria-checked", "true");
     const termos = norm(campos.q.value).split(/\s+/).filter(Boolean);
@@ -89,12 +92,9 @@
       if (ordem === "recente") resultado.reverse();
     }
 
-    lista.innerHTML = "";
-    mostrados = 0;
-    mostraMais();
     const n = resultado.length;
     total.textContent = n === 0 ? "Nenhum selo encontrado" : n === 1 ? "1 selo" : `${n.toLocaleString("pt-BR")} selos`;
-    gravaEndereco();
+    mostraPagina();
   }
 
   function cartao(s) {
@@ -113,16 +113,34 @@
 </a></li>`;
   }
 
-  function mostraMais() {
-    const fatia = resultado.slice(mostrados, mostrados + POR_VEZ);
-    lista.insertAdjacentHTML("beforeend", fatia.map(cartao).join(""));
-    mostrados += fatia.length;
-    mais.hidden = mostrados >= resultado.length;
+  // ---- paginação (100 por página): ← anterior 1 … 4 5 [6] 7 8 … 28 próxima →
+  function mostraPagina() {
+    const nPag = Math.max(1, Math.ceil(resultado.length / POR_PAGINA));
+    pagina = Math.min(pagina, nPag);
+    lista.innerHTML = resultado.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA).map(cartao).join("");
+    paginas.hidden = nPag < 2;
+    if (nPag > 1) {
+      const nums = new Set([1, nPag]);
+      for (let i = pagina - 2; i <= pagina + 2; i++) if (i > 1 && i < nPag) nums.add(i);
+      const ordem = [...nums].sort((a, b) => a - b);
+      let html = `<button type="button" data-p="${pagina - 1}"${pagina === 1 ? " disabled" : ""}>← anterior</button>`;
+      ordem.forEach((n, i) => {
+        if (i && n - ordem[i - 1] > 1) html += `<span class="paginas-reticencias">…</span>`;
+        html += `<button type="button" data-p="${n}"${n === pagina ? ' aria-current="page"' : ""}>${n}</button>`;
+      });
+      html += `<button type="button" data-p="${pagina + 1}"${pagina === nPag ? " disabled" : ""}>próxima →</button>`;
+      paginas.innerHTML = html;
+    }
+    gravaEndereco();
   }
-
-  // carrega mais conforme a rolagem
-  new IntersectionObserver((e) => { if (e[0].isIntersecting && mostrados < resultado.length) mostraMais(); },
-    { rootMargin: "800px" }).observe(mais);
+  paginas.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-p]");
+    if (!b || b.disabled || b.hasAttribute("aria-current")) return;
+    pagina = +b.dataset.p;
+    mostraPagina();
+    const topo = document.querySelector(".filtros");
+    window.scrollTo({ top: topo ? topo.getBoundingClientRect().top + scrollY - 70 : 0 });
+  });
 
   // ---- eventos
   let espera;

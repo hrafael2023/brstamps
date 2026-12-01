@@ -140,7 +140,15 @@ button { font: inherit; color: inherit; }
 }
 .resultado-total { margin: 0; font-size: 14px; font-weight: 600; }
 .limpar { border: 0; background: none; padding: 0; font-size: 13px; color: var(--muted); text-decoration: underline; cursor: pointer; }
-.mais { height: 1px; }
+.paginas { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; padding: 32px 16px 8px; }
+.paginas button {
+  min-width: 41px; height: 41px; padding: 0 14px; border: 1px solid var(--line); background: var(--paper);
+  color: var(--ink-2); font: inherit; font-size: 14px; cursor: pointer;
+}
+.paginas button:hover:not(:disabled):not([aria-current]) { border-color: var(--ink); color: var(--ink); }
+.paginas button[aria-current] { background: var(--ink); border-color: var(--ink); color: #fff; cursor: default; }
+.paginas button:disabled { opacity: .4; cursor: default; }
+.paginas-reticencias { color: var(--muted); padding: 0 2px; }
 .topo nav a { text-decoration: none; color: var(--ink-2); }
 .topo nav a:hover, .topo nav a[aria-current] { color: var(--ink); }
 

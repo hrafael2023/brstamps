@@ -442,7 +442,7 @@ def pagina_arquivo(selos, anos, css, js):
   </button>
 </div>
 <ul class="grade" id="resultados"></ul>
-<div id="mais" class="mais" hidden></div>
+<nav class="paginas" id="paginas" aria-label="Páginas" hidden></nav>
 """
     return pagina(f"Arquivo · {NOME}", "Todos os selos comemorativos e aéreos do Brasil, 1900–2000: busca por título, ano, RHM, tema ou designer.",
                   "/arquivo/", corpo, css, js, secao="arquivo")
