@@ -1,0 +1,70 @@
+// brstamps — ordenação e filtros da página de ano. Sem dependências.
+(() => {
+  const lista = document.querySelector(".grade");
+  const $ = (id) => document.getElementById(id);
+  if (!lista || !$("f-ordem")) return;
+
+  const campos = { ordem: $("f-ordem"), emissao: $("f-emissao"), tema: $("f-tema"), desenhista: $("f-desenhista") };
+  const total = $("total"), limpar = $("limpar");
+  const norm = (t) => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const itens = [...lista.children].map((li, pos) => ({
+    li, pos,
+    tipo: li.dataset.tipo,
+    titulo: li.dataset.titulo,
+    temas: (li.dataset.temas || "").split("|").filter(Boolean).map(norm),
+    des: (li.dataset.des || "").split("|").filter(Boolean).map(norm),
+  }));
+
+  // ---- estado no endereço (?ordem=&emissao=&tema=&desenhista=)
+  const p = new URLSearchParams(location.search);
+  for (const [k, el] of Object.entries(campos)) if (p.has(k) && !el.disabled) el.value = p.get(k);
+
+  function consulta() {
+    const q = new URLSearchParams();
+    for (const [k, el] of Object.entries(campos)) {
+      const v = el.value.trim();
+      if (v && !(k === "ordem" && v === "antigo")) q.set(k, v);
+    }
+    return q.toString();
+  }
+
+  // os filtros acompanham a troca de ano (faixa e setas)
+  const links = [...document.querySelectorAll(".anos-faixa a[href], .passos a[href]")];
+  links.forEach((a) => { a.dataset.base = a.getAttribute("href"); });
+
+  function aplica() {
+    const tipo = campos.emissao.value, tema = norm(campos.tema.value.trim()), des = norm(campos.desenhista.value.trim());
+    let n = 0;
+    for (const it of itens) {
+      const ok = (!tipo || it.tipo === tipo)
+        && (!tema || it.temas.some((t) => t.includes(tema)))
+        && (!des || it.des.some((t) => t.includes(des)));
+      it.li.hidden = !ok;
+      if (ok) n++;
+    }
+    const ordem = campos.ordem.value;
+    const ordenados = [...itens];
+    if (ordem === "alfa") ordenados.sort((a, b) => a.titulo.localeCompare(b.titulo, "pt"));
+    else if (ordem === "recente") ordenados.reverse();
+    // só mexe no DOM se a ordem mudou
+    if (ordenados.some((it, i) => lista.children[i] !== it.li)) ordenados.forEach((it) => lista.appendChild(it.li));
+
+    total.textContent = n === 0 ? "Nenhum selo com esses filtros" : n === 1 ? "1 selo" : `${n} selos`;
+    const qs = consulta();
+    limpar.hidden = !qs;
+    history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
+    links.forEach((a) => { a.href = a.dataset.base + (qs ? "?" + qs : ""); });
+  }
+
+  let espera;
+  for (const k of ["ordem", "emissao"]) campos[k].addEventListener("change", aplica);
+  for (const k of ["tema", "desenhista"]) {
+    campos[k].addEventListener("change", aplica);
+    campos[k].addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(aplica, 200); });
+  }
+  limpar.addEventListener("click", () => {
+    for (const [k, el] of Object.entries(campos)) el.value = k === "ordem" ? "antigo" : "";
+    aplica();
+  });
+  aplica();
+})();

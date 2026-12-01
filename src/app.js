@@ -47,6 +47,15 @@
   let atual = -1;
   let origem = null; // botão que abriu (para devolver o foco)
 
+  // ordem dos cartões visíveis na tela (respeita filtros e ordenação)
+  const visiveis = () => [...document.querySelectorAll(".grade > li:not([hidden]) button.selo")].map((b) => +b.dataset.i);
+  function passo(d) {
+    const o = visiveis();
+    if (!o.length) return;
+    const p = o.indexOf(atual);
+    mostra(o[((p < 0 ? 0 : p + d) + o.length) % o.length]);
+  }
+
   function mostra(i) {
     atual = (i + selos.length) % selos.length;
     const s = selos[atual];
@@ -69,7 +78,8 @@
     $(".ficha-rotulo").textContent = [s.rhm ? "RHM " + s.rhm : null, s.tipo, s.ano].filter(Boolean).join(" · ");
     $(".ficha-topo h2").textContent = s.titulo;
     $(".ficha-dados").innerHTML = s.ficha.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
-    $(".ficha-contador").textContent = `${atual + 1} de ${selos.length}`;
+    const o = visiveis(), pos = o.indexOf(atual);
+    $(".ficha-contador").textContent = pos < 0 ? `${atual + 1} de ${selos.length}` : `${pos + 1} de ${o.length}`;
     // ao trocar de selo, volta o conteúdo para o topo
     $(".ficha-conteudo").scrollTop = 0;
     $(".ficha-corpo").scrollTop = 0;
@@ -115,13 +125,13 @@
     if (b) abre(+b.dataset.i, b);
   });
   $(".ficha-fechar").addEventListener("click", fecha);
-  $(".ficha-ant").addEventListener("click", () => mostra(atual - 1));
-  $(".ficha-prox").addEventListener("click", () => mostra(atual + 1));
+  $(".ficha-ant").addEventListener("click", () => passo(-1));
+  $(".ficha-prox").addEventListener("click", () => passo(1));
   // clique fora da caixa fecha
   dlg.addEventListener("click", (e) => { if (e.target === dlg) fecha(); });
   dlg.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowLeft") mostra(atual - 1);
-    if (e.key === "ArrowRight") mostra(atual + 1);
+    if (e.key === "ArrowLeft") passo(-1);
+    if (e.key === "ArrowRight") passo(1);
   });
 
   // link direto: /ano/1934/#c-92 abre a ficha

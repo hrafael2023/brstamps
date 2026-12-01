@@ -142,7 +142,9 @@ def cartao(s, i):
     rw, rh, reduz = escala(s)
     temas = " · ".join(s["temas"])
     autor = ", ".join(s["desenhistas"])
-    return f"""<li><button class="selo {'tem' if tem else 'falta'}" type="button" data-i="{i}" aria-haspopup="dialog">
+    dados = (f'data-tipo="{s["tipo"]}" data-data="{e(s["data"])}" data-titulo="{e(s["titulo"])}" '
+             f'data-temas="{e("|".join(s["temas"]))}" data-des="{e("|".join(s["desenhistas"]))}"')
+    return f"""<li {dados}><button class="selo {'tem' if tem else 'falta'}" type="button" data-i="{i}" aria-haspopup="dialog">
   <span class="selo-img" style="--rw:{rw:.2f}%;--rh:{rh:.2f}%">{img_tag(s, eager=i < 4)}</span>
   <span class="selo-info">
     <span class="selo-meta"><span class="selo-rhm">{e('RHM ' + s['rhm']) if s['rhm'] else '—'}</span><span class="selo-tipo">{TIPOS[s['tipo']]}</span></span>
@@ -200,6 +202,35 @@ FICHA = f"""<dialog class="ficha" aria-labelledby="ficha-titulo" data-ref="{REF_
 
 
 # ------------------------------------------------------------------ páginas
+def barra_filtros(selos):
+    """Ordenação e filtros da página de ano (tema/desenhista só os do ano)."""
+    temas = sorted({t for s in selos for t in s["temas"]}, key=str.lower)
+    desenh = sorted({x for s in selos for x in s["desenhistas"]}, key=str.lower)
+    opc = lambda xs: "".join(f'<option value="{e(x)}">' for x in xs)
+    return f"""<section class="filtros filtros-ano" aria-label="Ordenação e filtros">
+  <div class="filtros-campos">
+    <label><span>Ordenar</span>
+      <select id="f-ordem">
+        <option value="antigo">Mais antigo</option>
+        <option value="recente">Mais recente</option>
+        <option value="alfa">Ordem alfabética</option>
+      </select></label>
+    <label><span>Emissão</span>
+      <select id="f-emissao">
+        <option value="">Todas</option>
+        <option value="comemorativo">Comemorativo</option>
+        <option value="aereo">Aéreo</option>
+      </select></label>
+    <label><span>Tema</span>
+      <input id="f-tema" list="l-temas" placeholder="Todos" autocomplete="off"></label>
+    <label><span>Desenhista</span>
+      <input id="f-desenhista" list="l-desenhistas" placeholder="Todos" autocomplete="off"></label>
+  </div>
+  <datalist id="l-temas">{opc(temas)}</datalist>
+  <datalist id="l-desenhistas">{opc(desenh)}</datalist>
+</section>"""
+
+
 def pagina_ano(ano, selos, anos, css, js):
     i = anos.index(ano)
     ant = anos[i - 1] if i > 0 else None
@@ -230,7 +261,10 @@ def pagina_ano(ano, selos, anos, css, js):
   <div><b>{n_meu}</b><span>na coleção</span></div>
 </div>
 <nav class="anos-faixa" aria-label="Anos">{faixa}</nav>
+{barra_filtros(selos)}
 <div class="vista">
+  <p class="resultado-total" id="total" aria-live="polite">{plural(len(selos), 'selo', 'selos')}</p>
+  <button type="button" class="limpar" id="limpar" hidden>Limpar filtros</button>
   <button type="button" class="chave" role="switch" aria-checked="true" id="chave-escala">
     <span class="chave-trilho" aria-hidden="true"><span class="chave-botao"></span></span>
     <span class="chave-rotulo">Tamanho real</span>
@@ -382,11 +416,11 @@ def main():
     if DIST.exists():
         shutil.rmtree(DIST)
     shutil.copytree(PUBLIC, DIST)
-    css, js = asset("estilo.css"), asset("app.js")
+    css, js, js_ano = asset("estilo.css"), asset("app.js"), asset("ano.js")
 
     grava(DIST / "index.html", pagina_inicio(por_ano, css))
     for a in anos:
-        grava(DIST / "ano" / str(a) / "index.html", pagina_ano(a, por_ano[a], anos, css, js))
+        grava(DIST / "ano" / str(a) / "index.html", pagina_ano(a, por_ano[a], anos, css, [js, js_ano]))
     grava(DIST / "404.html", pagina_404(css))
     grava(DIST / "busca" / "indice.json", indice_busca(selos))
     grava(DIST / "busca" / "index.html", pagina_busca(anos, css, [js, asset("busca.js")]))

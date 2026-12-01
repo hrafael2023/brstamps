@@ -154,6 +154,14 @@ button { font: inherit; color: inherit; }
 .vista { display: flex; align-items: center; gap: 18px; margin: 20px 0 16px; }
 .vista .chave { margin-left: auto; }
 .anos-faixa + .vista { margin-top: 0; }
+.anos-faixa + .filtros { margin-top: 0; }
+.filtros-ano .filtros-campos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.filtros-campos select:disabled, .filtros-campos input:disabled { color: var(--line); cursor: default; }
+@media (max-width: 900px) {
+  .filtros-ano .filtros-campos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filtros-ano .filtros-campos label:last-child { grid-column: auto; }
+}
+.grade > li[hidden] { display: none; }
 .chave {
   display: inline-flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none;
   cursor: pointer; font-size: 13px; font-weight: 600; color: var(--ink);
