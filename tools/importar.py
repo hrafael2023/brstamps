@@ -95,14 +95,9 @@ def imagem_catalogo(origem, base):
     return destino, im.width, im.height
 
 
-# Força nome de arquivo novo para fotos que já foram publicadas com defeito: o
-# navegador pode ter guardado a versão quebrada com o mesmo nome.
-REVISAO_FOTO = {"c-337": "r2", "c-342": "r2"}   # imagens de 0 bytes (dez/2026)
-
-
 def imagem_meu(origem, base):
     """Foto da coleção (PNG transparente) -> WebP em 3 larguras."""
-    h = hash_arquivo(origem) + REVISAO_FOTO.get(base, "")
+    h = hash_arquivo(origem)
     with Image.open(origem) as cab:
         larg, alt = cab.size
     # larguras esperadas (nunca amplia): só reaproveita se TODAS existirem e não estiverem vazias
