@@ -1,7 +1,19 @@
-// brstamps — busca, ordenação e filtros. Sem dependências.
+// brstamps — busca, ordenação e filtros do Arquivo E das páginas de ano (mesmo código).
+// Página de ano = Arquivo com o filtro Ano fixo (vem em .filtros[data-ano]). Mudar o Ano navega:
+// um ano -> /ano/AAAA/ ; "Todos" (ou ×) -> /arquivo/, levando os outros filtros. Sem dependências.
 (() => {
   const BASE = document.body.dataset.base || "";
   const $ = (id) => document.getElementById(id);
+  const ANO_FIXO = (document.querySelector(".filtros") || {}).dataset?.ano || "";
+  // link antigo do Arquivo com ?ano=AAAA: vai para a página do ano, com os outros filtros
+  if (!ANO_FIXO) {
+    const p0 = new URLSearchParams(location.search);
+    if (p0.get("ano")) {
+      const a = p0.get("ano"); p0.delete("ano"); p0.delete("p");
+      location.replace(`${BASE}/ano/${a}/${p0.toString() ? "?" + p0 : ""}${location.hash}`);
+      return;
+    }
+  }
   const campos = {
     q: $("f-q"), ordem: $("f-ordem"), ano: $("f-ano"),
     tema: $("f-tema"), designer: $("f-desenhista"), cor: $("f-cor"),
@@ -49,21 +61,39 @@
   // ---- estado no endereço (?q=&ordem=&ano=&cor=&tema=&designer=)
   function lerEndereco() {
     const p = new URLSearchParams(location.search);
-    for (const [k, el] of Object.entries(campos)) if (p.has(k)) el.value = p.get(k);
+    for (const [k, el] of Object.entries(campos)) if (k !== "ano" && p.has(k)) el.value = p.get(k);
+    campos.ano.value = ANO_FIXO;   // o ano vem do endereço da página (/ano/AAAA/), não da consulta
     if (soColecao) soColecao.setAttribute("aria-checked", String(p.get("colecao") === "1"));
     pagina = Math.max(1, parseInt(p.get("p"), 10) || 1);
   }
-  function gravaEndereco() {
+  // filtros (menos o ano, que está no caminho) como ?consulta
+  function consulta() {
     const p = new URLSearchParams();
     for (const [k, el] of Object.entries(campos)) {
       const v = el.value.trim();
-      if (v && !(k === "ordem" && v === "antigo")) p.set(k, v);
+      if (k !== "ano" && v && !(k === "ordem" && v === "antigo")) p.set(k, v);
     }
     if (colecaoLigada()) p.set("colecao", "1");
-    limpar.hidden = !p.toString();
+    return p;
+  }
+  function gravaEndereco() {
+    const p = consulta();
+    const filtros = p.toString();
+    limpar.hidden = !filtros;
     if (pagina > 1) p.set("p", pagina);
     const qs = p.toString();
     history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
+    // setas ← AAAA / AAAA → da página de ano levam os mesmos filtros
+    document.querySelectorAll(".passos a[href]").forEach((a) => {
+      a.dataset.base = a.dataset.base || a.getAttribute("href");
+      a.href = a.dataset.base + (filtros ? "?" + filtros : "");
+    });
+  }
+  // mudar o Ano troca de página: um ano -> /ano/AAAA/ ; Todos -> /arquivo/
+  function irParaAno(ano) {
+    if (ano === ANO_FIXO) return;
+    const f = consulta().toString();
+    location.href = (ano ? `${BASE}/ano/${ano}/` : `${BASE}/arquivo/`) + (f ? "?" + f : "");
   }
 
   // ---- filtro e ordem
@@ -196,7 +226,8 @@
   // ---- eventos
   let espera;
   campos.q.addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(aplica, 120); });
-  for (const k of ["ordem", "ano", "cor", "tema", "designer"]) if (campos[k]) campos[k].addEventListener("change", aplica);
+  for (const k of ["ordem", "cor", "tema", "designer"]) if (campos[k]) campos[k].addEventListener("change", aplica);
+  campos.ano.addEventListener("change", () => irParaAno(campos.ano.value));
   if (soColecao) soColecao.addEventListener("click", () => {
     const liga = !colecaoLigada();
     if (!liga && campos.cor) campos.cor.value = "";   // desligar Coleção tira a cor
@@ -204,7 +235,7 @@
     aplica();
   });
   limpar.addEventListener("click", () => {
-    for (const [k, el] of Object.entries(campos)) el.value = k === "ordem" ? "antigo" : "";
+    for (const [k, el] of Object.entries(campos)) if (k !== "ano") el.value = k === "ordem" ? "antigo" : "";
     if (soColecao) soColecao.setAttribute("aria-checked", "false");
     aplica();
     campos.q.focus();

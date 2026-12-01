@@ -15,28 +15,6 @@
   marca();
 })();
 (() => {
-  // faixa de anos: mantém a posição em que estava quando você clicou
-  const faixa = document.querySelector(".anos-faixa");
-  if (!faixa) return;
-  const CHAVE = "brstamps-faixa";
-  let salvo = null;
-  try { salvo = sessionStorage.getItem(CHAVE); sessionStorage.removeItem(CHAVE); } catch (e) {}
-  const ativo = faixa.querySelector("[aria-current]");
-  if (salvo !== null) {
-    faixa.scrollLeft = +salvo;
-  } else if (ativo) {
-    // chegou de outro lugar: só rola se o ano atual estiver fora de vista
-    const esq = ativo.offsetLeft, dir = esq + ativo.offsetWidth;
-    if (esq < faixa.scrollLeft || dir > faixa.scrollLeft + faixa.clientWidth) {
-      faixa.scrollLeft = Math.max(0, esq - 48);
-    }
-  }
-  faixa.addEventListener("click", (e) => {
-    if (!e.target.closest("a")) return;
-    try { sessionStorage.setItem(CHAVE, String(faixa.scrollLeft)); } catch (e) {}
-  });
-})();
-(() => {
   // ---------- ficha do selo (modal)
   // Dados: no ano e nas coleções vêm na página (#dados); no Arquivo, de fichas.json (carregado na 1ª abertura).
   // Navegação: segue a lista que está na tela (filtros e ordem); no Arquivo, todos os resultados da busca.

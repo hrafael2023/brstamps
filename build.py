@@ -271,12 +271,16 @@ def filtro_cor(selos):
 """
 
 
-def barra_filtros(selos, ano=None, anos=()):
-    """Ordenação e filtros da página de ano (tema/desenhista só os do ano)."""
-    temas = sorted({t for s in selos for t in s["temas"]}, key=str.lower)
-    desenh = sorted({x for s in selos for x in s["desenhistas"]}, key=str.lower)
-    opc = lambda xs: "".join(f'<option value="{e(x)}">{e(x)}</option>' for x in xs)
-    return f"""<section class="filtros filtros-ano" aria-label="Ordenação e filtros">
+def bloco_busca(selos, anos, ano=None, cartoes=""):
+    """Busca + filtros + grade + paginação: o MESMO bloco no Arquivo e nas páginas de ano
+    (busca.js cuida dos dois). Na página de ano, o filtro Ano já vem marcado (data-ano) e a
+    grade já vem com os selos do ano (para quem chega sem JavaScript e para o Google)."""
+    opc_anos = "".join(f'<option value="{a}"{" selected" if a == ano else ""}>{a}</option>' for a in anos)
+    total = plural(len(selos), "selo", "selos") if ano else "Carregando…"
+    return f"""<section class="filtros" aria-label="Busca e filtros"{f' data-ano="{ano}"' if ano else ''}>
+  <form class="filtros-busca" role="search" onsubmit="return false">
+    <input type="search" id="f-q" placeholder="Título, ano, RHM, tema ou designer" aria-label="Buscar" autocomplete="off">
+  </form>
   <div class="filtros-campos">
     <label><span>Ordenar</span>
       <select id="f-ordem">
@@ -285,13 +289,27 @@ def barra_filtros(selos, ano=None, anos=()):
         <option value="alfa">Ordem alfabética</option>
       </select></label>
     <label><span>Ano</span>
-      <select id="f-ano-pagina" data-base="{BASE}/ano/">{"".join(f'<option value="{a}"{" selected" if a == ano else ""}>{a}</option>' for a in anos)}</select></label>
+      <span class="campo-lista"><select id="f-ano"><option value="">Todos</option>{opc_anos}</select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
 {filtro_cor(selos)}    <label><span>Tema</span>
-      <span class="campo-lista"><select id="f-tema"><option value="">Todos</option>{opc(temas)}</select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
+      <span class="campo-lista"><select id="f-tema"><option value="">Todos</option></select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
     <label><span>Designer</span>
-      <span class="campo-lista"><select id="f-desenhista"><option value="">Todos</option>{opc(desenh)}</select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
+      <span class="campo-lista"><select id="f-desenhista"><option value="">Todos</option></select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
   </div>
-</section>"""
+</section>
+<div class="vista">
+  <p class="resultado-total" id="total" aria-live="polite">{total}</p>
+  <button type="button" class="limpar" id="limpar" hidden>Limpar filtros</button>
+  <button type="button" class="chave" role="switch" aria-checked="false" id="chave-colecao">
+    <span class="chave-trilho" aria-hidden="true"><span class="chave-botao"></span></span>
+    <span class="chave-rotulo">Coleção</span>
+  </button>
+  <button type="button" class="chave" role="switch" aria-checked="false" id="chave-escala">
+    <span class="chave-trilho" aria-hidden="true"><span class="chave-botao"></span></span>
+    <span class="chave-rotulo">Tamanho real</span>
+  </button>
+</div>
+<ul class="grade" id="resultados">{cartoes}</ul>
+<nav class="paginas" id="paginas" aria-label="Páginas" hidden></nav>"""
 
 
 def pagina_ano(ano, selos, anos, css, js):
@@ -314,22 +332,7 @@ def pagina_ano(ano, selos, anos, css, js):
   <div class="passos">{passo(ant, '← ' + str(ant) if ant else '←', 'Ano anterior')}{passo(prox, (str(prox) + ' →') if prox else '→', 'Próximo ano')}</div>
 </section>
 {numeros(selos, 'selos')}
-{barra_filtros(selos, ano, anos)}
-<div class="vista">
-  <p class="resultado-total" id="total" aria-live="polite">{plural(len(selos), 'selo', 'selos')}</p>
-  <button type="button" class="limpar" id="limpar" hidden>Limpar filtros</button>
-  <button type="button" class="chave" role="switch" aria-checked="false" id="chave-colecao">
-    <span class="chave-trilho" aria-hidden="true"><span class="chave-botao"></span></span>
-    <span class="chave-rotulo">Coleção</span>
-  </button>
-  <button type="button" class="chave" role="switch" aria-checked="false" id="chave-escala">
-    <span class="chave-trilho" aria-hidden="true"><span class="chave-botao"></span></span>
-    <span class="chave-rotulo">Tamanho real</span>
-  </button>
-</div>
-<ul class="grade">
-{''.join(cartao(s, i) for i, s in enumerate(selos))}
-</ul>
+{bloco_busca(selos, anos, ano, "".join(cartao(s, i) for i, s in enumerate(selos)))}
 {FICHA}
 <script id="dados" type="application/json">{dados}</script>
 """
@@ -393,7 +396,6 @@ def indice_busca(selos):
 
 
 def pagina_arquivo(selos, anos, css, js):
-    opc_anos = "".join(f'<option value="{a}">{a}</option>' for a in anos)
     n_meu = sum("meu" in s for s in selos)
     fmt = lambda n: f"{n:,}".replace(",", ".")
     corpo = f"""
@@ -404,39 +406,7 @@ def pagina_arquivo(selos, anos, css, js):
     <p class="sub">{fmt(len(selos))} selos {DESC_TIPOS}, {fmt(n_meu)} deles na coleção. Busque, filtre ou entre por ano.</p>
   </div>
 </section>
-<section class="filtros" aria-label="Busca e filtros">
-  <form class="filtros-busca" role="search" onsubmit="return false">
-    <input type="search" id="f-q" placeholder="Título, ano, RHM, tema ou designer" aria-label="Buscar" autocomplete="off">
-  </form>
-  <div class="filtros-campos">
-    <label><span>Ordenar</span>
-      <select id="f-ordem">
-        <option value="antigo">Mais antigo</option>
-        <option value="recente">Mais recente</option>
-        <option value="alfa">Ordem alfabética</option>
-      </select></label>
-    <label><span>Ano</span>
-      <span class="campo-lista"><select id="f-ano"><option value="">Todos</option>{opc_anos}</select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
-{filtro_cor(selos)}    <label><span>Tema</span>
-      <span class="campo-lista"><select id="f-tema"><option value="">Todos</option></select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
-    <label><span>Designer</span>
-      <span class="campo-lista"><select id="f-desenhista"><option value="">Todos</option></select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
-  </div>
-</section>
-<div class="vista">
-  <p class="resultado-total" id="total" aria-live="polite">Carregando…</p>
-  <button type="button" class="limpar" id="limpar" hidden>Limpar filtros</button>
-  <button type="button" class="chave" role="switch" aria-checked="false" id="chave-colecao">
-    <span class="chave-trilho" aria-hidden="true"><span class="chave-botao"></span></span>
-    <span class="chave-rotulo">Coleção</span>
-  </button>
-  <button type="button" class="chave" role="switch" aria-checked="false" id="chave-escala">
-    <span class="chave-trilho" aria-hidden="true"><span class="chave-botao"></span></span>
-    <span class="chave-rotulo">Tamanho real</span>
-  </button>
-</div>
-<ul class="grade" id="resultados"></ul>
-<nav class="paginas" id="paginas" aria-label="Páginas" hidden></nav>
+{bloco_busca(selos, anos)}
 {FICHA.replace('<dialog class="ficha"', f'<dialog class="ficha" data-fichas="{BASE}/arquivo/fichas.json"', 1)}
 """
     return pagina(f"Arquivo · {NOME}", f"Todos os selos {DESC_TIPOS} do Brasil, 1900–2000: busca por título, ano, RHM, tema ou designer.",
@@ -833,15 +803,15 @@ def main():
     if DIST.exists():
         shutil.rmtree(DIST)
     shutil.copytree(PUBLIC, DIST)
-    css, js, js_ano = asset("estilo.css"), asset("app.js"), asset("ano.js")
+    css, js, js_busca = asset("estilo.css"), asset("app.js"), asset("busca.js")
 
     for a in anos:
-        grava(DIST / "ano" / str(a) / "index.html", pagina_ano(a, por_ano[a], anos, css, [js, js_ano]))
+        grava(DIST / "ano" / str(a) / "index.html", pagina_ano(a, por_ano[a], anos, css, [js, js_busca]))
     grava(DIST / "404.html", pagina_404(css))
     grava(DIST / "arquivo" / "indice.json", indice_busca(selos))
     # fichas completas para o detalhe no Arquivo (carregado só quando abre a 1ª ficha)
     grava(DIST / "arquivo" / "fichas.json", json.dumps([dados_modal(s) for s in selos], ensure_ascii=False, separators=(",", ":")))
-    grava(DIST / "arquivo" / "index.html", pagina_arquivo(selos, anos, css, [js, asset("busca.js")]))
+    grava(DIST / "arquivo" / "index.html", pagina_arquivo(selos, anos, css, [js, js_busca]))
     grava(DIST / "busca" / "index.html", redireciona("/arquivo/"))
 
     # ---- conteúdo: coleções, textos e páginas
