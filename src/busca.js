@@ -70,7 +70,7 @@
       if (ano && s.ano !== +ano) return false;
       if (tema && !s.temasN.some((t) => t.includes(tema))) return false;
       if (des && !s.desN.some((t) => t.includes(des))) return false;
-      if (cor && s.cor !== cor) return false;
+      if (cor && (!s.meu || s.cor !== cor)) return false;   // cor: só os da coleção
       // cada palavra tem que aparecer (no texto ou no RHM sem pontuação: "c92" = "C-92")
       return termos.every((t) => s.texto.includes(t) || (compacto(t) && s.rhmc.includes(compacto(t))));
     });

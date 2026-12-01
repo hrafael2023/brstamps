@@ -41,7 +41,7 @@
     for (const it of itens) {
       const ok = (!tema || it.temas.some((t) => t.includes(tema)))
         && (!des || it.des.some((t) => t.includes(des)))
-        && (!cor || it.cor === cor);
+        && (!cor || it.cor === cor);   // data-cor só vem preenchido nos selos da coleção
       it.li.hidden = !ok;
       if (ok) n++;
     }

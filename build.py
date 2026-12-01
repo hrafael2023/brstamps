@@ -162,7 +162,7 @@ def cartao(s, i, mostra_ano=False):
     autor = ", ".join(s["desenhistas"])
     dados = (f'data-tipo="{s["tipo"]}" data-data="{e(s["data"])}" data-titulo="{e(s["titulo"])}" '
              f'data-temas="{e("|".join(s["temas"]))}" data-des="{e("|".join(s["desenhistas"]))}" '
-             f'data-cor="{e(s.get("cor", ""))}"')
+             f'data-cor="{e(s.get("cor", "") if "meu" in s else "")}"')
     return f"""<li {dados}><button class="selo {'tem' if tem else 'falta'}" type="button" data-i="{i}" aria-haspopup="dialog">
   <span class="selo-img" style="--rw:{rw:.2f}%;--rh:{rh:.2f}%">{img_tag(s, eager=i < 4)}</span>
   <span class="selo-info">
@@ -226,8 +226,9 @@ FICHA = f"""<dialog class="ficha" aria-labelledby="ficha-titulo" data-ref="{REF_
 
 # ------------------------------------------------------------------ páginas
 def filtro_cor(selos):
-    """Select de cor predominante (só as cores que existem; some se não houver)."""
-    cores = [c for c in CORES if any(s.get("cor") == c for s in selos)]
+    """Select de cor predominante. Filtra só selos da coleção (escaneados), então
+    lista só as cores que existem entre eles; some se não houver nenhum."""
+    cores = [c for c in CORES if any(s.get("cor") == c and "meu" in s for s in selos)]
     if not cores:
         return ""
     opc = "".join(f'<option value="{c}">{c}</option>' for c in cores)
