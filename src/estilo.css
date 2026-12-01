@@ -478,3 +478,6 @@ dialog.ficha[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto
 .combo-cor-lista [aria-selected="true"].combo-cor-op { box-shadow: 0 0 0 2px var(--ink); }
 .combo-cor-lista [aria-selected="true"].combo-cor-todas { font-weight: 700; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* versão publicada no rodapé */
+.rodape .versao { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11px; color: var(--muted); }

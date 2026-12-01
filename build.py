@@ -17,6 +17,8 @@ import re
 import shutil
 from collections import defaultdict
 from pathlib import Path
+import subprocess
+from datetime import datetime, timezone, timedelta
 
 RAIZ = Path(__file__).resolve().parent
 DIST = RAIZ / "dist"
@@ -30,6 +32,22 @@ REPO = os.environ.get("GITHUB_REPOSITORY", "hrafael2023/brstamps")   # usado pel
 TIPOS = {"comemorativo": "Comemorativo", "aereo": "Aéreo"}
 # escala real: um quadro da grade equivale a REF_MM milímetros
 REF_MM = 55
+
+
+def _versao():
+    """Commit (curto) e data/hora de Brasília da publicação, para o rodapé."""
+    sha = os.environ.get("GITHUB_SHA", "")
+    if not sha:
+        try:
+            sha = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True,
+                                 cwd=Path(__file__).parent).stdout.strip()
+        except OSError:
+            sha = ""
+    agora = datetime.now(timezone(timedelta(hours=-3))).strftime("%d/%m/%Y %H:%M")
+    return (f"{sha[:7]} · {agora}" if sha else agora), (sha or "local")
+
+
+VERSAO, VERSAO_COMPLETA = _versao()
 CORES = ["Vermelho", "Laranja", "Amarelo", "Verde", "Azul", "Roxo", "Marrom", "Preto", "Branco", "Cinza"]
 # amostra de cada cor no filtro (círculos)
 HEX_COR = {"Vermelho": "#c62828", "Laranja": "#ef7d22", "Amarelo": "#f4c430", "Verde": "#2e8b57",
@@ -134,6 +152,7 @@ def pagina(titulo, descricao, caminho, corpo, css, js=None, secao=""):
 </main>
 <footer class="rodape"><div class="wrap">
   <span>{NOME} — selos comemorativos e aéreos do Brasil, 1900–2000.</span>
+  <span class="versao" title="Versão publicada (commit {VERSAO_COMPLETA})">Versão {VERSAO}</span>
 </div></footer>
 </body>
 </html>
