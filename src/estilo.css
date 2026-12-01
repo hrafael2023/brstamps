@@ -535,3 +535,4 @@ dialog.ficha[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto
   .paginas-reticencias { padding: 0; }
   .paginas .pag-txt { display: none; }
 }
+.combo-cor-lista [role=option][hidden] { display: none; }

@@ -202,7 +202,14 @@
   sel.hidden = true;
   sel.after(caixa);
   const botao = caixa.querySelector(".combo-cor-botao"), lista = caixa.querySelector(".combo-cor-lista");
-  const itens = [...lista.querySelectorAll("[role=option]")];
+  const todosItens = [...lista.querySelectorAll("[role=option]")];
+  let itens = todosItens;
+  // filtros contextuais: some com as cores que não existem com os outros filtros (option.hidden)
+  function filtraItens() {
+    todosItens.forEach((b) => { const o = opcoes.find((x) => x.value === b.dataset.valor); b.hidden = !!(o && o.hidden); });
+    itens = todosItens.filter((b) => !b.hidden);
+  }
+  sel.addEventListener("opcoes", filtraItens);
 
   function mostra() {
     const o = opcoes.find((x) => x.value === sel.value);

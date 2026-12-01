@@ -77,6 +77,29 @@
     if (Math.abs(scrollY - y) > 4) window.scrollTo({ top: y, behavior: "instant" });
   }
 
+  // ---- filtros contextuais: cada filtro só oferece o que existe com os OUTROS filtros aplicados
+  function atualizaOpcoes(passa) {
+    const anos = new Set(), cores = new Set(), temas = new Set(), des = new Set();
+    for (const s of selos) {
+      if (passa(s, "ano")) anos.add(s.ano);
+      if (s.meu && s.cor && passa(s, "cor")) cores.add(s.cor);
+      if (passa(s, "tema")) s.temas.forEach((x) => temas.add(x));
+      if (passa(s, "designer")) s.desenhistas.forEach((x) => des.add(x));
+    }
+    const sel = campos.ano, atualAno = sel.value;
+    if (atualAno) anos.add(+atualAno);
+    sel.innerHTML = '<option value="">Todos</option>' + [...anos].sort((a, b) => a - b).map((a) => `<option value="${a}">${a}</option>`).join("");
+    sel.value = atualAno;
+    if (campos.cor) {
+      const atualCor = campos.cor.value;
+      for (const o of campos.cor.options) if (o.value) o.hidden = !cores.has(o.value) && o.value !== atualCor;
+      campos.cor.dispatchEvent(new Event("opcoes"));   // o combo de círculos se redesenha
+    }
+    const ordena = (xs) => [...xs].sort((a, b) => a.localeCompare(b, "pt"));
+    $("l-temas").innerHTML = ordena(temas).map((x) => `<option value="${esc(x)}">`).join("");
+    $("l-desenhistas").innerHTML = ordena(des).map((x) => `<option value="${esc(x)}">`).join("");
+  }
+
   function aplica(origem) {
     if (origem !== "inicio") pagina = 1;   // mudou filtro/busca: volta para a 1ª página
     // cor só existe nos selos da coleção: com uma cor escolhida, o toggle Coleção fica ligado
@@ -87,17 +110,21 @@
     // digitou exatamente um nº RHM ("C-92", "c92", "c 92")? mostra só ele
     const inteiro = compacto(campos.q.value);
     const rhmExato = inteiro && /\d/.test(inteiro) && selos.some((s) => s.rhmc === inteiro);
+    const soMeus = colecaoLigada();
 
-    resultado = selos.filter((s) => {
-      if (colecaoLigada() && !s.meu) return false;
+    // passa(s, "ano") aplica todos os filtros MENOS o de ano (usado para montar as opções de cada filtro)
+    const passa = (s, exceto) => {
+      if (soMeus && !s.meu) return false;
       if (rhmExato) return s.rhmc === inteiro;
-      if (ano && s.ano !== +ano) return false;
-      if (tema && !s.temasN.some((t) => t.includes(tema))) return false;
-      if (des && !s.desN.some((t) => t.includes(des))) return false;
-      if (cor && (!s.meu || s.cor !== cor)) return false;   // cor: só os da coleção
+      if (exceto !== "ano" && ano && s.ano !== +ano) return false;
+      if (exceto !== "tema" && tema && !s.temasN.some((t) => t.includes(tema))) return false;
+      if (exceto !== "designer" && des && !s.desN.some((t) => t.includes(des))) return false;
+      if (exceto !== "cor" && cor && (!s.meu || s.cor !== cor)) return false;   // cor: só os da coleção
       // cada palavra tem que aparecer (no texto ou no RHM sem pontuação: "c92" = "C-92")
       return termos.every((t) => s.texto.includes(t) || (compacto(t) && s.rhmc.includes(compacto(t))));
-    });
+    };
+    resultado = selos.filter((s) => passa(s));
+    atualizaOpcoes(passa);
 
     const ordem = campos.ordem.value;
     if (ordem === "alfa") resultado.sort((a, b) => a.titulo.localeCompare(b.titulo, "pt"));

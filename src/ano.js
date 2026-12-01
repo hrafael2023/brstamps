@@ -12,8 +12,10 @@
     li, pos,
     tipo: li.dataset.tipo,
     titulo: li.dataset.titulo,
-    temas: (li.dataset.temas || "").split("|").filter(Boolean).map(norm),
-    des: (li.dataset.des || "").split("|").filter(Boolean).map(norm),
+    temasO: (li.dataset.temas || "").split("|").filter(Boolean),
+    desO: (li.dataset.des || "").split("|").filter(Boolean),
+    get temas() { return this.temasO.map(norm); },
+    get des() { return this.desO.map(norm); },
     cor: li.dataset.cor || "",
     meu: !!li.querySelector(".selo.tem"),
   }));
@@ -43,20 +45,68 @@
   });
   links.forEach((a) => { a.dataset.base = a.getAttribute("href"); });
 
+  // ---- filtros contextuais: cada filtro só oferece o que existe com os OUTROS filtros aplicados
+  const BASE = document.body.dataset.base || "";
+  const anosOriginais = anoSel ? [...anoSel.options].map((o) => o.value) : [];
+  let indice = null, pedindoIndice = null;
+  const pedeIndice = () => pedindoIndice || (pedindoIndice = fetch(BASE + "/arquivo/indice.json").then((r) => r.json()).then((ix) => {
+    indice = ix.selos.map(([, ano, , , , , temas, des, , , , , , , meu, cor]) => ({
+      ano, meu, cor: cor || "", temas: temas.map((i) => norm(ix.temas[i])), des: des.map((i) => norm(ix.desenhistas[i])),
+    }));
+  }));
+  function atualizaOpcoes(passa, filtro) {
+    const temas = new Set(), des = new Set(), cores = new Set();
+    for (const it of itens) {
+      if (passa(it, "tema")) it.temasO.forEach((x) => temas.add(x));
+      if (passa(it, "designer")) it.desO.forEach((x) => des.add(x));
+      if (it.meu && it.cor && passa(it, "cor")) cores.add(it.cor);
+    }
+    const ordena = (xs) => [...xs].sort((a, b) => a.localeCompare(b, "pt"));
+    $("l-temas").innerHTML = ordena(temas).map((x) => `<option value="${x.replace(/"/g, "&quot;")}">`).join("");
+    $("l-desenhistas").innerHTML = ordena(des).map((x) => `<option value="${x.replace(/"/g, "&quot;")}">`).join("");
+    if (campos.cor) {
+      const atual = campos.cor.value;
+      for (const o of campos.cor.options) if (o.value) o.hidden = !cores.has(o.value) && o.value !== atual;
+      campos.cor.dispatchEvent(new Event("opcoes"));
+    }
+    // Ano: com tema/designer/cor/coleção, só os anos que têm selos assim (consulta o índice do Arquivo)
+    if (!anoSel) return;
+    const atualAno = anoSel.value;
+    const poeAnos = (anos) => {
+      anoSel.innerHTML = anos.map((a) => `<option value="${a}">${a}</option>`).join("");
+      anoSel.value = atualAno;
+    };
+    if (!filtro.tema && !filtro.des && !filtro.cor && !filtro.meus) return poeAnos(anosOriginais);
+    pedeIndice().then(() => {
+      const anos = new Set([+atualAno]);
+      for (const s of indice) {
+        if (filtro.meus && !s.meu) continue;
+        if (filtro.tema && !s.temas.some((t) => t.includes(filtro.tema))) continue;
+        if (filtro.des && !s.des.some((t) => t.includes(filtro.des))) continue;
+        if (filtro.cor && (!s.meu || s.cor !== filtro.cor)) continue;
+        anos.add(s.ano);
+      }
+      poeAnos(anosOriginais.filter((a) => anos.has(+a)));
+    }).catch(() => poeAnos(anosOriginais));
+  }
+
   function aplica() {
     // cor só existe nos selos da coleção: com uma cor escolhida, o toggle Coleção fica ligado
     if (campos.cor && campos.cor.value && soColecao) soColecao.setAttribute("aria-checked", "true");
     const cor = campos.cor ? campos.cor.value : "";
     const tema = norm(campos.tema.value.trim()), des = norm(campos.designer.value.trim());
+    const meus = colecaoLigada();
+    const passa = (it, exceto) => (!meus || it.meu)
+      && (exceto === "tema" || !tema || it.temas.some((t) => t.includes(tema)))
+      && (exceto === "designer" || !des || it.des.some((t) => t.includes(des)))
+      && (exceto === "cor" || !cor || it.cor === cor);   // data-cor só vem preenchido nos selos da coleção
     let n = 0;
     for (const it of itens) {
-      const ok = (!colecaoLigada() || it.meu)
-        && (!tema || it.temas.some((t) => t.includes(tema)))
-        && (!des || it.des.some((t) => t.includes(des)))
-        && (!cor || it.cor === cor);   // data-cor só vem preenchido nos selos da coleção
+      const ok = passa(it);
       it.li.hidden = !ok;
       if (ok) n++;
     }
+    atualizaOpcoes(passa, { tema, des, cor, meus });
     const ordem = campos.ordem.value;
     const ordenados = [...itens];
     if (ordem === "alfa") ordenados.sort((a, b) => a.titulo.localeCompare(b.titulo, "pt"));
