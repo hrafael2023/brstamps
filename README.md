@@ -83,7 +83,7 @@ Campo no topo de todas as páginas e em destaque na home; resultados em
 `/arquivo/` (título, ano, RHM, tema, desenhista; sem diferença de acento ou
 maiúscula), com ordenação (mais antigo, mais recente, alfabética) e filtros
 (ano, emissão, tema, desenhista). Tudo fica no endereço, ex.:
-`/busca/?q=santos dumont&emissao=aereo`. O índice (`busca/indice.json`) é
+`/arquivo/?q=santos dumont&emissao=aereo`. O índice (`arquivo/indice.json`) é
 gerado pelo `build.py` e só é baixado na página de busca.
 
 ## Escala real
