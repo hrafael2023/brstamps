@@ -178,10 +178,9 @@ def img_tag(s, eager=False):
     return ""
 
 
-def cartao(s, i, mostra_ano=False, mostra_temas=True):
+def cartao(s, i, mostra_ano=False):
     tem = "meu" in s
     rw, rh, reduz = escala(s)
-    temas = " · ".join(s["temas"])
     autor = ", ".join(s["desenhistas"])
     dados = (f'data-tipo="{s["tipo"]}" data-data="{e(s["data"])}" data-titulo="{e(s["titulo"])}" '
              f'data-temas="{e("|".join(s["temas"]))}" data-des="{e("|".join(s["desenhistas"]))}" '
@@ -191,7 +190,6 @@ def cartao(s, i, mostra_ano=False, mostra_temas=True):
   <span class="selo-info">
     <span class="selo-meta"><span class="selo-rhm">{e('RHM ' + s['rhm']) if s['rhm'] else '—'}</span><span class="selo-tipo">{TIPOS[s['tipo']] + (f' · {s["ano"]}' if mostra_ano else '')}</span></span>
     <span class="selo-titulo">{e(s['titulo'])}</span>
-    {f'<span class="selo-temas">{e(temas)}</span>' if temas and mostra_temas else ''}
     {f'<span class="selo-autor">Designer: <b>{e(autor)}</b></span>' if autor else ''}
   </span>
 </button></li>"""
@@ -327,7 +325,7 @@ def pagina_ano(ano, selos, anos, css, js):
   </button>
 </div>
 <ul class="grade">
-{''.join(cartao(s, i, mostra_temas=False) for i, s in enumerate(selos))}
+{''.join(cartao(s, i) for i, s in enumerate(selos))}
 </ul>
 {FICHA}
 <script id="dados" type="application/json">{dados}</script>

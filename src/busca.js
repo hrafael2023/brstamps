@@ -112,13 +112,12 @@
     const k = OCUPA / Math.max(REF, s.mm[0], s.mm[1]);
     const rw = (s.mm[0] * k * 100).toFixed(2), rh = (s.mm[1] * k * 100).toFixed(2);
     const srcset = s.srcset ? ` srcset="${s.srcset}" sizes="(min-width: 1100px) 240px, (min-width: 800px) 24vw, 36vw"` : "";
-    const temas = s.temas.join(" · "), autor = s.desenhistas.join(", ");
+    const autor = s.desenhistas.join(", ");
     return `<li><a class="selo ${s.meu ? "tem" : "falta"}" href="${BASE}/ano/${s.ano}/#${s.slug}">
   <span class="selo-img" style="--rw:${rw}%;--rh:${rh}%"><img src="${s.img}"${srcset} width="${s.w}" height="${s.h}" alt="${esc(s.titulo)}" loading="lazy" decoding="async"></span>
   <span class="selo-info">
     <span class="selo-meta"><span class="selo-rhm">${s.rhm ? "RHM " + esc(s.rhm) : "—"}</span><span class="selo-tipo">${TIPOS[s.tipo]} · ${s.ano}</span></span>
     <span class="selo-titulo">${esc(s.titulo)}</span>
-    ${temas ? `<span class="selo-temas">${esc(temas)}</span>` : ""}
     ${autor ? `<span class="selo-autor">Designer: <b>${esc(autor)}</b></span>` : ""}
   </span>
 </a></li>`;
