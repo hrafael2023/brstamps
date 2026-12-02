@@ -28,6 +28,11 @@
   // sem acento, minúsculo
   const norm = (t) => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   const compacto = (t) => norm(t).replace(/[^a-z0-9]/g, "");
+  // código RHM normalizado: "C-0795A (H-18)" -> { cod: "c795a", base: "c795" } (sem hífen nem zeros à esquerda)
+  const chaveRhm = (c) => {
+    const m = norm(String(c).trim().split(/\s+/)[0]).replace(/-/g, "").match(/^([a-z]+)0*(\d+)([a-z]*)$/);
+    return m ? { cod: m[1] + m[2] + m[3], base: m[1] + m[2] } : null;
+  };
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   let selos = [], resultado = [], pagina = 1, REF = 55, OCUPA = 0.84;
@@ -44,7 +49,7 @@
           slug, ano, data: data || `${ano}-99`, titulo, rhm, tipo, temas: t, desenhistas: d, impressoes: im, formato: ix.formatos[fmt || 0], variante: !!variante,
           img, w, h, srcset, mm: [mmw, mmh], meu, cor: cor || "",
           texto: norm([titulo, rhm, ano, t.join(" "), d.join(" ")].join(" ")),
-          rhmc: compacto(rhm),
+          rhmc: compacto(rhm), rhmk: chaveRhm(rhm || ""),
           temasN: t.map(norm), desN: d.map(norm),
         };
       });
@@ -204,8 +209,13 @@
     const ano = campos.ano.value, cor = campos.cor ? campos.cor.value : "";
     const tema = campos.tema.value, des = campos.designer.value, imp = campos.impressao.value, fmt = campos.formato.value;   // nomes exatos (escolhidos na lista)
     // digitou exatamente um nº RHM ("C-92", "c92", "c 92")? mostra só ele
+    // digitou um código RHM inteiro? mostra só ele — e, se for o principal (C-996), também as
+    // variantes (C-996A), que aparecem quando Variantes está ligado nas Configurações
     const inteiro = compacto(campos.q.value);
-    const rhmExato = inteiro && /\d/.test(inteiro) && selos.some((s) => s.rhmc === inteiro);
+    const kq = /\d/.test(inteiro) ? chaveRhm(campos.q.value) : null;
+    const ehCodigo = (s) => s.rhmc === inteiro || (kq && s.rhmk && (s.rhmk.cod === kq.cod
+      || (kq.cod === kq.base && s.variante && s.rhmk.base === kq.base)));
+    const rhmExato = !!inteiro && /\d/.test(inteiro) && selos.some((s) => s.rhmc === inteiro || (kq && s.rhmk && s.rhmk.cod === kq.cod));
     const soMeus = colecaoLigada();
     const comVariantes = document.documentElement.classList.contains("com-variantes");
 
@@ -214,7 +224,7 @@
       if (s.variante && !comVariantes) return false;   // Configurações › Variantes
       if (soMeus && !s.meu) return false;
       if (exceto !== "ano" && ano && s.ano !== +ano) return false;   // na página de ano, nem o RHM exato sai do ano
-      if (rhmExato) return s.rhmc === inteiro;
+      if (rhmExato) return ehCodigo(s);
       if (exceto !== "tema" && tema && !s.temas.includes(tema)) return false;
       if (exceto !== "designer" && des && !s.desenhistas.includes(des)) return false;
       if (exceto !== "impressao" && imp && !s.impressoes.includes(imp)) return false;
