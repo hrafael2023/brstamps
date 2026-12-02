@@ -229,16 +229,21 @@ button { font: inherit; color: inherit; }
 .vista { display: flex; align-items: center; gap: 18px; margin: 20px 0 16px; }
 .vista .chave { margin-left: auto; }
 .vista .chave + .chave { margin-left: 24px; }
-/* Ordenar: na barra de resultados, discreto (texto + seta), antes dos toggles */
-.vista .ordenar { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }
-.vista .ordenar span { color: var(--muted); }
+/* Ordenar: na barra de resultados, com a mesma cara dos campos de filtro (rótulo pequeno + valor) */
+.vista .ordenar { margin-left: auto; display: block; width: 200px; padding: 8px 16px 8px; border: 1px solid var(--line); background: var(--paper); }
+.vista .ordenar > span {
+  display: block; font-size: 10.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 2px;
+}
 .vista .ordenar select {
-  -webkit-appearance: none; appearance: none; border: 0; border-radius: 0; padding: 4px 20px 4px 0;
-  font: inherit; font-weight: 600; color: var(--ink); cursor: pointer;
-  background: no-repeat right 0 center / 14px
+  width: 100%; height: 30px; padding: 0 24px 0 0; border: 0; border-radius: 0; cursor: pointer;
+  font: inherit; font-size: 14px; font-weight: 500; color: var(--ink);
+  -webkit-appearance: none; appearance: none;
+  background: no-repeat right 4px center / 14px
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316201e' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
-.vista .ordenar select:focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
+.vista .ordenar select:focus { outline: none; }
+.vista .ordenar:focus-within { background: var(--tile); }
 .vista .chaves { display: inline-flex; align-items: center; gap: 24px; margin-left: 28px; }
 .vista .chaves .chave { margin-left: 0; }
 .filtros-campos select:disabled, .filtros-campos input:disabled { color: var(--line); cursor: default; }
@@ -538,8 +543,7 @@ dialog.ficha[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto
   .vista { gap: 8px 12px; margin: 16px 0 12px; flex-wrap: wrap; }
   .vista .limpar { white-space: nowrap; }
   /* linha 1: total, Limpar e Ordenar (à direita); linha 2: os dois toggles, à direita */
-  .vista .ordenar { font-size: 13px; gap: 6px; }
-  .vista .ordenar span { display: none; }   /* só o menu ("Mais antigo ▾"), para caber na linha do total */
+  .vista .ordenar { flex: 1 0 100%; width: auto; padding: 8px 14px 8px; }   /* linha própria, largura toda */
   .vista .chaves { flex: 1 0 100%; justify-content: flex-end; margin-left: 0; gap: 14px; }
   .vista .chave { margin-left: auto; }   /* página de coleção (sem Ordenar): toggle à direita */
   .vista .chave + .chave { margin-left: 14px; }

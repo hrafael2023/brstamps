@@ -166,10 +166,10 @@
   });
 })();
 (() => {
-  // ---------- filtros Ordenar, Ano, Tema e Designer
+  // ---------- Ordenar e filtros em lista (Ano, Formato, Tema, Impressão, Designer)
   // Celular: <select> nativo (lista do sistema). Computador: caixa com rolagem interna, no estilo da Cor,
   // com campo para filtrar quando a lista é longa. O <select> continua por baixo (é ele que os scripts leem).
-  const campos = [...document.querySelectorAll(".filtros-campos select")].filter((s) => s.id !== "f-cor");
+  const campos = [...document.querySelectorAll(".filtros-campos select, .vista .ordenar select")].filter((s) => s.id !== "f-cor");
   const desktop = matchMedia("(min-width: 901px) and (pointer: fine)").matches;
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const prop = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value");

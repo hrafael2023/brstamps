@@ -287,14 +287,14 @@ def bloco_busca(selos, anos, ano=None, cartoes=""):
   <div class="filtros-campos">
     <label><span>Ano</span>
       <span class="campo-lista"><select id="f-ano"><option value="">Todos</option>{opc_anos}</select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
+    <label><span>Formato</span>
+      <span class="campo-lista"><select id="f-formato"><option value="">Todos</option></select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
 {filtro_cor(selos)}    <label><span>Tema</span>
       <span class="campo-lista"><select id="f-tema"><option value="">Todos</option></select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
     <label><span>Impressão</span>
       <span class="campo-lista"><select id="f-impressao"><option value="">Todas</option></select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
     <label><span>Designer</span>
       <span class="campo-lista"><select id="f-desenhista"><option value="">Todos</option></select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
-    <label><span>Formato</span>
-      <span class="campo-lista"><select id="f-formato"><option value="">Todos</option></select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
   </div>
 </section>
 <div class="vista">
