@@ -301,11 +301,19 @@
     aplica();
     campos.q.focus();
   });
-  // a busca do topo, nesta página, só preenche o campo principal
+  // busca do topo = sempre no arquivo inteiro: limpa os filtros (inclusive o ano) e busca.
+  // (a busca de baixo é a contextual: procura dentro dos filtros aplicados)
   const topo = document.querySelector(".busca-topo");
   if (topo) topo.addEventListener("submit", (ev) => {
     ev.preventDefault();
-    campos.q.value = topo.q.value;
+    const termo = topo.q.value.trim();
+    if (ANO_FIXO) {   // página de ano: o ano também é filtro -> vai para o Arquivo
+      location.href = `${BASE}/arquivo/${termo ? "?q=" + encodeURIComponent(termo) : ""}`;
+      return;
+    }
+    for (const [k, el] of Object.entries(campos)) if (k !== "ordem" && k !== "ano") el.value = "";
+    if (soColecao) soColecao.setAttribute("aria-checked", "false");
+    campos.q.value = termo;
     aplica();
   });
 })();
