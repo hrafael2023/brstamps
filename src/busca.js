@@ -16,7 +16,7 @@
   }
   const campos = {
     q: $("f-q"), ordem: $("f-ordem"), ano: $("f-ano"),
-    tema: $("f-tema"), designer: $("f-desenhista"), cor: $("f-cor"),
+    tema: $("f-tema"), impressao: $("f-impressao"), designer: $("f-desenhista"), cor: $("f-cor"),
   };
   for (const k in campos) if (!campos[k]) delete campos[k];  // filtro de cor só existe se houver cores
   const lista = $("resultados"), total = $("total"), paginas = $("paginas"), limpar = $("limpar");
@@ -36,11 +36,12 @@
     .then((r) => r.json())
     .then((ix) => {
       REF = ix.ref; OCUPA = ix.ocupa;
-      selos = ix.selos.map(([slug, ano, data, titulo, rhm, tipo, temas, des, img, w, h, srcset, mmw, mmh, meu, cor]) => {
+      selos = ix.selos.map(([slug, ano, data, titulo, rhm, tipo, temas, des, img, w, h, srcset, mmw, mmh, meu, cor, imp]) => {
         const t = temas.map((i) => ix.temas[i]);
         const d = des.map((i) => ix.desenhistas[i]);
+        const im = (imp || []).map((i) => ix.impressoes[i]);
         return {
-          slug, ano, data: data || `${ano}-99`, titulo, rhm, tipo, temas: t, desenhistas: d,
+          slug, ano, data: data || `${ano}-99`, titulo, rhm, tipo, temas: t, desenhistas: d, impressoes: im,
           img, w, h, srcset, mm: [mmw, mmh], meu, cor: cor || "",
           texto: norm([titulo, rhm, ano, t.join(" "), d.join(" ")].join(" ")),
           rhmc: compacto(rhm),
@@ -50,6 +51,7 @@
       // opções completas antes de ler o endereço (o valor da URL precisa existir no <select>)
       const p0 = new URLSearchParams(location.search);
       poeOpcoes(campos.tema, [...ix.temas, ...(p0.get("tema") ? [p0.get("tema")] : [])]);
+      poeOpcoes(campos.impressao, [...ix.impressoes, ...(p0.get("impressao") ? [p0.get("impressao")] : [])], "Todas");
       poeOpcoes(campos.designer, [...ix.desenhistas, ...(p0.get("designer") ? [p0.get("designer")] : [])]);
       lerEndereco();
       aplica("inicio");
@@ -58,7 +60,7 @@
     })
     .catch(() => { total.textContent = "Não foi possível carregar a busca."; });
 
-  // ---- estado no endereço (?q=&ordem=&ano=&cor=&tema=&designer=)
+  // ---- estado no endereço (?q=&ordem=&ano=&cor=&tema=&impressao=&designer=)
   function lerEndereco() {
     const p = new URLSearchParams(location.search);
     for (const [k, el] of Object.entries(campos)) if (k !== "ano" && p.has(k)) el.value = p.get(k);
@@ -121,12 +123,13 @@
 
   // ---- filtros contextuais: cada filtro só oferece o que existe com os OUTROS filtros aplicados
   function atualizaOpcoes(passa) {
-    const anos = new Set(), cores = new Set(), temas = new Set(), des = new Set();
+    const anos = new Set(), cores = new Set(), temas = new Set(), des = new Set(), imps = new Set();
     for (const s of selos) {
       if (passa(s, "ano")) anos.add(s.ano);
       if (s.meu && s.cor && passa(s, "cor")) cores.add(s.cor);
       if (passa(s, "tema")) s.temas.forEach((x) => temas.add(x));
       if (passa(s, "designer")) s.desenhistas.forEach((x) => des.add(x));
+      if (passa(s, "impressao")) s.impressoes.forEach((x) => imps.add(x));
     }
     poeOpcoes(campos.ano, [...anos].sort((a, b) => a - b).map(String));
     if (campos.cor) {
@@ -136,6 +139,7 @@
     }
     const ordena = (xs) => [...xs].sort((a, b) => a.localeCompare(b, "pt"));
     poeOpcoes(campos.tema, ordena(temas));
+    poeOpcoes(campos.impressao, ordena(imps), "Todas");
     poeOpcoes(campos.designer, ordena(des));
   }
 
@@ -145,7 +149,7 @@
     if (campos.cor && campos.cor.value && soColecao) soColecao.setAttribute("aria-checked", "true");
     const termos = norm(campos.q.value).split(/\s+/).filter(Boolean);
     const ano = campos.ano.value, cor = campos.cor ? campos.cor.value : "";
-    const tema = campos.tema.value, des = campos.designer.value;   // nomes exatos (escolhidos na lista)
+    const tema = campos.tema.value, des = campos.designer.value, imp = campos.impressao.value;   // nomes exatos (escolhidos na lista)
     // digitou exatamente um nº RHM ("C-92", "c92", "c 92")? mostra só ele
     const inteiro = compacto(campos.q.value);
     const rhmExato = inteiro && /\d/.test(inteiro) && selos.some((s) => s.rhmc === inteiro);
@@ -158,6 +162,7 @@
       if (exceto !== "ano" && ano && s.ano !== +ano) return false;
       if (exceto !== "tema" && tema && !s.temas.includes(tema)) return false;
       if (exceto !== "designer" && des && !s.desenhistas.includes(des)) return false;
+      if (exceto !== "impressao" && imp && !s.impressoes.includes(imp)) return false;
       if (exceto !== "cor" && cor && (!s.meu || s.cor !== cor)) return false;   // cor: só os da coleção
       // cada palavra tem que aparecer (no texto ou no RHM sem pontuação: "c92" = "C-92")
       return termos.every((t) => s.texto.includes(t) || (compacto(t) && s.rhmc.includes(compacto(t))));
@@ -226,7 +231,7 @@
   // ---- eventos
   let espera;
   campos.q.addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(aplica, 120); });
-  for (const k of ["ordem", "cor", "tema", "designer"]) if (campos[k]) campos[k].addEventListener("change", aplica);
+  for (const k of ["ordem", "cor", "tema", "impressao", "designer"]) if (campos[k]) campos[k].addEventListener("change", aplica);
   campos.ano.addEventListener("change", () => irParaAno(campos.ano.value));
   if (soColecao) soColecao.addEventListener("click", () => {
     const liga = !colecaoLigada();

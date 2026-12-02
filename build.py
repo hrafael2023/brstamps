@@ -295,6 +295,8 @@ def bloco_busca(selos, anos, ano=None, cartoes=""):
       <span class="campo-lista"><select id="f-ano"><option value="">Todos</option>{opc_anos}</select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
 {filtro_cor(selos)}    <label><span>Tema</span>
       <span class="campo-lista"><select id="f-tema"><option value="">Todos</option></select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
+    <label><span>Impressão</span>
+      <span class="campo-lista"><select id="f-impressao"><option value="">Todas</option></select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
     <label><span>Designer</span>
       <span class="campo-lista"><select id="f-desenhista"><option value="">Todos</option></select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
   </div>
@@ -374,11 +376,19 @@ def pagina_inicio(selos, colecoes, textos, por_rhm, css):
                   "/", corpo, css)
 
 
+def impressoes(s):
+    """Técnicas de impressão do selo ("Offset e Baixo-relevo" -> ["Offset", "Baixo-relevo"])."""
+    v = dict(map(tuple, s.get("ficha", []))).get("Impressão", "")
+    return [x.strip() for x in re.split(r"\s+e\s+|,", v) if x.strip()]
+
+
 def indice_busca(selos):
-    """Índice compacto para a busca (temas e desenhistas como listas de índices)."""
+    """Índice compacto para a busca (temas, desenhistas e impressões como listas de índices)."""
     temas = sorted({t for s in selos for t in s["temas"]}, key=str.lower)
     desenh = sorted({x for s in selos for x in s["desenhistas"]}, key=str.lower)
+    impr = sorted({x for s in selos for x in impressoes(s)}, key=str.lower)
     it, id_ = {t: i for i, t in enumerate(temas)}, {x: i for i, x in enumerate(desenh)}
+    ii = {x: i for i, x in enumerate(impr)}
     linhas = []
     for s in selos:
         if "meu" in s:
@@ -393,8 +403,10 @@ def indice_busca(selos):
         linhas.append([s["slug"], s["ano"], s["data"], s["titulo"], s["rhm"],
                        ORDEM_TIPOS.index(s["tipo"]),
                        [it[t] for t in s["temas"]], [id_[x] for x in s["desenhistas"]],
-                       img, w, h, srcset, s["mm"][0], s["mm"][1], 1 if "meu" in s else 0, s.get("cor", "")])
+                       img, w, h, srcset, s["mm"][0], s["mm"][1], 1 if "meu" in s else 0, s.get("cor", ""),
+                       [ii[x] for x in impressoes(s)]])
     return json.dumps({"ref": REF_MM, "ocupa": OCUPA, "temas": temas, "desenhistas": desenh,
+                       "impressoes": impr,
                        "selos": linhas}, ensure_ascii=False, separators=(",", ":"))
 
 
