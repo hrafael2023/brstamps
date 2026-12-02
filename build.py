@@ -199,7 +199,7 @@ def pagina(titulo, descricao, caminho, corpo, css, js=None, secao=""):
     </button>
     <button type="button" class="gv-item" id="aj-escala" role="switch" aria-checked="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6M21 15v6h-6M3 3l7 7M21 21l-7-7"/></svg>
-      <span><b>Tamanho real</b><small id="aj-escala-txt">Cada selo ocupa o quadro todo</small></span>
+      <span><b>Proporção real</b><small id="aj-escala-txt">Cada selo ocupa o quadro todo</small></span>
       <i class="liga" aria-hidden="true"></i>
     </button>
   </div>
@@ -342,10 +342,6 @@ def bloco_busca(selos, anos, ano=None, cartoes=""):
   <button type="button" class="chave" role="switch" aria-checked="false" id="chave-colecao">
     <span class="chave-trilho" aria-hidden="true"><span class="chave-botao"></span></span>
     <span class="chave-rotulo">Coleção</span>
-  </button>
-  <button type="button" class="chave" role="switch" aria-checked="false" id="chave-escala">
-    <span class="chave-trilho" aria-hidden="true"><span class="chave-botao"></span></span>
-    <span class="chave-rotulo">Tamanho real</span>
   </button>
   </span>
 </div>
@@ -676,10 +672,6 @@ def pagina_colecao(meta, corpo_md, selos_c, por_rhm, avisos, css, js):
 {f'<div class="texto texto-colecao">{texto}</div>' if texto else ''}
 <div class="vista">
   <p class="resultado-total">{plural(len(selos_c), 'selo', 'selos')}</p>
-  <button type="button" class="chave" role="switch" aria-checked="false" id="chave-escala">
-    <span class="chave-trilho" aria-hidden="true"><span class="chave-botao"></span></span>
-    <span class="chave-rotulo">Tamanho real</span>
-  </button>
 </div>
 <ul class="grade">
 {''.join(cartao(s, i, mostra_ano=True) for i, s in enumerate(selos_c))}

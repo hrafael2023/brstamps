@@ -11,7 +11,7 @@
   const chave = document.getElementById("aj-variantes");
   const txt = document.getElementById("aj-variantes-txt");
   const ligado = () => html.classList.contains("com-variantes");
-  // Tamanho real: o mesmo da barra de resultados (app.js); os dois ficam sincronizados pelo evento "escala"
+  // Proporção real (antes "Tamanho real" na barra): avisa a ficha aberta pelo evento "escala"
   const escala = document.getElementById("aj-escala");
   const escalaTxt = document.getElementById("aj-escala-txt");
   const real = () => !html.classList.contains("ajustado");
