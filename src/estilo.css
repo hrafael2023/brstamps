@@ -80,6 +80,8 @@ button { font: inherit; color: inherit; }
 .busca-topo input:focus { outline: none; border-color: var(--ink); }
 @media (max-width: 640px) { .busca-topo input { width: 140px; } .marca-nome { display: none; } }
 .h1-medio { font-size: clamp(44px, 7vw, 96px) !important; letter-spacing: -.045em !important; }
+/* Arquivo: título que descreve os filtros ativos ("Folhinhas amarelas de 1973, de Ziraldo") */
+.capa h1.h1-frase { font-size: clamp(32px, 4.6vw, 64px); line-height: 1.02; letter-spacing: -.04em; max-width: 22ch; text-wrap: balance; }
 
 /* busca grande da home */
 .busca-grande { display: flex; margin-top: 28px; max-width: 620px; }

@@ -336,7 +336,7 @@ def pagina_ano(ano, selos, anos, css, js):
   <div>
     <p class="rotulo">Brasil · selos de</p>
     <h1>{ano}</h1>
-    <p class="sub">{plural(len(selos), 'selo emitido', 'selos emitidos')} em {ano}.</p>
+    <p class="sub" id="titulo-busca" aria-live="polite">{plural(len(selos), 'selo emitido', 'selos emitidos')} em {ano}.</p>
   </div>
   <div class="passos">{passo(ant, '← ' + str(ant) if ant else '←', 'Ano anterior')}{passo(prox, (str(prox) + ' →') if prox else '→', 'Próximo ano')}</div>
 </section>
@@ -428,8 +428,8 @@ def pagina_arquivo(selos, anos, css, js):
 <section class="capa">
   <div>
     <p class="rotulo">Arquivo · 1900–2000</p>
-    <h1 class="h1-medio">Todos os selos</h1>
-    <p class="sub">{fmt(len(selos))} selos {DESC_TIPOS}, {fmt(n_meu)} deles na coleção. Busque, filtre ou entre por ano.</p>
+    <h1 class="h1-frase" id="titulo-busca" aria-live="polite">Todos os selos</h1>
+    <p class="sub" id="sub-busca">{fmt(len(selos))} selos {DESC_TIPOS}, {fmt(n_meu)} deles na coleção. Busque, filtre ou entre por ano.</p>
   </div>
 </section>
 {bloco_busca(selos, anos)}

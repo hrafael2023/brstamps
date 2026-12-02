@@ -105,11 +105,50 @@
   window.brstampsOrdem = () => resultado.map((s) => s.slug);
 
   function rolaParaBusca() {
-    const alvo = document.querySelector(".filtros");
+    // Arquivo: rola até o título (ele descreve os filtros); página de ano: até a busca
+    const alvo = (!ANO_FIXO && document.querySelector(".capa")) || document.querySelector(".filtros");
     if (!alvo) return;
     const cab = document.querySelector(".topo");
     const y = alvo.getBoundingClientRect().top + scrollY - (cab ? cab.offsetHeight : 0) - 12;
     if (Math.abs(scrollY - y) > 4) window.scrollTo({ top: y, behavior: "instant" });
+  }
+
+  // ---- título que descreve os filtros ativos
+  // Ex.: "Folhinhas amarelas impressas em offset de 1973 com o tema Futebol, de Ziraldo, na coleção"
+  // O tema entra como "com o tema X": são ~500 temas, quase todos substantivos ("Futebol",
+  // "Papai Noel", "UNESCO"), que não viram adjetivo. A cor concorda com Selos (m) / Folhinhas (f).
+  const CORES_PL = {
+    Vermelho: ["vermelhos", "vermelhas"], Laranja: ["laranja", "laranja"], Amarelo: ["amarelos", "amarelas"],
+    Verde: ["verdes", "verdes"], Azul: ["azuis", "azuis"], Roxo: ["roxos", "roxas"], Marrom: ["marrons", "marrons"],
+    Preto: ["pretos", "pretas"], Branco: ["brancos", "brancas"], Cinza: ["cinza", "cinza"],
+  };
+  const tituloBusca = $("titulo-busca");
+  const tituloPadrao = tituloBusca ? tituloBusca.textContent : "";
+  function frase() {
+    const v = (k) => (campos[k] ? campos[k].value.trim() : "");
+    const formato = v("formato"), cor = v("cor"), imp = v("impressao"), tema = v("tema"), des = v("designer");
+    const q = v("q"), ano = v("ano") || ANO_FIXO, colecao = colecaoLigada();
+    // página de ano sem outros filtros: mantém "56 selos emitidos em 1973."
+    if (!formato && !cor && !imp && !tema && !des && !q && !colecao && (ANO_FIXO || !ano)) return null;
+    const fem = formato === "Folhinhas";
+    let t = formato || "Selos";
+    if (cor && CORES_PL[cor]) t += " " + CORES_PL[cor][fem ? 1 : 0];
+    if (imp) t += /relevo/i.test(imp) ? ` com ${imp.toLowerCase()}` : ` ${fem ? "impressas" : "impressos"} em ${imp.toLowerCase()}`;
+    if (ano) t += ` de ${ano}`;
+    if (tema) t += ` com o tema ${tema}`;
+    // vírgula antes do designer só depois de ano/tema ("de 1973, de Ziraldo"); senão "Selos de Ziraldo"
+    const virgula = !!(des && (ano || tema));
+    if (des) t += `${virgula ? "," : ""} de ${des}`;
+    if (colecao) t += (tema || virgula ? ", na coleção" : " na coleção");
+    if (q) t += `${tema || des || colecao ? "," : ""} com “${q}”`;
+    return t;
+  }
+  function atualizaTitulo() {
+    if (!tituloBusca) return;
+    const t = frase();
+    tituloBusca.textContent = t === null ? tituloPadrao : t + (ANO_FIXO ? "." : "");
+    const sub = $("sub-busca");   // Arquivo: "2.820 selos… Busque, filtre" só sem filtros
+    if (sub) sub.hidden = t !== null;
   }
 
   // preenche um <select> de filtro mantendo o valor escolhido (mesmo que ele não esteja mais na lista)
@@ -173,6 +212,7 @@
     };
     resultado = selos.filter((s) => passa(s));
     atualizaOpcoes(passa);
+    atualizaTitulo();
 
     const ordem = campos.ordem.value;
     if (ordem === "alfa") resultado.sort((a, b) => a.titulo.localeCompare(b.titulo, "pt"));
