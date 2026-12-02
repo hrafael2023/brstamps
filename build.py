@@ -30,6 +30,7 @@ BASE = os.environ.get("BASE_PATH", "").rstrip("/")
 NOME = "brstamps"
 REPO = os.environ.get("GITHUB_REPOSITORY", "hrafael2023/brstamps")   # usado pelo /admin
 TIPOS = {"comemorativo": "Comemorativo", "aereo": "Aéreo", "semipostal": "Semipostal", "taxa": "Taxa postal"}
+TIPOS_SINGULAR = {"comemorativo": "comemorativo", "aereo": "aéreo", "semipostal": "semipostal", "taxa": "taxa postal"}
 TIPOS_PLURAL = {"comemorativo": "comemorativos", "aereo": "aéreos", "semipostal": "semipostais", "taxa": "taxa postal"}
 ORDEM_TIPOS = list(TIPOS)          # índice do tipo no indice.json (mesma ordem em busca.js)
 DESC_TIPOS = "comemorativos, aéreos, semipostais e de taxa postal"
@@ -101,10 +102,12 @@ def plural(n, um, varios):
 
 
 def numeros(selos, rotulo_total):
-    """Faixa de números: total, todos os tipos (0 quando não há) e quantos na coleção."""
+    """Faixa de números: total, todos os tipos (0 quando não há) e quantos na coleção.
+    rotulo_total = (singular, plural); com 1 o rótulo vai no singular."""
     fmt = lambda n: f"{n:,}".replace(",", ".")
-    itens = [(len(selos), rotulo_total)]
-    itens += [(sum(s["tipo"] == t for s in selos), TIPOS_PLURAL[t]) for t in ORDEM_TIPOS]
+    conta = lambda n, um, varios: (n, um if n == 1 else varios)
+    itens = [conta(len(selos), *rotulo_total)]
+    itens += [conta(sum(s["tipo"] == t for s in selos), TIPOS_SINGULAR[t], TIPOS_PLURAL[t]) for t in ORDEM_TIPOS]
     itens.append((sum("meu" in s for s in selos), "na coleção"))
     return (f'<div class="numeros" style="--n:{len(itens)}">'
             + "".join(f"<div><b>{fmt(n)}</b><span>{r}</span></div>" for n, r in itens) + "</div>")
@@ -331,12 +334,12 @@ def pagina_ano(ano, selos, anos, css, js):
   </div>
   <div class="passos">{passo(ant, '← ' + str(ant) if ant else '←', 'Ano anterior')}{passo(prox, (str(prox) + ' →') if prox else '→', 'Próximo ano')}</div>
 </section>
-{numeros(selos, 'selos')}
+{numeros(selos, ('selo', 'selos'))}
 {bloco_busca(selos, anos, ano, "".join(cartao(s, i) for i, s in enumerate(selos)))}
 {FICHA}
 <script id="dados" type="application/json">{dados}</script>
 """
-    desc = f"Selos {DESC_TIPOS} do Brasil de {ano}: {len(selos)} emissões com código RHM, temas e designers."
+    desc = f"Selos {DESC_TIPOS} do Brasil de {ano}: {plural(len(selos), 'emissão', 'emissões')} com código RHM, temas e designers."
     return pagina(f"{ano} · Selos do Brasil · {NOME}", desc, f"/ano/{ano}/", corpo, css, js,
                   secao="arquivo")
 
@@ -356,7 +359,7 @@ def pagina_inicio(selos, colecoes, textos, por_rhm, css):
     </form>
   </div>
 </section>
-{numeros(selos, 'selos catalogados')}
+{numeros(selos, ('selo catalogado', 'selos catalogados'))}
 <section class="bloco-home">
   <header class="bloco-topo"><h2>Coleções</h2><a href="{BASE}/colecoes/">Ver todas →</a></header>
   {cartoes_colecoes(colecoes[:3])}
@@ -608,7 +611,7 @@ def pagina_colecao(meta, corpo_md, selos_c, por_rhm, avisos, css, js):
   {f'<p class="sub">{e(meta["descricao"])}</p>' if meta.get('descricao') else ''}
 </div></section>
 <div class="numeros numeros-2">
-  <div><b>{len(selos_c)}</b><span>selos</span></div>
+  <div><b>{len(selos_c)}</b><span>{'selo' if len(selos_c) == 1 else 'selos'}</span></div>
   <div><b>{n_meu}</b><span>na coleção</span></div>
 </div>
 {f'<div class="texto texto-colecao">{texto}</div>' if texto else ''}
@@ -625,7 +628,7 @@ def pagina_colecao(meta, corpo_md, selos_c, por_rhm, avisos, css, js):
 {FICHA}
 <script id="dados" type="application/json">{dados}</script>
 """
-    return pagina(f"{titulo} · Coleções · {NOME}", meta.get("descricao") or f"Coleção {titulo}: {len(selos_c)} selos.",
+    return pagina(f"{titulo} · Coleções · {NOME}", meta.get("descricao") or f"Coleção {titulo}: {plural(len(selos_c), 'selo', 'selos')}.",
                   f"/colecoes/{meta['slug']}/", corpo, css, js, secao="colecoes")
 
 
