@@ -81,7 +81,9 @@ button { font: inherit; color: inherit; }
 @media (max-width: 640px) { .busca-topo input { width: 140px; } .marca-nome { display: none; } }
 .h1-medio { font-size: clamp(44px, 7vw, 96px) !important; letter-spacing: -.045em !important; }
 /* Arquivo: título que descreve os filtros ativos ("Folhinhas amarelas de 1973, de Ziraldo") */
-.capa h1.h1-frase { font-size: clamp(32px, 4.6vw, 64px); line-height: 1.02; letter-spacing: -.04em; max-width: 22ch; text-wrap: balance; }
+/* sem filtros ("Todos os 2.820 selos"): tamanho original; com filtros a frase fica menor */
+.capa h1.h1-frase { font-size: clamp(44px, 7vw, 96px); letter-spacing: -.045em; max-width: 22ch; text-wrap: balance; }
+.capa h1.h1-frase.com-filtros { font-size: clamp(32px, 4.6vw, 64px); line-height: 1.02; letter-spacing: -.04em; }
 
 /* busca grande da home */
 .busca-grande { display: flex; margin-top: 28px; max-width: 620px; }
