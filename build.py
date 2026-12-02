@@ -285,12 +285,6 @@ def bloco_busca(selos, anos, ano=None, cartoes=""):
     <input type="search" id="f-q" placeholder="Título, ano, RHM, tema ou designer" aria-label="Buscar" autocomplete="off">
   </form>
   <div class="filtros-campos">
-    <label><span>Ordenar</span>
-      <select id="f-ordem">
-        <option value="antigo">Mais antigo</option>
-        <option value="recente">Mais recente</option>
-        <option value="alfa">Ordem alfabética</option>
-      </select></label>
     <label><span>Ano</span>
       <span class="campo-lista"><select id="f-ano"><option value="">Todos</option>{opc_anos}</select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
 {filtro_cor(selos)}    <label><span>Tema</span>
@@ -299,11 +293,20 @@ def bloco_busca(selos, anos, ano=None, cartoes=""):
       <span class="campo-lista"><select id="f-impressao"><option value="">Todas</option></select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
     <label><span>Designer</span>
       <span class="campo-lista"><select id="f-desenhista"><option value="">Todos</option></select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
+    <label><span>Formato</span>
+      <span class="campo-lista"><select id="f-formato"><option value="">Todos</option></select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
   </div>
 </section>
 <div class="vista">
   <p class="resultado-total" id="total" aria-live="polite">{total}</p>
   <button type="button" class="limpar" id="limpar" hidden>Limpar filtros</button>
+  <label class="ordenar"><span>Ordenar</span>
+    <select id="f-ordem" aria-label="Ordenar">
+      <option value="antigo">Mais antigo</option>
+      <option value="recente">Mais recente</option>
+      <option value="alfa">Ordem alfabética</option>
+    </select></label>
+  <span class="chaves">
   <button type="button" class="chave" role="switch" aria-checked="false" id="chave-colecao">
     <span class="chave-trilho" aria-hidden="true"><span class="chave-botao"></span></span>
     <span class="chave-rotulo">Coleção</span>
@@ -312,6 +315,7 @@ def bloco_busca(selos, anos, ano=None, cartoes=""):
     <span class="chave-trilho" aria-hidden="true"><span class="chave-botao"></span></span>
     <span class="chave-rotulo">Tamanho real</span>
   </button>
+  </span>
 </div>
 <ul class="grade" id="resultados">{cartoes}</ul>
 <nav class="paginas" id="paginas" aria-label="Páginas" hidden></nav>"""
@@ -382,6 +386,13 @@ def impressoes(s):
     return [x.strip() for x in re.split(r"\s+e\s+|,", v) if x.strip()]
 
 
+FORMATOS = ["Selos", "Folhinhas"]   # filtro Formato: só "Folha de lembrança" vira Folhinha
+
+
+def formato(s):
+    return 1 if dict(map(tuple, s.get("ficha", []))).get("Formato") == "Folha de lembrança" else 0
+
+
 def indice_busca(selos):
     """Índice compacto para a busca (temas, desenhistas e impressões como listas de índices)."""
     temas = sorted({t for s in selos for t in s["temas"]}, key=str.lower)
@@ -404,9 +415,9 @@ def indice_busca(selos):
                        ORDEM_TIPOS.index(s["tipo"]),
                        [it[t] for t in s["temas"]], [id_[x] for x in s["desenhistas"]],
                        img, w, h, srcset, s["mm"][0], s["mm"][1], 1 if "meu" in s else 0, s.get("cor", ""),
-                       [ii[x] for x in impressoes(s)]])
+                       [ii[x] for x in impressoes(s)], formato(s)])
     return json.dumps({"ref": REF_MM, "ocupa": OCUPA, "temas": temas, "desenhistas": desenh,
-                       "impressoes": impr,
+                       "impressoes": impr, "formatos": FORMATOS,
                        "selos": linhas}, ensure_ascii=False, separators=(",", ":"))
 
 
