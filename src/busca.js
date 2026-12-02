@@ -19,7 +19,7 @@
     tema: $("f-tema"), impressao: $("f-impressao"), designer: $("f-desenhista"), formato: $("f-formato"), cor: $("f-cor"),
   };
   for (const k in campos) if (!campos[k]) delete campos[k];  // filtro de cor só existe se houver cores
-  const lista = $("resultados"), total = $("total"), paginas = $("paginas"), limpar = $("limpar");
+  const lista = $("resultados"), paginas = $("paginas"), limpar = $("limpar");
   const soColecao = $("chave-colecao");
   const colecaoLigada = () => !!soColecao && soColecao.getAttribute("aria-checked") === "true";
   const POR_PAGINA = 100;
@@ -59,7 +59,7 @@
       if (window.brstampsAbreFicha) window.brstampsAbreFicha();   // link com #selo: abre a ficha
       if (location.search) rolaParaBusca();   // chegou com busca/filtro (ex.: busca da home)
     })
-    .catch(() => { total.textContent = "Não foi possível carregar a busca."; });
+    .catch(() => { if ($("titulo-busca")) $("titulo-busca").textContent = "Não foi possível carregar a busca."; });
 
   // ---- estado no endereço (?q=&ordem=&ano=&cor=&tema=&impressao=&designer=&formato=)
   function lerEndereco() {
@@ -82,7 +82,6 @@
   function gravaEndereco() {
     const p = consulta();
     const filtros = p.toString();
-    limpar.hidden = !filtros && !ANO_FIXO;   // na página de ano, o próprio ano é um filtro
     if (pagina > 1) p.set("p", pagina);
     const qs = p.toString();
     history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
@@ -105,11 +104,11 @@
   window.brstampsOrdem = () => resultado.map((s) => s.slug);
 
   function rolaParaBusca() {
-    // Arquivo: rola até o título (ele descreve os filtros); página de ano: até a busca
-    const alvo = (!ANO_FIXO && document.querySelector(".capa")) || document.querySelector(".filtros");
+    // rola até a frase do título (nº de selos + filtros); no Arquivo, desde o topo da capa
+    const alvo = (ANO_FIXO ? $("titulo-busca") : document.querySelector(".capa")) || document.querySelector(".filtros");
     if (!alvo) return;
     const cab = document.querySelector(".topo");
-    const y = alvo.getBoundingClientRect().top + scrollY - (cab ? cab.offsetHeight : 0) - 12;
+    const y = alvo.getBoundingClientRect().top + scrollY - (cab ? cab.offsetHeight : 0) - (ANO_FIXO ? 28 : 12);
     if (Math.abs(scrollY - y) > 4) window.scrollTo({ top: y, behavior: "instant" });
   }
 
@@ -117,38 +116,49 @@
   // Ex.: "Folhinhas amarelas impressas em offset de 1973 com o tema Futebol, de Ziraldo, na coleção"
   // O tema entra como "com o tema X": são ~500 temas, quase todos substantivos ("Futebol",
   // "Papai Noel", "UNESCO"), que não viram adjetivo. A cor concorda com Selos (m) / Folhinhas (f).
-  const CORES_PL = {
-    Vermelho: ["vermelhos", "vermelhas"], Laranja: ["laranja", "laranja"], Amarelo: ["amarelos", "amarelas"],
-    Verde: ["verdes", "verdes"], Azul: ["azuis", "azuis"], Roxo: ["roxos", "roxas"], Marrom: ["marrons", "marrons"],
-    Preto: ["pretos", "pretas"], Branco: ["brancos", "brancas"], Cinza: ["cinza", "cinza"],
+  // formas: [singular m, singular f, plural m, plural f]
+  const CORES = {
+    Vermelho: ["vermelho", "vermelha", "vermelhos", "vermelhas"], Laranja: ["laranja", "laranja", "laranja", "laranja"],
+    Amarelo: ["amarelo", "amarela", "amarelos", "amarelas"], Verde: ["verde", "verde", "verdes", "verdes"],
+    Azul: ["azul", "azul", "azuis", "azuis"], Roxo: ["roxo", "roxa", "roxos", "roxas"],
+    Marrom: ["marrom", "marrom", "marrons", "marrons"], Preto: ["preto", "preta", "pretos", "pretas"],
+    Branco: ["branco", "branca", "brancos", "brancas"], Cinza: ["cinza", "cinza", "cinza", "cinza"],
   };
+  const IMPRESSOS = ["impresso", "impressa", "impressos", "impressas"];
   const tituloBusca = $("titulo-busca");
   const tituloPadrao = tituloBusca ? tituloBusca.textContent : "";
-  function frase() {
+  const temFiltro = () => ["formato", "cor", "impressao", "tema", "designer", "q"].some((k) => campos[k] && campos[k].value.trim())
+    || colecaoLigada();
+  // n = nº de resultados, que abre a frase: "20 folhinhas azuis impressas em offset na coleção"
+  function frase(n) {
     const v = (k) => (campos[k] ? campos[k].value.trim() : "");
     const formato = v("formato"), cor = v("cor"), imp = v("impressao"), tema = v("tema"), des = v("designer");
-    const q = v("q"), ano = v("ano") || ANO_FIXO, colecao = colecaoLigada();
-    // página de ano sem outros filtros: mantém "56 selos emitidos em 1973."
-    if (!formato && !cor && !imp && !tema && !des && !q && !colecao && (ANO_FIXO || !ano)) return null;
-    const fem = formato === "Folhinhas";
-    let t = formato || "Selos";
-    if (cor && CORES_PL[cor]) t += " " + CORES_PL[cor][fem ? 1 : 0];
-    if (imp) t += /relevo/i.test(imp) ? ` com ${imp.toLowerCase()}` : ` ${fem ? "impressas" : "impressos"} em ${imp.toLowerCase()}`;
+    const q = v("q"), ano = ANO_FIXO, colecao = colecaoLigada();
+    const nTxt = n.toLocaleString("pt-BR");
+    if (!temFiltro()) return ANO_FIXO ? null : `Todos os ${nTxt} selos`;   // ano sem filtros: "56 selos emitidos em 1973."
+    const fem = formato === "Folhinhas", plural = n > 1;
+    const forma = (f) => f[(plural ? 2 : 0) + (fem ? 1 : 0)];
+    let t = n === 0 ? (fem ? "Nenhuma folhinha" : "Nenhum selo")
+      : `${nTxt} ${fem ? (plural ? "folhinhas" : "folhinha") : (plural ? "selos" : "selo")}`;
+    if (cor && CORES[cor]) t += " " + forma(CORES[cor]);
+    if (imp) t += /relevo/i.test(imp) ? ` com ${imp.toLowerCase()}` : ` ${forma(IMPRESSOS)} em ${imp.toLowerCase()}`;
     if (ano) t += ` de ${ano}`;
     if (tema) t += ` com o tema ${tema}`;
-    // vírgula antes do designer só depois de ano/tema ("de 1973, de Ziraldo"); senão "Selos de Ziraldo"
+    // vírgula antes do designer só depois de ano/tema ("de 1973, de Ziraldo"); senão "12 selos de Ziraldo"
     const virgula = !!(des && (ano || tema));
     if (des) t += `${virgula ? "," : ""} de ${des}`;
     if (colecao) t += (tema || virgula ? ", na coleção" : " na coleção");
     if (q) t += `${tema || des || colecao ? "," : ""} com “${q}”`;
     return t;
   }
-  function atualizaTitulo() {
+  function atualizaTitulo(n) {
+    const filtros = temFiltro();
+    limpar.hidden = !filtros && !ANO_FIXO;   // na página de ano, o próprio ano é um filtro
     if (!tituloBusca) return;
-    const t = frase();
+    const t = frase(n);
     tituloBusca.textContent = t === null ? tituloPadrao : t + (ANO_FIXO ? "." : "");
     const sub = $("sub-busca");   // Arquivo: "2.820 selos… Busque, filtre" só sem filtros
-    if (sub) sub.hidden = t !== null;
+    if (sub) sub.hidden = filtros;
   }
 
   // preenche um <select> de filtro mantendo o valor escolhido (mesmo que ele não esteja mais na lista)
@@ -200,8 +210,8 @@
     // passa(s, "ano") aplica todos os filtros MENOS o de ano (usado para montar as opções de cada filtro)
     const passa = (s, exceto) => {
       if (soMeus && !s.meu) return false;
+      if (exceto !== "ano" && ano && s.ano !== +ano) return false;   // na página de ano, nem o RHM exato sai do ano
       if (rhmExato) return s.rhmc === inteiro;
-      if (exceto !== "ano" && ano && s.ano !== +ano) return false;
       if (exceto !== "tema" && tema && !s.temas.includes(tema)) return false;
       if (exceto !== "designer" && des && !s.desenhistas.includes(des)) return false;
       if (exceto !== "impressao" && imp && !s.impressoes.includes(imp)) return false;
@@ -212,7 +222,6 @@
     };
     resultado = selos.filter((s) => passa(s));
     atualizaOpcoes(passa);
-    atualizaTitulo();
 
     const ordem = campos.ordem.value;
     if (ordem === "alfa") resultado.sort((a, b) => a.titulo.localeCompare(b.titulo, "pt"));
@@ -222,7 +231,7 @@
     }
 
     const n = resultado.length;
-    total.textContent = n === 0 ? "Nenhum selo encontrado" : n === 1 ? "1 selo" : `${n.toLocaleString("pt-BR")} selos`;
+    atualizaTitulo(n);   // o nº de selos está na frase do título
     mostraPagina();
     if (origem !== "inicio") setTimeout(rolaParaBusca, 0);   // depois de desenhar: rola até a busca
   }

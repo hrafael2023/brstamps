@@ -279,7 +279,6 @@ def bloco_busca(selos, anos, ano=None, cartoes=""):
     (busca.js cuida dos dois). Na página de ano, o filtro Ano já vem marcado (data-ano) e a
     grade já vem com os selos do ano (para quem chega sem JavaScript e para o Google)."""
     opc_anos = "".join(f'<option value="{a}"{" selected" if a == ano else ""}>{a}</option>' for a in anos)
-    total = plural(len(selos), "selo", "selos") if ano else "Carregando…"
     return f"""<section class="filtros" aria-label="Busca e filtros"{f' data-ano="{ano}"' if ano else ''}>
   <form class="filtros-busca" role="search" onsubmit="return false">
     <input type="search" id="f-q" placeholder="Título, ano, RHM, tema ou designer" aria-label="Buscar" autocomplete="off">
@@ -304,8 +303,6 @@ def bloco_busca(selos, anos, ano=None, cartoes=""):
       <option value="recente">Mais recente</option>
       <option value="alfa">Ordem alfabética</option>
     </select></label>
-  <p class="resultado-total" id="total" aria-live="polite">{total}</p>
-  <button type="button" class="limpar" id="limpar" hidden>Limpar filtros</button>
   <span class="chaves">
   <button type="button" class="chave" role="switch" aria-checked="false" id="chave-colecao">
     <span class="chave-trilho" aria-hidden="true"><span class="chave-botao"></span></span>
@@ -337,6 +334,7 @@ def pagina_ano(ano, selos, anos, css, js):
     <p class="rotulo">Brasil · selos de</p>
     <h1>{ano}</h1>
     <p class="sub" id="titulo-busca" aria-live="polite">{plural(len(selos), 'selo emitido', 'selos emitidos')} em {ano}.</p>
+    <div class="capa-acoes"><button type="button" class="passo" id="limpar" hidden>× Limpar filtros</button></div>
   </div>
   <div class="passos">{passo(ant, '← ' + str(ant) if ant else '←', 'Ano anterior')}{passo(prox, (str(prox) + ' →') if prox else '→', 'Próximo ano')}</div>
 </section>
@@ -428,8 +426,9 @@ def pagina_arquivo(selos, anos, css, js):
 <section class="capa">
   <div>
     <p class="rotulo">Arquivo · 1900–2000</p>
-    <h1 class="h1-frase" id="titulo-busca" aria-live="polite">Todos os selos</h1>
-    <p class="sub" id="sub-busca">{fmt(len(selos))} selos {DESC_TIPOS}, {fmt(n_meu)} deles na coleção. Busque, filtre ou entre por ano.</p>
+    <h1 class="h1-frase" id="titulo-busca" aria-live="polite">Todos os {fmt(len(selos))} selos</h1>
+    <p class="sub" id="sub-busca">Selos {DESC_TIPOS}, {fmt(n_meu)} deles na coleção. Busque, filtre ou entre por ano.</p>
+    <div class="capa-acoes"><button type="button" class="passo" id="limpar" hidden>× Limpar filtros</button></div>
   </div>
 </section>
 {bloco_busca(selos, anos)}
