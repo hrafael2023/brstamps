@@ -101,10 +101,10 @@ def plural(n, um, varios):
 
 
 def numeros(selos, rotulo_total):
-    """Faixa de números: total, cada tipo que existe nesses selos, e quantos na coleção."""
+    """Faixa de números: total, todos os tipos (0 quando não há) e quantos na coleção."""
     fmt = lambda n: f"{n:,}".replace(",", ".")
     itens = [(len(selos), rotulo_total)]
-    itens += [(n, TIPOS_PLURAL[t]) for t in ORDEM_TIPOS if (n := sum(s["tipo"] == t for s in selos))]
+    itens += [(sum(s["tipo"] == t for s in selos), TIPOS_PLURAL[t]) for t in ORDEM_TIPOS]
     itens.append((sum("meu" in s for s in selos), "na coleção"))
     return (f'<div class="numeros" style="--n:{len(itens)}">'
             + "".join(f"<div><b>{fmt(n)}</b><span>{r}</span></div>" for n, r in itens) + "</div>")
