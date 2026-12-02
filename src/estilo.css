@@ -230,7 +230,7 @@ button { font: inherit; color: inherit; }
 .vista .chave { margin-left: auto; }
 .vista .chave + .chave { margin-left: 24px; }
 /* Ordenar: na barra de resultados, com a mesma cara dos campos de filtro (rótulo pequeno + valor) */
-.vista .ordenar { margin-left: auto; display: block; width: 200px; padding: 8px 16px 8px; border: 1px solid var(--line); background: var(--paper); }
+.vista .ordenar { display: block; width: 200px; padding: 8px 16px 8px; border: 1px solid var(--line); background: var(--paper); }
 .vista .ordenar > span {
   display: block; font-size: 10.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
   color: var(--muted); margin-bottom: 2px;
@@ -244,6 +244,8 @@ button { font: inherit; color: inherit; }
 }
 .vista .ordenar select:focus { outline: none; }
 .vista .ordenar:focus-within { background: var(--tile); }
+/* total de selos à direita, onde ficava o Ordenar; toggles logo depois */
+.vista .ordenar + .resultado-total { margin-left: auto; }
 .vista .chaves { display: inline-flex; align-items: center; gap: 24px; margin-left: 28px; }
 .vista .chaves .chave { margin-left: 0; }
 .filtros-campos select:disabled, .filtros-campos input:disabled { color: var(--line); cursor: default; }
@@ -544,6 +546,7 @@ dialog.ficha[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto
   .vista .limpar { white-space: nowrap; }
   /* linha 1: total, Limpar e Ordenar (à direita); linha 2: os dois toggles, à direita */
   .vista .ordenar { flex: 1 0 100%; width: auto; padding: 8px 14px 8px; }   /* linha própria, largura toda */
+  .vista .ordenar + .resultado-total { margin-left: 0; }   /* celular: total volta para a esquerda, abaixo do Ordenar */
   .vista .chaves { flex: 1 0 100%; justify-content: flex-end; margin-left: 0; gap: 14px; }
   .vista .chave { margin-left: auto; }   /* página de coleção (sem Ordenar): toggle à direita */
   .vista .chave + .chave { margin-left: 14px; }

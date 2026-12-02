@@ -298,14 +298,14 @@ def bloco_busca(selos, anos, ano=None, cartoes=""):
   </div>
 </section>
 <div class="vista">
-  <p class="resultado-total" id="total" aria-live="polite">{total}</p>
-  <button type="button" class="limpar" id="limpar" hidden>Limpar filtros</button>
   <label class="ordenar"><span>Ordenar</span>
     <select id="f-ordem" aria-label="Ordenar">
       <option value="antigo">Mais antigo</option>
       <option value="recente">Mais recente</option>
       <option value="alfa">Ordem alfabética</option>
     </select></label>
+  <p class="resultado-total" id="total" aria-live="polite">{total}</p>
+  <button type="button" class="limpar" id="limpar" hidden>Limpar filtros</button>
   <span class="chaves">
   <button type="button" class="chave" role="switch" aria-checked="false" id="chave-colecao">
     <span class="chave-trilho" aria-hidden="true"><span class="chave-botao"></span></span>
