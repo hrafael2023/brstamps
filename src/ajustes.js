@@ -11,6 +11,21 @@
   const chave = document.getElementById("aj-variantes");
   const txt = document.getElementById("aj-variantes-txt");
   const ligado = () => html.classList.contains("com-variantes");
+  // Tamanho real: o mesmo da barra de resultados (app.js); os dois ficam sincronizados pelo evento "escala"
+  const escala = document.getElementById("aj-escala");
+  const escalaTxt = document.getElementById("aj-escala-txt");
+  const real = () => !html.classList.contains("ajustado");
+  function mostraEscala() {
+    escala.setAttribute("aria-checked", String(real()));
+    escalaTxt.textContent = real() ? "Selos na proporção real entre eles" : "Cada selo ocupa o quadro todo";
+  }
+  escala.addEventListener("click", () => {
+    const on = !real();
+    html.classList.toggle("ajustado", !on);
+    try { localStorage.setItem("brstamps-tamanho-real", on ? "1" : "0"); } catch (e) { /* navegação privada */ }
+    document.dispatchEvent(new Event("escala"));
+  });
+  document.addEventListener("escala", mostraEscala);
 
   // números calculados no build com e sem variantes (data-sem / data-com)
   function numeros() {
@@ -42,5 +57,6 @@
   });
 
   mostra();
+  mostraEscala();
   numeros();
 })();

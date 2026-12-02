@@ -12,6 +12,7 @@
     marca();
     document.dispatchEvent(new Event("escala"));
   });
+  document.addEventListener("escala", marca);   // mudou pelas Configurações: acompanha
   marca();
 })();
 (() => {

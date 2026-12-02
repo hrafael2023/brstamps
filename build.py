@@ -197,6 +197,11 @@ def pagina(titulo, descricao, caminho, corpo, css, js=None, secao=""):
       <span><b>Variantes</b><small id="aj-variantes-txt">Só o selo principal (ex.: C-996)</small></span>
       <i class="liga" aria-hidden="true"></i>
     </button>
+    <button type="button" class="gv-item" id="aj-escala" role="switch" aria-checked="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6M21 15v6h-6M3 3l7 7M21 21l-7-7"/></svg>
+      <span><b>Tamanho real</b><small id="aj-escala-txt">Cada selo ocupa o quadro todo</small></span>
+      <i class="liga" aria-hidden="true"></i>
+    </button>
   </div>
   <p class="gaveta-pe" title="Versão publicada (commit {VERSAO_COMPLETA})">Versão <b>{VERSAO.split(" · ")[0]}</b>{" · " + VERSAO.split(" · ")[1] if " · " in VERSAO else ""}</p>
 </dialog>
