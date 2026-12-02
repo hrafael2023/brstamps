@@ -82,7 +82,7 @@
   function gravaEndereco() {
     const p = consulta();
     const filtros = p.toString();
-    limpar.hidden = !filtros;
+    limpar.hidden = !filtros && !ANO_FIXO;   // na página de ano, o próprio ano é um filtro
     if (pagina > 1) p.set("p", pagina);
     const qs = p.toString();
     history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
@@ -284,6 +284,8 @@
     aplica();
   });
   limpar.addEventListener("click", () => {
+    // página de ano: limpar tudo inclusive o ano = ir para o Arquivo sem filtros
+    if (ANO_FIXO) { location.href = `${BASE}/arquivo/`; return; }
     for (const [k, el] of Object.entries(campos)) if (k !== "ano") el.value = k === "ordem" ? "antigo" : "";
     if (soColecao) soColecao.setAttribute("aria-checked", "false");
     aplica();
