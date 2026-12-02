@@ -163,7 +163,7 @@
     const t = frase(n);
     tituloBusca.textContent = t === null ? tituloPadrao : t + (ANO_FIXO ? "." : "");
     tituloBusca.classList.toggle("com-filtros", filtros);
-    const sub = $("sub-busca");   // Arquivo: "2.820 selos… Busque, filtre" só sem filtros
+    const sub = $("sub-busca");   // Arquivo: "Selos comemorativos… deles na coleção" só sem filtros
     if (sub) sub.hidden = filtros;
   }
 

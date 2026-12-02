@@ -460,7 +460,7 @@ def pagina_arquivo(selos, anos, css, js):
   <div>
     <p class="rotulo">Arquivo · 1900–2000</p>
     <h1 class="h1-frase" id="titulo-busca" aria-live="polite">Todos os {fmt(len(principais))} selos</h1>
-    <p class="sub" id="sub-busca">Selos {DESC_TIPOS}, <span data-sem="{fmt(n_meu_p)}" data-com="{fmt(n_meu)}">{fmt(n_meu_p)}</span> deles na coleção. Busque, filtre ou entre por ano.</p>
+    <p class="sub" id="sub-busca">Selos {DESC_TIPOS}, <span data-sem="{fmt(n_meu_p)}" data-com="{fmt(n_meu)}">{fmt(n_meu_p)}</span> deles na coleção.</p>
     <div class="capa-acoes"><button type="button" class="passo" id="limpar" hidden>× Limpar filtros</button></div>
   </div>
 </section>
