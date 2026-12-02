@@ -1,7 +1,7 @@
 ---
 titulo: Bichos dos anos 70
-data: 2026-11-30
-descricao: Fauna brasileira em selos de 1971 a 1979: borboletas, aves, peixes, mamíferos, moluscos e muitos cavalos.
+data: 2026-12-01
+descricao: Borboletas, aves, peixes, mamíferos e cavalos nos selos brasileiros emitidos entre 1971 e 1979.
 selos:
   - C-695
   - C-696
@@ -60,6 +60,6 @@ selos:
   - C-1100
   - C-1101
 ---
-Esta coleção reúne 56 selos emitidos no Brasil entre 1971 e 1979 em que os animais ocupam o centro da imagem ou aparecem como parte da cena. Abre com as borboletas de 1971, como o morfo-azul, e fecha com a série Insetos de 1979, passando por aves associadas a plantas tropicais (tangará, guará com vitória-régia, araracanga com carnaúba), peixes de água doce como o acará-disco e o neon, moluscos marinhos, a baleia-azul e espécies do Parque Nacional do Amazonas, como o peixe-boi e a tartaruga-da-amazônia.
+Esta coleção reúne 56 selos brasileiros da década de 1970 em que os animais aparecem como tema principal ou como parte da cena. Abre com as borboletas de 1971 (morfo-azul e rabo-de-andorinha) e fecha com a série *Insetos* de 1979. No caminho estão as séries que combinam aves e plantas tropicais, os peixes de água doce de 1975 e 1976, os moluscos de 1977 e os pássaros da série *Proteção à Fauna*. Há também espécies emblemáticas como a onça-pintada, a ariranha, a baleia-azul, o peixe-boi e a tartaruga-da-amazônia.
 
-O cavalo atravessa a década em contextos diversos: na pintura de Pedro Américo, na cerâmica do Mestre Vitalino, nas Cavalhadas, no transporte de correspondência em mulas e no sertão de Guimarães Rosa. Há ainda curiosidades para o olhar atento, como o selo do mico-leão-dourado de 1976, que por erro de projeto retrata o mico-leão-de-cabeça-dourada, e o bloco de seis selos se-tenant que compõe um panorama subaquático contínuo.
+O cavalo atravessa a década por outros caminhos: na pintura de Pedro Américo, no folclore das cavalhadas, na cerâmica do Mestre Vitalino e no transporte de correspondência em mulas. Vale notar algumas curiosidades registradas nas próprias peças, como o mico-leão de 1976, que por erro de projeto retrata o mico-leão-de-cabeça-dourada, e as várias espécies que hoje têm outra classificação científica.
