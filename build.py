@@ -386,8 +386,8 @@ def pagina_inicio(selos, colecoes, textos, por_rhm, css):
 <section class="capa">
   <div>
     <p class="rotulo">Brasil · 1900–2000</p>
-    <h1 class="h1-medio">Selos comemorativos<br>e aéreos</h1>
-    <p class="sub">Um arquivo visual dos selos do Brasil. As imagens em cinza são referências; as coloridas já estão na coleção.</p>
+    <h1 class="h1-medio h1-gradiente">100 anos de<br>selos brasileiros</h1>
+    <p class="sub">Um arquivo visual dos selos brasileiros de 1900 a 2000.</p>
     <form class="busca-grande" action="{BASE}/arquivo/" role="search">
       <input type="search" name="q" placeholder="Título, ano, RHM, tema ou designer" aria-label="Buscar selos" autocomplete="off">
       <button type="submit">Buscar</button>
