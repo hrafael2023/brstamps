@@ -38,6 +38,17 @@ DESC_TIPOS = "comemorativos, aéreos, semipostais e de taxa postal"
 REF_MM = 55
 
 
+def marca_variantes(selos):
+    """s["variante"] = True quando o código RHM tem letra depois do número (C-996A, C-13Es, C29A)
+    E o selo principal (C-996) existe no catálogo. Sem o principal, o selo não é escondido."""
+    norm = lambda c: re.sub(r"^([A-Z]+)-?0*(\d+)$", r"\1\2", c.upper())
+    tok = lambda s: (s.get("rhm") or "").split(" ")[0]
+    bases = {norm(tok(s)) for s in selos}
+    for s in selos:
+        m = re.match(r"^([A-Za-z]+-?\d+)([A-Za-z]+)$", tok(s))
+        s["variante"] = bool(m) and norm(m.group(1)) in bases
+
+
 def _versao():
     """Commit (curto) e data/hora de Brasília da publicação, para o rodapé."""
     sha = os.environ.get("GITHUB_SHA", "")
@@ -52,6 +63,7 @@ def _versao():
 
 
 VERSAO, VERSAO_COMPLETA = _versao()
+AJUSTES_JS = ""   # definido em main() (asset com hash)
 CORES = ["Vermelho", "Laranja", "Amarelo", "Verde", "Azul", "Roxo", "Marrom", "Preto", "Branco", "Cinza"]
 # amostra de cada cor no filtro (círculos)
 HEX_COR = {"Vermelho": "#c62828", "Laranja": "#ef7d22", "Amarelo": "#f4c430", "Verde": "#2e8b57",
@@ -105,12 +117,19 @@ def numeros(selos, rotulo_total):
     """Faixa de números: total, todos os tipos (0 quando não há) e quantos na coleção.
     rotulo_total = (singular, plural); com 1 o rótulo vai no singular."""
     fmt = lambda n: f"{n:,}".replace(",", ".")
-    conta = lambda n, um, varios: (n, um if n == 1 else varios)
-    itens = [conta(len(selos), *rotulo_total)]
-    itens += [conta(sum(s["tipo"] == t for s in selos), TIPOS_SINGULAR[t], TIPOS_PLURAL[t]) for t in ORDEM_TIPOS]
-    itens.append((sum("meu" in s for s in selos), "na coleção"))
-    return (f'<div class="numeros" style="--n:{len(itens)}">'
-            + "".join(f"<div><b>{fmt(n)}</b><span>{r}</span></div>" for n, r in itens) + "</div>")
+
+    def itens(ss):
+        conta = lambda n, um, varios: (n, um if n == 1 else varios)
+        xs = [conta(len(ss), *rotulo_total)]
+        xs += [conta(sum(s["tipo"] == t for s in ss), TIPOS_SINGULAR[t], TIPOS_PLURAL[t]) for t in ORDEM_TIPOS]
+        xs.append((sum("meu" in s for s in ss), "na coleção"))
+        return xs
+    # padrão = sem variantes; com elas ligadas (Configurações), ajustes.js troca pelos data-com
+    sem, com = itens([s for s in selos if not s.get("variante")]), itens(selos)
+    troca = lambda a, b: f' data-sem="{a}" data-com="{b}"' if a != b else ""
+    return (f'<div class="numeros" style="--n:{len(sem)}">'
+            + "".join(f"<div><b{troca(fmt(n1), fmt(n2))}>{fmt(n1)}</b><span{troca(r1, r2)}>{r1}</span></div>"
+                      for (n1, r1), (n2, r2) in zip(sem, com)) + "</div>")
 
 
 # ------------------------------------------------------------------ html
@@ -128,7 +147,7 @@ def menu(secao):
 def pagina(titulo, descricao, caminho, corpo, css, js=None, secao=""):
     canon = f'<link rel="canonical" href="{SITE_URL}{caminho}">' if SITE_URL else ""
     og = (f'<meta property="og:url" content="{SITE_URL}{caminho}">' if SITE_URL else "")
-    scripts = [js] if isinstance(js, str) else (js or [])
+    scripts = [AJUSTES_JS] + ([js] if isinstance(js, str) else (js or []))
     script = "".join(f'<script src="{j}" defer></script>' for j in scripts)
     return f"""<!doctype html>
 <html lang="pt-BR">
@@ -148,7 +167,7 @@ def pagina(titulo, descricao, caminho, corpo, css, js=None, secao=""):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&display=swap">
 <link rel="stylesheet" href="{css}">
-<script>(function(){{var r=false;try{{r=localStorage.getItem("brstamps-tamanho-real")==="1"}}catch(e){{}}if(!r)document.documentElement.classList.add("ajustado")}})()</script>
+<script>(function(){{var r=false;try{{r=localStorage.getItem("brstamps-tamanho-real")==="1"}}catch(e){{}}if(!r)document.documentElement.classList.add("ajustado");try{{if(localStorage.getItem("brstamps-variantes")==="1")document.documentElement.classList.add("com-variantes")}}catch(e){{}}}})()</script>
 {script}
 </head>
 <body data-base="{BASE}">
@@ -162,14 +181,25 @@ def pagina(titulo, descricao, caminho, corpo, css, js=None, secao=""):
     <summary aria-label="Abrir menu"><span></span><span></span><span></span></summary>
     <nav aria-label="Principal">{menu(secao)}</nav>
   </details>
+  <button type="button" class="ajustes-btn" id="ajustes-abre" aria-label="Configurações" aria-haspopup="dialog" aria-expanded="false" title="Configurações"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
 </div></header>
 <main class="wrap">
 {corpo}
 </main>
-<footer class="rodape"><div class="wrap">
-  <span>{NOME} — selos {DESC_TIPOS} do Brasil, 1900–2000.</span>
-  <span class="versao" title="Versão publicada (commit {VERSAO_COMPLETA})">Versão {VERSAO}</span>
-</div></footer>
+<dialog class="gaveta" id="ajustes" aria-labelledby="ajustes-titulo">
+  <div class="gaveta-topo">
+    <b id="ajustes-titulo">Configurações</b>
+    <button type="button" class="ajustes-btn" id="ajustes-x" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="gaveta-itens">
+    <button type="button" class="gv-item" id="aj-variantes" role="switch" aria-checked="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="11" height="11"/><rect x="10" y="10" width="11" height="11"/></svg>
+      <span><b>Variantes</b><small id="aj-variantes-txt">Só o selo principal (ex.: C-996)</small></span>
+      <i class="liga" aria-hidden="true"></i>
+    </button>
+  </div>
+  <p class="gaveta-pe" title="Versão publicada (commit {VERSAO_COMPLETA})">Versão <b>{VERSAO.split(" · ")[0]}</b>{" · " + VERSAO.split(" · ")[1] if " · " in VERSAO else ""}</p>
+</dialog>
 </body>
 </html>
 """
@@ -333,13 +363,13 @@ def pagina_ano(ano, selos, anos, css, js):
   <div>
     <p class="rotulo">Brasil · selos de</p>
     <h1>{ano}</h1>
-    <p class="sub" id="titulo-busca" aria-live="polite">{plural(len(selos), 'selo emitido', 'selos emitidos')} em {ano}.</p>
+    <p class="sub" id="titulo-busca" aria-live="polite">{plural(sum(not s.get("variante") for s in selos), 'selo emitido', 'selos emitidos')} em {ano}.</p>
     <div class="capa-acoes"><button type="button" class="passo" id="limpar" hidden>× Limpar filtros</button></div>
   </div>
   <div class="passos">{passo(ant, '← ' + str(ant) if ant else '←', 'Ano anterior')}{passo(prox, (str(prox) + ' →') if prox else '→', 'Próximo ano')}</div>
 </section>
 {numeros(selos, ('selo', 'selos'))}
-{bloco_busca(selos, anos, ano, "".join(cartao(s, i) for i, s in enumerate(selos)))}
+{bloco_busca(selos, anos, ano, "".join(cartao(s, i) for i, s in enumerate(x for x in selos if not x.get("variante"))))}
 {FICHA}
 <script id="dados" type="application/json">{dados}</script>
 """
@@ -413,7 +443,7 @@ def indice_busca(selos):
                        ORDEM_TIPOS.index(s["tipo"]),
                        [it[t] for t in s["temas"]], [id_[x] for x in s["desenhistas"]],
                        img, w, h, srcset, s["mm"][0], s["mm"][1], 1 if "meu" in s else 0, s.get("cor", ""),
-                       [ii[x] for x in impressoes(s)], formato(s)])
+                       [ii[x] for x in impressoes(s)], formato(s), 1 if s.get("variante") else 0])
     return json.dumps({"ref": REF_MM, "ocupa": OCUPA, "temas": temas, "desenhistas": desenh,
                        "impressoes": impr, "formatos": FORMATOS,
                        "selos": linhas}, ensure_ascii=False, separators=(",", ":"))
@@ -421,13 +451,15 @@ def indice_busca(selos):
 
 def pagina_arquivo(selos, anos, css, js):
     n_meu = sum("meu" in s for s in selos)
+    principais = [s for s in selos if not s.get("variante")]
+    n_meu_p = sum("meu" in s for s in principais)
     fmt = lambda n: f"{n:,}".replace(",", ".")
     corpo = f"""
 <section class="capa">
   <div>
     <p class="rotulo">Arquivo · 1900–2000</p>
-    <h1 class="h1-frase" id="titulo-busca" aria-live="polite">Todos os {fmt(len(selos))} selos</h1>
-    <p class="sub" id="sub-busca">Selos {DESC_TIPOS}, {fmt(n_meu)} deles na coleção. Busque, filtre ou entre por ano.</p>
+    <h1 class="h1-frase" id="titulo-busca" aria-live="polite">Todos os {fmt(len(principais))} selos</h1>
+    <p class="sub" id="sub-busca">Selos {DESC_TIPOS}, <span data-sem="{fmt(n_meu_p)}" data-com="{fmt(n_meu)}">{fmt(n_meu_p)}</span> deles na coleção. Busque, filtre ou entre por ano.</p>
     <div class="capa-acoes"><button type="button" class="passo" id="limpar" hidden>× Limpar filtros</button></div>
   </div>
 </section>
@@ -820,6 +852,7 @@ def pagina_admin(css, js):
 # ------------------------------------------------------------------ main
 def main():
     selos = json.loads((RAIZ / "data" / "selos.json").read_text(encoding="utf-8"))
+    marca_variantes(selos)
     por_ano = defaultdict(list)
     for s in selos:
         por_ano[s["ano"]].append(s)
@@ -828,7 +861,9 @@ def main():
     if DIST.exists():
         shutil.rmtree(DIST)
     shutil.copytree(PUBLIC, DIST)
+    global AJUSTES_JS
     css, js, js_busca = asset("estilo.css"), asset("app.js"), asset("busca.js")
+    AJUSTES_JS = asset("ajustes.js")
 
     for a in anos:
         grava(DIST / "ano" / str(a) / "index.html", pagina_ano(a, por_ano[a], anos, css, [js, js_busca]))

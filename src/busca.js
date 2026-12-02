@@ -36,12 +36,12 @@
     .then((r) => r.json())
     .then((ix) => {
       REF = ix.ref; OCUPA = ix.ocupa;
-      selos = ix.selos.map(([slug, ano, data, titulo, rhm, tipo, temas, des, img, w, h, srcset, mmw, mmh, meu, cor, imp, fmt]) => {
+      selos = ix.selos.map(([slug, ano, data, titulo, rhm, tipo, temas, des, img, w, h, srcset, mmw, mmh, meu, cor, imp, fmt, variante]) => {
         const t = temas.map((i) => ix.temas[i]);
         const d = des.map((i) => ix.desenhistas[i]);
         const im = (imp || []).map((i) => ix.impressoes[i]);
         return {
-          slug, ano, data: data || `${ano}-99`, titulo, rhm, tipo, temas: t, desenhistas: d, impressoes: im, formato: ix.formatos[fmt || 0],
+          slug, ano, data: data || `${ano}-99`, titulo, rhm, tipo, temas: t, desenhistas: d, impressoes: im, formato: ix.formatos[fmt || 0], variante: !!variante,
           img, w, h, srcset, mm: [mmw, mmh], meu, cor: cor || "",
           texto: norm([titulo, rhm, ano, t.join(" "), d.join(" ")].join(" ")),
           rhmc: compacto(rhm),
@@ -135,7 +135,7 @@
     const formato = v("formato"), cor = v("cor"), imp = v("impressao"), tema = v("tema"), des = v("designer");
     const q = v("q"), ano = ANO_FIXO, colecao = colecaoLigada();
     const nTxt = n.toLocaleString("pt-BR");
-    if (!temFiltro()) return ANO_FIXO ? null : `Todos os ${nTxt} selos`;   // ano sem filtros: "56 selos emitidos em 1973."
+    if (!temFiltro()) return ANO_FIXO ? `${nTxt} ${n === 1 ? "selo emitido" : "selos emitidos"} em ${ANO_FIXO}` : `Todos os ${nTxt} selos`;
     const fem = formato === "Folhinhas", plural = n > 1;
     const forma = (f) => f[(plural ? 2 : 0) + (fem ? 1 : 0)];
     let t = n === 0 ? (fem ? "Nenhuma folhinha" : "Nenhum selo")
@@ -207,9 +207,11 @@
     const inteiro = compacto(campos.q.value);
     const rhmExato = inteiro && /\d/.test(inteiro) && selos.some((s) => s.rhmc === inteiro);
     const soMeus = colecaoLigada();
+    const comVariantes = document.documentElement.classList.contains("com-variantes");
 
     // passa(s, "ano") aplica todos os filtros MENOS o de ano (usado para montar as opções de cada filtro)
     const passa = (s, exceto) => {
+      if (s.variante && !comVariantes) return false;   // Configurações › Variantes
       if (soMeus && !s.meu) return false;
       if (exceto !== "ano" && ano && s.ano !== +ano) return false;   // na página de ano, nem o RHM exato sai do ano
       if (rhmExato) return s.rhmc === inteiro;
@@ -234,7 +236,7 @@
     const n = resultado.length;
     atualizaTitulo(n);   // o nº de selos está na frase do título
     mostraPagina();
-    if (origem !== "inicio") setTimeout(rolaParaBusca, 0);   // depois de desenhar: rola até a busca
+    if (origem !== "inicio" && origem !== "variantes") setTimeout(rolaParaBusca, 0);   // depois de desenhar: rola até a busca
   }
 
   function cartao(s) {
@@ -283,6 +285,7 @@
   });
 
   // ---- eventos
+  document.addEventListener("brstamps:variantes", () => aplica("variantes"));   // toggle nas Configurações
   let espera;
   campos.q.addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(aplica, 120); });
   for (const k of ["ordem", "cor", "tema", "impressao", "designer", "formato"]) if (campos[k]) campos[k].addEventListener("change", aplica);

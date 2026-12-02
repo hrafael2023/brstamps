@@ -1,0 +1,46 @@
+// brstamps — Configurações (ícone no alto à direita, painel lateral). Em todas as páginas.
+// Variantes: selos com letra depois do código (C-996A) são variações do selo sem letra (C-996).
+// Desligado (padrão): o site mostra só os principais. A escolha fica salva neste navegador.
+(() => {
+  const CHAVE = "brstamps-variantes";
+  const html = document.documentElement;
+  const painel = document.getElementById("ajustes");
+  const abre = document.getElementById("ajustes-abre");
+  if (!painel || !abre) return;
+  const fecha = document.getElementById("ajustes-x");
+  const chave = document.getElementById("aj-variantes");
+  const txt = document.getElementById("aj-variantes-txt");
+  const ligado = () => html.classList.contains("com-variantes");
+
+  // números calculados no build com e sem variantes (data-sem / data-com)
+  function numeros() {
+    const on = ligado();
+    document.querySelectorAll("[data-com]").forEach((el) => { el.textContent = on ? el.dataset.com : el.dataset.sem; });
+  }
+  function mostra() {
+    const on = ligado();
+    chave.setAttribute("aria-checked", String(on));
+    txt.textContent = on ? "Com as variações (ex.: C-996A)" : "Só o selo principal (ex.: C-996)";
+  }
+  chave.addEventListener("click", () => {
+    const on = !ligado();
+    html.classList.toggle("com-variantes", on);
+    try { localStorage.setItem(CHAVE, on ? "1" : "0"); } catch (e) { /* navegação privada */ }
+    mostra();
+    numeros();
+    document.dispatchEvent(new CustomEvent("brstamps:variantes", { detail: on }));   // busca.js refaz a lista
+  });
+
+  abre.addEventListener("click", () => { painel.showModal(); abre.setAttribute("aria-expanded", "true"); });
+  painel.addEventListener("close", () => abre.setAttribute("aria-expanded", "false"));
+  fecha.addEventListener("click", () => painel.close());
+  // clique no fundo escuro (fora do painel) fecha; a área vazia do próprio painel, não
+  painel.addEventListener("click", (e) => {
+    if (e.target !== painel) return;
+    const r = painel.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) painel.close();
+  });
+
+  mostra();
+  numeros();
+})();
