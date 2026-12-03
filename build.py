@@ -747,9 +747,31 @@ def md(texto, por_rhm, avisos, origem):
     return "\n".join(saida)
 
 
+MINUSCULAS = {"a", "à", "ao", "aos", "as", "às", "o", "os", "e", "de", "da", "das", "do", "dos",
+              "em", "na", "nas", "no", "nos", "num", "numa", "por", "pela", "pelas", "pelo", "pelos",
+              "para", "com", "sem", "sob", "um", "uma", "ou"}
+
+
+def title_case(t):
+    """Títulos de coleções e textos em Title Case, no padrão do português:
+    "Arte brasileira em selos" -> "Arte Brasileira em Selos" (artigos, preposições e conjunções
+    em minúscula, menos na 1ª palavra; siglas e palavras com maiúscula no meio ficam como estão)."""
+    def palavra(w, primeira):
+        if any(c.isupper() for c in w[1:]) or not w[:1].isalpha():
+            return w
+        if not primeira and w.lower() in MINUSCULAS:
+            return w.lower()
+        return "-".join(p[:1].upper() + p[1:] for p in w.split("-"))
+    return " ".join(palavra(w, i == 0) for i, w in enumerate(t.split()))
+
+
 def le_pasta(nome):
     pasta = CONTEUDO / nome
-    return [le_md(a) for a in sorted(pasta.glob("*.md"))] if pasta.exists() else []
+    itens = [le_md(a) for a in sorted(pasta.glob("*.md"))] if pasta.exists() else []
+    for meta, _ in itens:
+        if meta.get("titulo"):
+            meta["titulo"] = title_case(meta["titulo"])
+    return itens
 
 
 def capa_img(meta, selos_lista, por_rhm):
