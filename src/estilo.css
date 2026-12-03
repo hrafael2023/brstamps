@@ -230,6 +230,8 @@ button { font: inherit; color: inherit; }
 /* Ano completo: selo verde ao lado do ano, na altura de um * */
 .h1-ano { display: inline-flex; align-items: flex-start; }
 .icone-completo { width: .3em; height: .3em; margin: .04em 0 0 .06em; color: var(--accent); flex: none; }
+/* no filtro Ano (computador): selo pequeno depois do número */
+.combo-botao .icone-completo, .combo-op .icone-completo { width: 13px; height: 13px; margin: 0 0 0 5px; vertical-align: -2px; }
 .capa p.sub { margin: 16px 0 0; color: var(--ink-2); font-size: 17px; max-width: 46ch; }
 .capa p.sub#sub-busca { max-width: none; }   /* Arquivo: frase inteira numa linha */
 .passos { display: flex; gap: 8px; }

@@ -180,18 +180,23 @@
     sel.after(caixa);
     const botao = caixa.querySelector(".combo-botao"), painel = caixa.querySelector(".combo-painel");
     const filtro = caixa.querySelector(".combo-filtro"), lista = caixa.querySelector(".combo-lista");
+    // Ano: anos completos ganham o selo verde (o texto nativo traz " ✓", que aqui vira o ícone)
+    const completos = new Set((sel.dataset.completos || "").split(",").filter(Boolean));
+    const rotulo = (o) => completos.has(o.value)
+      ? `${esc(o.textContent.replace(/ ✓$/, ""))}<svg class="icone-completo" viewBox="0 0 24 24" aria-label="Ano completo"><use href="#icone-completo"/></svg>`
+      : esc(o.textContent);
 
     mostra = () => {
       marcaValor();
       const o = sel.options[sel.selectedIndex];
-      botao.textContent = o ? o.textContent : "";
+      botao.innerHTML = o ? rotulo(o) : "";
       botao.classList.toggle("vazio", !sel.value);
     };
     function desenhaLista() {
       const q = filtro.value.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
       lista.innerHTML = [...sel.options].filter((o) => !q || !o.value ||
         o.textContent.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(q))
-        .map((o) => `<button type="button" role="option" class="combo-op" data-valor="${esc(o.value)}" aria-selected="${o.value === sel.value}">${esc(o.textContent)}</button>`).join("");
+        .map((o) => `<button type="button" role="option" class="combo-op" data-valor="${esc(o.value)}" aria-selected="${o.value === sel.value}">${rotulo(o)}</button>`).join("");
     }
     const itens = () => [...lista.querySelectorAll(".combo-op")];
     function abre(sim) {

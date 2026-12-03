@@ -65,6 +65,7 @@ def _versao():
 
 VERSAO, VERSAO_COMPLETA = _versao()
 AJUSTES_JS = ""   # definido em main() (asset com hash)
+ANOS_COMPLETOS = set()   # anos com todos os selos na coleção (definido em main())
 CORES = ["Vermelho", "Laranja", "Amarelo", "Verde", "Azul", "Roxo", "Marrom", "Preto", "Branco", "Cinza"]
 # amostra de cada cor no filtro (círculos)
 HEX_COR = {"Vermelho": "#c62828", "Laranja": "#ef7d22", "Amarelo": "#f4c430", "Verde": "#2e8b57",
@@ -325,11 +326,12 @@ def bloco_busca(selos, anos, ano=None, cartoes=""):
     """Busca + filtros + grade + paginação: o MESMO bloco no Arquivo e nas páginas de ano
     (busca.js cuida dos dois). Na página de ano, o filtro Ano já vem marcado (data-ano) e a
     grade já vem com os selos do ano (para quem chega sem JavaScript e para o Google)."""
-    opc_anos = "".join(f'<option value="{a}"{" selected" if a == ano else ""}>{a}</option>' for a in anos)
-    return f"""<section class="filtros" aria-label="Busca e filtros"{f' data-ano="{ano}"' if ano else ''}>
+    # anos completos: " ✓" no texto (lista nativa do celular); no computador o combo desenha o selo
+    opc_anos = "".join(f'<option value="{a}"{" selected" if a == ano else ""}>{a}{" ✓" if a in ANOS_COMPLETOS else ""}</option>' for a in anos)
+    return SIMBOLO_COMPLETO + f"""<section class="filtros" aria-label="Busca e filtros"{f' data-ano="{ano}"' if ano else ''}>
   <div class="filtros-campos filtros-ano">
     <label><span>Ano</span>
-      <span class="campo-lista"><select id="f-ano"><option value="">Todos</option>{opc_anos}</select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
+      <span class="campo-lista"><select id="f-ano" data-completos="{",".join(map(str, sorted(ANOS_COMPLETOS)))}"><option value="">Todos</option>{opc_anos}</select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
   </div>
   <form class="filtros-busca" role="search" onsubmit="return false">
     <input type="search" id="f-q" placeholder="Busque por selo, RHM, tema, ano ou designer" aria-label="Buscar" autocomplete="off">
@@ -378,6 +380,12 @@ ICONE_COMPLETO = ('<svg class="icone-completo" viewBox="0 0 24 24" role="img" ar
                   '<path fill="currentColor" d="M12.00 0.00 L14.69 1.95 L18.00 1.61 L19.35 4.65 L22.39 6.00 L22.05 9.31 L24.00 12.00 L22.05 14.69 L22.39 18.00 L19.35 19.35 L18.00 22.39 L14.69 22.05 L12.00 24.00 L9.31 22.05 L6.00 22.39 L4.65 19.35 L1.61 18.00 L1.95 14.69 L0.00 12.00 L1.95 9.31 L1.61 6.00 L4.65 4.65 L6.00 1.61 L9.31 1.95Z"/>'
                   '<path d="m7.6 12.3 3 3 5.8-6.2" fill="none" stroke="#fff" stroke-width="2.2" '
                   'stroke-linecap="round" stroke-linejoin="round"/></svg>')
+
+
+# o mesmo desenho como <symbol>, para o combo do filtro Ano (app.js usa <use href="#icone-completo">)
+SIMBOLO_COMPLETO = ('<svg width="0" height="0" style="position:absolute" aria-hidden="true">'
+                    '<symbol id="icone-completo" viewBox="0 0 24 24">'
+                    + ICONE_COMPLETO.split("</title>", 1)[1].replace("</svg>", "") + '</symbol></svg>')
 
 
 def pagina_ano(ano, selos, anos, css, js):
@@ -919,7 +927,8 @@ def main():
     if DIST.exists():
         shutil.rmtree(DIST)
     shutil.copytree(PUBLIC, DIST)
-    global AJUSTES_JS
+    global AJUSTES_JS, ANOS_COMPLETOS
+    ANOS_COMPLETOS = {a for a in anos if ano_completo(por_ano[a])}
     css, js, js_busca = asset("estilo.css"), asset("app.js"), asset("busca.js")
     AJUSTES_JS = asset("ajustes.js")
 

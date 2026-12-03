@@ -177,11 +177,13 @@
   }
 
   // preenche um <select> de filtro mantendo o valor escolhido (mesmo que ele não esteja mais na lista)
-  function poeOpcoes(sel, valores, rotuloVazio = "Todos") {
+  // anos com todos os selos na coleção (selo "Ano completo"): vêm do build no <select id="f-ano">
+  const COMPLETOS = new Set(((campos.ano && campos.ano.dataset.completos) || "").split(",").filter(Boolean));
+  function poeOpcoes(sel, valores, rotuloVazio = "Todos", texto = (v) => v) {
     const atual = sel.value;
     const lista = [...valores];
     if (atual && !lista.includes(atual)) lista.unshift(atual);
-    sel.innerHTML = `<option value="">${rotuloVazio}</option>` + lista.map((v) => `<option value="${String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;")}">${String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;")}</option>`).join("");
+    sel.innerHTML = `<option value="">${rotuloVazio}</option>` + lista.map((v) => `<option value="${String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;")}">${String(texto(v)).replace(/&/g, "&amp;").replace(/</g, "&lt;")}</option>`).join("");
     sel.value = atual;
     sel.dispatchEvent(new Event("opcoes"));   // a caixa de opções (desktop) se atualiza
   }
@@ -198,7 +200,7 @@
       if (passa(s, "formato")) fmts.add(s.formato);
       if (passa(s, "emissao")) emis.add(EMISSOES[s.tipo]);
     }
-    poeOpcoes(campos.ano, [...anos].sort((a, b) => a - b).map(String));
+    poeOpcoes(campos.ano, [...anos].sort((a, b) => a - b).map(String), "Todos", (v) => (COMPLETOS.has(v) ? v + " ✓" : v));
     if (campos.cor) {
       const atualCor = campos.cor.value;
       for (const o of campos.cor.options) if (o.value) o.disabled = !cores.has(o.value) && o.value !== atualCor;
