@@ -1,6 +1,7 @@
 // brstamps — Configurações (ícone no alto à direita, painel lateral). Em todas as páginas.
 // Variantes: selos com letra depois do código (C-996A) são variações do selo sem letra (C-996).
-// Desligado (padrão): o site mostra só os principais. A escolha fica salva neste navegador.
+// Selos desmembrados: os avulsos (C-939, C-940…) de um selo em faixa (C-939-944).
+// Desligados (padrão): o site mostra só os principais e as faixas. A escolha fica salva neste navegador.
 // Celular: o placeholder longo das buscas ("Título, ano, RHM, tema ou designer") vira só "Buscar"
 (() => {
   const mq = matchMedia("(max-width: 560px)");
@@ -36,20 +37,34 @@
   });
   document.addEventListener("escala", mostraEscala);
 
-  // números calculados no build com e sem variantes (data-sem / data-com)
+  const chaveAv = document.getElementById("aj-avulsos");
+  const txtAv = document.getElementById("aj-avulsos-txt");
+  const ligadoAv = () => html.classList.contains("com-avulsos");
+  // números calculados no build para os 4 recortes (data-n="padrão|+variantes|+desmembrados|os dois")
   function numeros() {
-    const on = ligado();
-    document.querySelectorAll("[data-com]").forEach((el) => { el.textContent = on ? el.dataset.com : el.dataset.sem; });
+    const i = (ligado() ? 1 : 0) + (ligadoAv() ? 2 : 0);
+    document.querySelectorAll("[data-n]").forEach((el) => { el.textContent = el.dataset.n.split("|")[i]; });
   }
   function mostra() {
     const on = ligado();
     chave.setAttribute("aria-checked", String(on));
     txt.textContent = on ? "Com as variações (ex.: C-996A)" : "Só o selo principal (ex.: C-996)";
+    const av = ligadoAv();
+    chaveAv.setAttribute("aria-checked", String(av));
+    txtAv.textContent = av ? "Também os avulsos da faixa (ex.: C-939)" : "Só o selo em faixa (ex.: C-939-944)";
   }
   chave.addEventListener("click", () => {
     const on = !ligado();
     html.classList.toggle("com-variantes", on);
     try { localStorage.setItem(CHAVE, on ? "1" : "0"); } catch (e) { /* navegação privada */ }
+    mostra();
+    numeros();
+    document.dispatchEvent(new CustomEvent("brstamps:variantes", { detail: on }));   // busca.js refaz a lista
+  });
+  chaveAv.addEventListener("click", () => {
+    const on = !ligadoAv();
+    html.classList.toggle("com-avulsos", on);
+    try { localStorage.setItem("brstamps-avulsos", on ? "1" : "0"); } catch (e) { /* navegação privada */ }
     mostra();
     numeros();
     document.dispatchEvent(new CustomEvent("brstamps:variantes", { detail: on }));   // busca.js refaz a lista

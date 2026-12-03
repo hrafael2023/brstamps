@@ -34,6 +34,11 @@
     const m = norm(String(c).trim().split(/\s+/)[0]).replace(/-/g, "").match(/^([a-z]+)0*(\d+)([a-z]*)$/);
     return m ? { cod: m[1] + m[2] + m[3], base: m[1] + m[2] } : null;
   };
+  // selo em faixa: "C-939-944" / "C1608-C1613" -> { pre: "c", de: 939, ate: 944 }
+  const intervaloRhm = (c) => {
+    const m = norm(String(c || "").trim().split(/\s+/)[0]).match(/^([a-z]+)-?0*(\d+)\s*[-/]\s*(?:[a-z]+-?)?0*(\d+)$/);
+    return m && +m[3] > +m[2] ? { pre: m[1], de: +m[2], ate: +m[3] } : null;
+  };
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   let selos = [], resultado = [], pagina = 1, REF = 55, OCUPA = 0.84;
@@ -42,12 +47,12 @@
     .then((r) => r.json())
     .then((ix) => {
       REF = ix.ref; OCUPA = ix.ocupa;
-      selos = ix.selos.map(([slug, ano, data, titulo, rhm, tipo, temas, des, img, w, h, srcset, mmw, mmh, meu, cor, imp, fmt, variante]) => {
+      selos = ix.selos.map(([slug, ano, data, titulo, rhm, tipo, temas, des, img, w, h, srcset, mmw, mmh, meu, cor, imp, fmt, variante, avulso, faixa]) => {
         const t = temas.map((i) => ix.temas[i]);
         const d = des.map((i) => ix.desenhistas[i]);
         const im = (imp || []).map((i) => ix.impressoes[i]);
         return {
-          slug, ano, data: data || `${ano}-99`, titulo, rhm, tipo, temas: t, desenhistas: d, impressoes: im, formato: ix.formatos[fmt || 0], variante: !!variante,
+          slug, ano, data: data || `${ano}-99`, titulo, rhm, tipo, temas: t, desenhistas: d, impressoes: im, formato: ix.formatos[fmt || 0], variante: !!variante, avulso: !!avulso, faixa: faixa || "", intervalo: intervaloRhm(rhm),
           img, w, h, srcset, mm: [mmw, mmh], meu, cor: cor || "",
           texto: norm([titulo, rhm, ano, t.join(" "), d.join(" ")].join(" ")),
           rhmc: compacto(rhm), rhmk: chaveRhm(rhm || ""),
@@ -227,15 +232,20 @@
     // variantes (C-996A), que aparecem quando Variantes está ligado nas Configurações
     const inteiro = compacto(campos.q.value);
     const kq = /\d/.test(inteiro) ? chaveRhm(campos.q.value) : null;
-    const ehCodigo = (s) => s.rhmc === inteiro || (kq && s.rhmk && (s.rhmk.cod === kq.cod
+    // C-940 (avulso de uma faixa) também acha a faixa C-939-944
+    const kqn = kq && kq.base.match(/^([a-z]+)(\d+)$/);
+    const naFaixa = (s) => !!(kqn && s.intervalo && s.intervalo.pre === kqn[1] && s.intervalo.de <= +kqn[2] && +kqn[2] <= s.intervalo.ate);
+    const ehCodigo = (s) => s.rhmc === inteiro || naFaixa(s) || (kq && s.rhmk && (s.rhmk.cod === kq.cod
       || (kq.cod === kq.base && s.variante && s.rhmk.base === kq.base)));
-    const rhmExato = !!inteiro && /\d/.test(inteiro) && selos.some((s) => s.rhmc === inteiro || (kq && s.rhmk && s.rhmk.cod === kq.cod));
+    const rhmExato = !!inteiro && /\d/.test(inteiro) && selos.some((s) => s.rhmc === inteiro || naFaixa(s) || (kq && s.rhmk && s.rhmk.cod === kq.cod));
     const soMeus = colecaoLigada();
     const comVariantes = document.documentElement.classList.contains("com-variantes");
+    const comAvulsos = document.documentElement.classList.contains("com-avulsos");
 
     // passa(s, "ano") aplica todos os filtros MENOS o de ano (usado para montar as opções de cada filtro)
     const passa = (s, exceto) => {
       if (s.variante && !comVariantes) return false;   // Configurações › Variantes
+      if (s.avulso && !comAvulsos) return false;   // Configurações › Selos desmembrados
       if (soMeus && !s.meu) return false;
       if (exceto !== "ano" && ano && s.ano !== +ano) return false;   // na página de ano, nem o RHM exato sai do ano
       if (rhmExato) return ehCodigo(s);
