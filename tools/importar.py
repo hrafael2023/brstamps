@@ -46,6 +46,19 @@ CAMPOS_FICHA = [
 ]
 
 
+# "Selo destacado do Bloco B036…", "destacado da folha de lembranças", "Destacado do Bloco RHM BL081".
+# No catálogo, "quadra RHM C1698/C1701" aparece no lugar de "Bloco" em várias descrições (erro da fonte).
+# Quadra, tira, se-tenant e tríptico ficam de fora (esses são os avulsos de uma faixa).
+DESTACADO_RE = re.compile(r"destacad[oa]\s+(?:d[oa]s?\s+)?(?:a\s+)?(?:bloco|folha|mini|rhm\s*bl|quadra rhm c1698/c1701)", re.I)
+
+
+def destacado_de_bloco(d):
+    if d.get("Formato") != "Selo":
+        return False
+    desc = re.sub(r"não\s+destacad[oa]", "", d.get("Descrição") or "", flags=re.I)   # "Selo não destacado da Folha…"
+    return bool(DESTACADO_RE.search(desc))
+
+
 def rhm(cod):
     m = re.search(r"RHM:\s*(?:BR\s*)?([^,]+)", cod or "")
     return m.group(1).strip() if m else ""
@@ -231,6 +244,8 @@ def main():
             "cor": cores.get(str(s["id"]), {}).get("cor", ""),
             "ficha": ficha,
         }
+        if destacado_de_bloco(d):
+            item["destacado"] = True
 
         # imagem do catálogo (cinza)
         if s.get("arquivos_imagem"):

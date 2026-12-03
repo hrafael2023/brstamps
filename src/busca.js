@@ -51,12 +51,12 @@
     .then((r) => r.json())
     .then((ix) => {
       REF = ix.ref; OCUPA = ix.ocupa;
-      selos = ix.selos.map(([slug, ano, data, titulo, rhm, tipo, temas, des, img, w, h, srcset, mmw, mmh, meu, cor, imp, fmt, variante, avulso, faixa]) => {
+      selos = ix.selos.map(([slug, ano, data, titulo, rhm, tipo, temas, des, img, w, h, srcset, mmw, mmh, meu, cor, imp, fmt, variante, avulso, faixa, destacado]) => {
         const t = temas.map((i) => ix.temas[i]);
         const d = des.map((i) => ix.desenhistas[i]);
         const im = (imp || []).map((i) => ix.impressoes[i]);
         return {
-          slug, ano, data: data || `${ano}-99`, titulo, rhm, tipo, temas: t, desenhistas: d, impressoes: im, formato: ix.formatos[fmt || 0], variante: !!variante, avulso: !!avulso, faixa: faixa || "", intervalo: intervaloRhm(rhm),
+          slug, ano, data: data || `${ano}-99`, titulo, rhm, tipo, temas: t, desenhistas: d, impressoes: im, formato: ix.formatos[fmt || 0], variante: !!variante, avulso: !!avulso, destacado: !!destacado, faixa: faixa || "", intervalo: intervaloRhm(rhm),
           img, w, h, srcset, mm: [mmw, mmh], meu, cor: cor || "",
           texto: norm([titulo, rhm, ano, t.join(" "), d.join(" ")].join(" ")),
           rhmc: compacto(rhm), rhmk: chaveRhm(rhm || ""),
@@ -273,11 +273,13 @@
     const soMeus = colecaoLigada();
     const comVariantes = document.documentElement.classList.contains("com-variantes");
     const comAvulsos = document.documentElement.classList.contains("com-avulsos");
+    const comDestacados = document.documentElement.classList.contains("com-destacados");
 
     // passa(s, "ano") aplica todos os filtros MENOS o de ano (usado para montar as opções de cada filtro)
     const passa = (s, exceto) => {
       if (s.variante && !comVariantes) return false;   // Configurações › Variantes
       if (s.avulso && !comAvulsos) return false;   // Configurações › Avulsos
+      if (s.destacado && !comDestacados) return false;   // Configurações › Selos destacados
       if (soMeus && !s.meu) return false;
       if (exceto !== "ano" && ano && s.ano !== +ano) return false;   // na página de ano, nem o RHM exato sai do ano
       if (!exatos.every((f) => f(s))) return false;

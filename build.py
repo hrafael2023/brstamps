@@ -82,19 +82,20 @@ def marca_avulsos(selos):
 
 
 def padrao(s):
-    """Aparece com as Configurações no padrão (sem variantes nem selos desmembrados)."""
-    return not s.get("variante") and not s.get("avulso")
+    """Aparece com as Configurações no padrão (sem variantes, avulsos nem selos destacados de bloco)."""
+    return not s.get("variante") and not s.get("avulso") and not s.get("destacado")
 
 
 def visoes(selos):
-    """Os 4 recortes das Configurações, na ordem do índice usado por ajustes.js:
-    0 = padrão, 1 = + variantes, 2 = + desmembrados, 3 = os dois."""
-    return [[s for s in selos if (v or not s.get("variante")) and (a or not s.get("avulso"))]
-            for a in (0, 1) for v in (0, 1)]
+    """Os 8 recortes das Configurações, na ordem do índice usado por ajustes.js:
+    variantes + 2 × avulsos + 4 × destacados (0 = padrão, 7 = tudo ligado)."""
+    return [[s for s in selos if (v or not s.get("variante")) and (a or not s.get("avulso"))
+             and (d or not s.get("destacado"))]
+            for d in (0, 1) for a in (0, 1) for v in (0, 1)]
 
 
 def troca_n(vals):
-    """data-n="a|b|c|d" (um valor por recorte); vazio quando são todos iguais."""
+    """data-n="a|b|…" (um valor por recorte, 8 ao todo); vazio quando são todos iguais."""
     return f' data-n="{"|".join(vals)}"' if len(set(vals)) > 1 else ""
 
 
@@ -235,7 +236,7 @@ def pagina(titulo, descricao, caminho, corpo, css, js=None, secao=""):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&display=swap">
 <link rel="stylesheet" href="{css}">
-<script>(function(){{var r=false;try{{r=localStorage.getItem("brstamps-tamanho-real")==="1"}}catch(e){{}}if(!r)document.documentElement.classList.add("ajustado");try{{if(localStorage.getItem("brstamps-variantes")==="1")document.documentElement.classList.add("com-variantes")}}catch(e){{}}try{{if(localStorage.getItem("brstamps-avulsos")==="1")document.documentElement.classList.add("com-avulsos")}}catch(e){{}}}})()</script>
+<script>(function(){{var r=false;try{{r=localStorage.getItem("brstamps-tamanho-real")==="1"}}catch(e){{}}if(!r)document.documentElement.classList.add("ajustado");try{{if(localStorage.getItem("brstamps-variantes")==="1")document.documentElement.classList.add("com-variantes")}}catch(e){{}}try{{if(localStorage.getItem("brstamps-avulsos")==="1")document.documentElement.classList.add("com-avulsos")}}catch(e){{}}try{{if(localStorage.getItem("brstamps-destacados")==="1")document.documentElement.classList.add("com-destacados")}}catch(e){{}}}})()</script>
 {script}
 </head>
 <body data-base="{BASE}">
@@ -268,6 +269,11 @@ def pagina(titulo, descricao, caminho, corpo, css, js=None, secao=""):
     <button type="button" class="gv-item" id="aj-avulsos" role="switch" aria-checked="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="8" height="10"/><rect x="13.5" y="7" width="8" height="10"/><path d="M12 5v14" stroke-dasharray="1.5 2"/></svg>
       <span><b>Avulsos</b><small id="aj-avulsos-txt">Só o selo em faixa (ex.: C-939-944)</small></span>
+      <i class="liga" aria-hidden="true"></i>
+    </button>
+    <button type="button" class="gv-item" id="aj-destacados" role="switch" aria-checked="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16"/><rect x="7" y="8" width="7" height="8" stroke-dasharray="1.5 2"/></svg>
+      <span><b>Selos destacados</b><small id="aj-destacados-txt">Só o bloco (ex.: B-36)</small></span>
       <i class="liga" aria-hidden="true"></i>
     </button>
     <button type="button" class="gv-item" id="aj-escala" role="switch" aria-checked="false">
@@ -578,7 +584,7 @@ def indice_busca(selos):
                        [it[t] for t in s["temas"]], [id_[x] for x in s["desenhistas"]],
                        img, w, h, srcset, s["mm"][0], s["mm"][1], 1 if "meu" in s else 0, s.get("cor", ""),
                        [ii[x] for x in impressoes(s)], formato(s), 1 if s.get("variante") else 0,
-                       1 if s.get("avulso") else 0, s.get("faixa", "")])
+                       1 if s.get("avulso") else 0, s.get("faixa", ""), 1 if s.get("destacado") else 0])
     return json.dumps({"ref": REF_MM, "ocupa": OCUPA, "temas": temas, "desenhistas": desenh,
                        "impressoes": impr, "formatos": FORMATOS,
                        "selos": linhas}, ensure_ascii=False, separators=(",", ":"))

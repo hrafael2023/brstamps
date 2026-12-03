@@ -1,6 +1,7 @@
 // brstamps — Configurações (ícone no alto à direita, painel lateral). Em todas as páginas.
 // Variantes: selos com letra depois do código (C-996A) são variações do selo sem letra (C-996).
 // Selos desmembrados: os avulsos (C-939, C-940…) de um selo em faixa (C-939-944).
+// Selos destacados: os selos recortados de um bloco (C-848, do bloco B-36).
 // Desligados (padrão): o site mostra só os principais e as faixas. A escolha fica salva neste navegador.
 // Celular: o placeholder longo das buscas ("Título, ano, RHM, tema ou designer") vira só "Buscar"
 (() => {
@@ -40,9 +41,12 @@
   const chaveAv = document.getElementById("aj-avulsos");
   const txtAv = document.getElementById("aj-avulsos-txt");
   const ligadoAv = () => html.classList.contains("com-avulsos");
-  // números calculados no build para os 4 recortes (data-n="padrão|+variantes|+desmembrados|os dois")
+  const chaveDe = document.getElementById("aj-destacados");
+  const txtDe = document.getElementById("aj-destacados-txt");
+  const ligadoDe = () => html.classList.contains("com-destacados");
+  // números calculados no build para os 8 recortes (índice = variantes + 2 × avulsos + 4 × destacados)
   function numeros() {
-    const i = (ligado() ? 1 : 0) + (ligadoAv() ? 2 : 0);
+    const i = (ligado() ? 1 : 0) + (ligadoAv() ? 2 : 0) + (ligadoDe() ? 4 : 0);
     document.querySelectorAll("[data-n]").forEach((el) => { el.textContent = el.dataset.n.split("|")[i]; });
   }
   function mostra() {
@@ -52,6 +56,9 @@
     const av = ligadoAv();
     chaveAv.setAttribute("aria-checked", String(av));
     txtAv.textContent = av ? "Também os avulsos da faixa (ex.: C-939)" : "Só o selo em faixa (ex.: C-939-944)";
+    const de = ligadoDe();
+    chaveDe.setAttribute("aria-checked", String(de));
+    txtDe.textContent = de ? "Também os selos recortados do bloco (ex.: C-848)" : "Só o bloco (ex.: B-36)";
   }
   chave.addEventListener("click", () => {
     const on = !ligado();
@@ -65,6 +72,15 @@
     const on = !ligadoAv();
     html.classList.toggle("com-avulsos", on);
     try { localStorage.setItem("brstamps-avulsos", on ? "1" : "0"); } catch (e) { /* navegação privada */ }
+    mostra();
+    numeros();
+    document.dispatchEvent(new CustomEvent("brstamps:variantes", { detail: on }));   // busca.js refaz a lista
+  });
+
+  chaveDe.addEventListener("click", () => {
+    const on = !ligadoDe();
+    html.classList.toggle("com-destacados", on);
+    try { localStorage.setItem("brstamps-destacados", on ? "1" : "0"); } catch (e) { /* navegação privada */ }
     mostra();
     numeros();
     document.dispatchEvent(new CustomEvent("brstamps:variantes", { detail: on }));   // busca.js refaz a lista
