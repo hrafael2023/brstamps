@@ -332,7 +332,7 @@ def bloco_busca(selos, anos, ano=None, cartoes=""):
       <span class="campo-lista"><select id="f-ano"><option value="">Todos</option>{opc_anos}</select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
   </div>
   <form class="filtros-busca" role="search" onsubmit="return false">
-    <input type="search" id="f-q" placeholder="Título, ano, RHM, tema ou designer" aria-label="Buscar" autocomplete="off">
+    <input type="search" id="f-q" placeholder="Busque por selo, RHM, tema, ano ou designer" aria-label="Buscar" autocomplete="off">
   </form>
   <div class="filtros-campos filtros-seis">
     <label><span>Formato</span>
