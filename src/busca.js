@@ -16,7 +16,7 @@
   }
   const campos = {
     q: $("f-q"), ordem: $("f-ordem"), ano: $("f-ano"),
-    tema: $("f-tema"), impressao: $("f-impressao"), designer: $("f-desenhista"), formato: $("f-formato"), cor: $("f-cor"),
+    tema: $("f-tema"), impressao: $("f-impressao"), designer: $("f-desenhista"), formato: $("f-formato"), emissao: $("f-emissao"), cor: $("f-cor"),
   };
   for (const k in campos) if (!campos[k]) delete campos[k];  // filtro de cor só existe se houver cores
   const lista = $("resultados"), paginas = $("paginas"), limpar = $("limpar");
@@ -24,6 +24,7 @@
   const colecaoLigada = () => !!soColecao && soColecao.getAttribute("aria-checked") === "true";
   const POR_PAGINA = 100;
   const TIPOS = ["Comemorativo", "Aéreo", "Semipostal", "Taxa postal"];   // mesma ordem de ORDEM_TIPOS (build.py)
+  const EMISSOES = ["Comemorativos", "Aéreos", "Semipostais", "Taxa postal"];   // opções do filtro Emissão (mesma ordem)
 
   // sem acento, minúsculo
   const norm = (t) => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -58,6 +59,7 @@
       poeOpcoes(campos.tema, [...ix.temas, ...(p0.get("tema") ? [p0.get("tema")] : [])]);
       poeOpcoes(campos.impressao, [...ix.impressoes, ...(p0.get("impressao") ? [p0.get("impressao")] : [])], "Todas");
       poeOpcoes(campos.formato, ix.formatos);
+      if (campos.emissao) poeOpcoes(campos.emissao, EMISSOES, "Todas");
       poeOpcoes(campos.designer, [...ix.desenhistas, ...(p0.get("designer") ? [p0.get("designer")] : [])]);
       lerEndereco();
       aplica("inicio");
@@ -66,7 +68,7 @@
     })
     .catch(() => { if ($("titulo-busca")) $("titulo-busca").textContent = "Não foi possível carregar a busca."; });
 
-  // ---- estado no endereço (?q=&ordem=&ano=&cor=&tema=&impressao=&designer=&formato=)
+  // ---- estado no endereço (?q=&ordem=&ano=&cor=&tema=&impressao=&designer=&formato=&emissao=)
   function lerEndereco() {
     const p = new URLSearchParams(location.search);
     for (const [k, el] of Object.entries(campos)) if (k !== "ano" && p.has(k)) el.value = p.get(k);
@@ -130,14 +132,20 @@
     Branco: ["branco", "branca", "brancos", "brancas"], Cinza: ["cinza", "cinza", "cinza", "cinza"],
   };
   const IMPRESSOS = ["impresso", "impressa", "impressos", "impressas"];
+  const TIPOS_FRASE = {   // Emissão: "selos aéreos", "folhinhas comemorativas", "selos de taxa postal"
+    Comemorativos: ["comemorativo", "comemorativa", "comemorativos", "comemorativas"],
+    "Aéreos": ["aéreo", "aérea", "aéreos", "aéreas"],
+    Semipostais: ["semipostal", "semipostal", "semipostais", "semipostais"],
+    "Taxa postal": ["de taxa postal", "de taxa postal", "de taxa postal", "de taxa postal"],
+  };
   const tituloBusca = $("titulo-busca");
   const tituloPadrao = tituloBusca ? tituloBusca.textContent : "";
-  const temFiltro = () => ["formato", "cor", "impressao", "tema", "designer", "q"].some((k) => campos[k] && campos[k].value.trim())
+  const temFiltro = () => ["formato", "emissao", "cor", "impressao", "tema", "designer", "q"].some((k) => campos[k] && campos[k].value.trim())
     || colecaoLigada();
   // n = nº de resultados, que abre a frase: "20 folhinhas azuis impressas em offset na coleção"
   function frase(n) {
     const v = (k) => (campos[k] ? campos[k].value.trim() : "");
-    const formato = v("formato"), cor = v("cor"), imp = v("impressao"), tema = v("tema"), des = v("designer");
+    const formato = v("formato"), emissao = v("emissao"), cor = v("cor"), imp = v("impressao"), tema = v("tema"), des = v("designer");
     const q = v("q"), ano = ANO_FIXO, colecao = colecaoLigada();
     const nTxt = n.toLocaleString("pt-BR");
     if (!temFiltro()) return ANO_FIXO ? `${nTxt} ${n === 1 ? "selo emitido" : "selos emitidos"} em ${ANO_FIXO}` : `Todos os ${nTxt} selos`;
@@ -145,6 +153,7 @@
     const forma = (f) => f[(plural ? 2 : 0) + (fem ? 1 : 0)];
     let t = n === 0 ? (fem ? "Nenhuma folhinha" : "Nenhum selo")
       : `${nTxt} ${fem ? (plural ? "folhinhas" : "folhinha") : (plural ? "selos" : "selo")}`;
+    if (emissao && TIPOS_FRASE[emissao]) t += " " + forma(TIPOS_FRASE[emissao]);
     if (cor && CORES[cor]) t += " " + forma(CORES[cor]);
     if (imp) t += /relevo/i.test(imp) ? ` com ${imp.toLowerCase()}` : ` ${forma(IMPRESSOS)} em ${imp.toLowerCase()}`;
     if (ano) t += ` de ${ano}`;
@@ -179,7 +188,7 @@
 
   // ---- filtros contextuais: cada filtro só oferece o que existe com os OUTROS filtros aplicados
   function atualizaOpcoes(passa) {
-    const anos = new Set(), cores = new Set(), temas = new Set(), des = new Set(), imps = new Set(), fmts = new Set();
+    const anos = new Set(), cores = new Set(), temas = new Set(), des = new Set(), imps = new Set(), fmts = new Set(), emis = new Set();
     for (const s of selos) {
       if (passa(s, "ano")) anos.add(s.ano);
       if (s.meu && s.cor && passa(s, "cor")) cores.add(s.cor);
@@ -187,6 +196,7 @@
       if (passa(s, "designer")) s.desenhistas.forEach((x) => des.add(x));
       if (passa(s, "impressao")) s.impressoes.forEach((x) => imps.add(x));
       if (passa(s, "formato")) fmts.add(s.formato);
+      if (passa(s, "emissao")) emis.add(EMISSOES[s.tipo]);
     }
     poeOpcoes(campos.ano, [...anos].sort((a, b) => a - b).map(String));
     if (campos.cor) {
@@ -199,6 +209,7 @@
     poeOpcoes(campos.impressao, ordena(imps), "Todas");
     poeOpcoes(campos.designer, ordena(des));
     poeOpcoes(campos.formato, ["Selos", "Folhinhas"].filter((x) => fmts.has(x)));
+    if (campos.emissao) poeOpcoes(campos.emissao, EMISSOES.filter((x) => emis.has(x)), "Todas");
   }
 
   function aplica(origem) {
@@ -207,6 +218,7 @@
     if (campos.cor && campos.cor.value && soColecao) soColecao.setAttribute("aria-checked", "true");
     const termos = norm(campos.q.value).split(/\s+/).filter(Boolean);
     const ano = campos.ano.value, cor = campos.cor ? campos.cor.value : "";
+    const emi = campos.emissao ? campos.emissao.value : "";
     const tema = campos.tema.value, des = campos.designer.value, imp = campos.impressao.value, fmt = campos.formato.value;   // nomes exatos (escolhidos na lista)
     // digitou exatamente um nº RHM ("C-92", "c92", "c 92")? mostra só ele
     // digitou um código RHM inteiro? mostra só ele — e, se for o principal (C-996), também as
@@ -229,6 +241,7 @@
       if (exceto !== "designer" && des && !s.desenhistas.includes(des)) return false;
       if (exceto !== "impressao" && imp && !s.impressoes.includes(imp)) return false;
       if (exceto !== "formato" && fmt && s.formato !== fmt) return false;
+      if (exceto !== "emissao" && emi && EMISSOES[s.tipo] !== emi) return false;
       if (exceto !== "cor" && cor && (!s.meu || s.cor !== cor)) return false;   // cor: só os da coleção
       // cada palavra tem que aparecer (no texto ou no RHM sem pontuação: "c92" = "C-92")
       return termos.every((t) => s.texto.includes(t) || (compacto(t) && s.rhmc.includes(compacto(t))));
@@ -298,7 +311,7 @@
   document.addEventListener("brstamps:variantes", () => aplica("variantes"));   // toggle nas Configurações
   let espera;
   campos.q.addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(aplica, 120); });
-  for (const k of ["ordem", "cor", "tema", "impressao", "designer", "formato"]) if (campos[k]) campos[k].addEventListener("change", aplica);
+  for (const k of ["ordem", "cor", "tema", "impressao", "designer", "formato", "emissao"]) if (campos[k]) campos[k].addEventListener("change", aplica);
   campos.ano.addEventListener("change", () => irParaAno(campos.ano.value));
   if (soColecao) soColecao.addEventListener("click", () => {
     const liga = !colecaoLigada();

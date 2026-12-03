@@ -109,7 +109,7 @@ button { font: inherit; color: inherit; }
   -webkit-appearance: none; appearance: none;
 }
 .filtros-busca input:focus { outline: none; background-color: var(--tile); }
-.filtros-campos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.filtros-campos { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .filtros-campos label { display: block; padding: 10px 16px 12px; border-left: 1px solid var(--line); }
 .filtros-campos label:first-child { border-left: 0; }
 .filtros-campos span {
