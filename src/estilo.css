@@ -227,6 +227,9 @@ button { font: inherit; color: inherit; }
   font-size: clamp(64px, 12vw, 168px);
 }
 .capa h1.h1-ano { font-size: clamp(51px, 9.6vw, 134px); }   /* página de ano: 20% menor */
+/* Ano completo: selo verde ao lado do ano, na altura de um * */
+.h1-ano { display: inline-flex; align-items: flex-start; }
+.icone-completo { width: .3em; height: .3em; margin: .04em 0 0 .06em; color: var(--accent); flex: none; }
 .capa p.sub { margin: 16px 0 0; color: var(--ink-2); font-size: 17px; max-width: 46ch; }
 .capa p.sub#sub-busca { max-width: none; }   /* Arquivo: frase inteira numa linha */
 .passos { display: flex; gap: 8px; }

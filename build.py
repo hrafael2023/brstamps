@@ -365,6 +365,21 @@ def bloco_busca(selos, anos, ano=None, cartoes=""):
 <nav class="paginas" id="paginas" aria-label="Páginas" hidden></nav>"""
 
 
+def ano_completo(selos):
+    """Todos os selos do ano (de todas as emissões: comemorativos, aéreos, semipostais, taxa
+    postal) estão na coleção. Conta os selos principais; as variantes (C-996A) não entram."""
+    principais = [s for s in selos if not s.get("variante")]
+    return bool(principais) and all("meu" in s for s in principais)
+
+
+# selo "Ano completo": roseta (borda de selo) com um visto, ao lado do ano como um *
+ICONE_COMPLETO = ('<svg class="icone-completo" viewBox="0 0 24 24" role="img" aria-label="Ano completo">'
+                  '<title>Ano completo: todos os selos do ano estão na coleção</title>'
+                  '<path fill="currentColor" d="M12.00 0.00 L14.69 1.95 L18.00 1.61 L19.35 4.65 L22.39 6.00 L22.05 9.31 L24.00 12.00 L22.05 14.69 L22.39 18.00 L19.35 19.35 L18.00 22.39 L14.69 22.05 L12.00 24.00 L9.31 22.05 L6.00 22.39 L4.65 19.35 L1.61 18.00 L1.95 14.69 L0.00 12.00 L1.95 9.31 L1.61 6.00 L4.65 4.65 L6.00 1.61 L9.31 1.95Z"/>'
+                  '<path d="m7.6 12.3 3 3 5.8-6.2" fill="none" stroke="#fff" stroke-width="2.2" '
+                  'stroke-linecap="round" stroke-linejoin="round"/></svg>')
+
+
 def pagina_ano(ano, selos, anos, css, js):
     i = anos.index(ano)
     ant = anos[i - 1] if i > 0 else None
@@ -379,7 +394,7 @@ def pagina_ano(ano, selos, anos, css, js):
 <section class="capa">
   <div>
     <p class="rotulo">Brasil · selos de</p>
-    <h1 class="h1-ano">{ano}</h1>
+    <h1 class="h1-ano">{ano}{ICONE_COMPLETO if ano_completo(selos) else ""}</h1>
     <p class="sub" id="titulo-busca" aria-live="polite">{plural(sum(not s.get("variante") for s in selos), 'selo emitido', 'selos emitidos')} em {ano}.</p>
     <div class="capa-acoes"><button type="button" class="passo" id="limpar" hidden>× Limpar filtros</button></div>
   </div>
