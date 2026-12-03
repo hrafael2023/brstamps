@@ -846,10 +846,7 @@ def pagina_colecao(meta, corpo_md, selos_c, por_rhm, avisos, css, js):
   <h1 class="h1-medio">{e(titulo)}</h1>
   {f'<p class="sub">{e(meta["descricao"])}</p>' if meta.get('descricao') else ''}
 </div></section>
-<div class="numeros numeros-2">
-  <div><b>{len(selos_c)}</b><span>{'selo' if len(selos_c) == 1 else 'selos'}</span></div>
-  <div><b>{n_meu}</b><span>na coleção</span></div>
-</div>
+{numeros(selos_c, ('selo', 'selos'))}
 {f'<div class="texto texto-colecao">{texto}</div>' if texto else ''}
 <div class="vista">
   <label class="ordenar"><span>Ordenar</span>
