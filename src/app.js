@@ -297,14 +297,6 @@
   mostra();
 })();
 (() => {
-  // ---------- Voltar: volta para a página anterior do site; sem histórico, vai para o link (Coleções)
-  document.querySelectorAll("[data-voltar]").forEach((a) => {
-    a.addEventListener("click", (ev) => {
-      let doSite = false;
-      try { doSite = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) { /* referrer inválido */ }
-      if (doSite && history.length > 1) { ev.preventDefault(); history.back(); }
-    });
-  });
   // ---------- Ordenar nas coleções: reordena os cartões da grade (data do selo ou título)
   const sel = document.querySelector("[data-ordena-grade]");
   const grade = document.querySelector(".grade");
