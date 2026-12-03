@@ -922,6 +922,11 @@ def pagina_admin(css, js):
 # ------------------------------------------------------------------ main
 def main():
     selos = json.loads((RAIZ / "data" / "selos.json").read_text(encoding="utf-8"))
+    # selos sem código RHM ficam fora do site: são outra forma de um selo que já tem código
+    # (tira se-tenant, selo de folhinha avulso, painel completo, variante de papel/picote).
+    # Exceção: se um deles estiver na coleção, aparece (para a foto não sumir sem aviso).
+    sem_rhm = [s for s in selos if not s["rhm"] and "meu" not in s]
+    selos = [s for s in selos if s["rhm"] or "meu" in s]
     marca_variantes(selos)
     por_ano = defaultdict(list)
     for s in selos:
@@ -977,6 +982,7 @@ def main():
         grava(DIST / secao / "index.html", pagina_simples(secao, meta, corpo_md, por_rhm, avisos, css))
     grava(DIST / "index.html", pagina_inicio(selos, colecoes, textos, por_rhm, css, js))
     grava(DIST / "admin" / "index.html", pagina_admin(asset("admin.css"), asset("admin.js")))
+    print(f"  {len(sem_rhm)} selos sem RHM escondidos (repetem selos com código)")
     for a in avisos:
         print("  aviso:", a)
 
