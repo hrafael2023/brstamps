@@ -340,3 +340,21 @@
   };
   sel.addEventListener("change", ordena);
 })();
+
+// Página de ano: setas ← e → do teclado vão para o ano anterior / próximo
+// (não quando há uma ficha ou painel aberto, um campo em foco ou uma lista de filtro aberta)
+(() => {
+  const links = document.querySelectorAll(".capa .passos a.passo[href]");
+  if (!links.length) return;
+  const ant = [...links].find((a) => /^Ano anterior/.test(a.getAttribute("aria-label") || ""));
+  const prox = [...links].find((a) => /^Próximo ano/.test(a.getAttribute("aria-label") || ""));
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (document.querySelector("dialog[open]")) return;
+    const alvo = e.target;
+    if (alvo.closest && alvo.closest("input, textarea, select, [contenteditable], [role=listbox], [role=option], [role=slider]")) return;
+    const a = e.key === "ArrowLeft" ? ant : prox;
+    if (a) location.href = a.href;
+  });
+})();
