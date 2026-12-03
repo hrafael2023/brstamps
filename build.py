@@ -367,7 +367,7 @@ def pagina_ano(ano, selos, anos, css, js):
 <section class="capa">
   <div>
     <p class="rotulo">Brasil · selos de</p>
-    <h1>{ano}</h1>
+    <h1 class="h1-ano">{ano}</h1>
     <p class="sub" id="titulo-busca" aria-live="polite">{plural(sum(not s.get("variante") for s in selos), 'selo emitido', 'selos emitidos')} em {ano}.</p>
     <div class="capa-acoes"><button type="button" class="passo" id="limpar" hidden>× Limpar filtros</button></div>
   </div>
