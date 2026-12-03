@@ -377,13 +377,17 @@ def ano_completo(selos):
 # selo "Ano completo": roseta (borda de selo) com um visto, ao lado do ano como um *
 ICONE_COMPLETO = ('<svg class="icone-completo" viewBox="0 0 24 24" role="img" aria-label="Ano completo">'
                   '<title>Ano completo: todos os selos do ano estão na coleção</title>'
-                  '<path fill="currentColor" d="M12.00 0.00 L14.69 1.95 L18.00 1.61 L19.35 4.65 L22.39 6.00 L22.05 9.31 L24.00 12.00 L22.05 14.69 L22.39 18.00 L19.35 19.35 L18.00 22.39 L14.69 22.05 L12.00 24.00 L9.31 22.05 L6.00 22.39 L4.65 19.35 L1.61 18.00 L1.95 14.69 L0.00 12.00 L1.95 9.31 L1.61 6.00 L4.65 4.65 L6.00 1.61 L9.31 1.95Z"/>'
+                  '<path fill="url(#grad-completo)" d="M12.00 0.00 L14.69 1.95 L18.00 1.61 L19.35 4.65 L22.39 6.00 L22.05 9.31 L24.00 12.00 L22.05 14.69 L22.39 18.00 L19.35 19.35 L18.00 22.39 L14.69 22.05 L12.00 24.00 L9.31 22.05 L6.00 22.39 L4.65 19.35 L1.61 18.00 L1.95 14.69 L0.00 12.00 L1.95 9.31 L1.61 6.00 L4.65 4.65 L6.00 1.61 L9.31 1.95Z"/>'
                   '<path d="m7.6 12.3 3 3 5.8-6.2" fill="none" stroke="#fff" stroke-width="2.2" '
                   'stroke-linecap="round" stroke-linejoin="round"/></svg>')
 
 
 # o mesmo desenho como <symbol>, para o combo do filtro Ano (app.js usa <use href="#icone-completo">)
+# + o gradiente verde -> amarelo do título da home (usado pelo selo da página e da lista)
 SIMBOLO_COMPLETO = ('<svg width="0" height="0" style="position:absolute" aria-hidden="true">'
+                    '<defs><linearGradient id="grad-completo" x1="0" y1="0" x2="1" y2="0">'
+                    '<stop offset="0" stop-color="#009c3b"/><stop offset=".5" stop-color="#6dbb1e"/>'
+                    '<stop offset="1" stop-color="#f2c200"/></linearGradient></defs>'
                     '<symbol id="icone-completo" viewBox="0 0 24 24">'
                     + ICONE_COMPLETO.split("</title>", 1)[1].replace("</svg>", "") + '</symbol></svg>')
 
