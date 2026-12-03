@@ -1,6 +1,15 @@
 // brstamps — Configurações (ícone no alto à direita, painel lateral). Em todas as páginas.
 // Variantes: selos com letra depois do código (C-996A) são variações do selo sem letra (C-996).
 // Desligado (padrão): o site mostra só os principais. A escolha fica salva neste navegador.
+// Celular: o placeholder longo das buscas ("Título, ano, RHM, tema ou designer") vira só "Buscar"
+(() => {
+  const mq = matchMedia("(max-width: 560px)");
+  const campos = [...document.querySelectorAll(".busca-grande input, #f-q")];
+  campos.forEach((c) => { c.dataset.ph = c.placeholder; });
+  const poe = () => campos.forEach((c) => { c.placeholder = mq.matches ? "Buscar" : c.dataset.ph; });
+  poe();
+  mq.addEventListener("change", poe);
+})();
 (() => {
   const CHAVE = "brstamps-variantes";
   const html = document.documentElement;
