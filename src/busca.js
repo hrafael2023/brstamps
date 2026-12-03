@@ -253,7 +253,12 @@
     // "rio" é a palavra inteira (não acha "Riograndense"). O resto da busca segue normal.
     const bruto = campos.q.value.replace(/[“”„]/g, '"');
     const exatos = [...bruto.matchAll(/"([^"]*)"?/g)].map((m) => m[1].trim()).filter(Boolean).map(exato);
-    const livre = bruto.replace(/"[^"]*"?/g, " ");
+    const livre0 = bruto.replace(/"[^"]*"?/g, " ");
+    // lista de códigos ("C-1255, C-1313, C-1433" ou "C-1255 C-1313"): mostra cada um deles (exato)
+    const pedacos = livre0.split(/[,;\s]+/).filter(Boolean);
+    const codigos = pedacos.length > 1 && pedacos.every((t) => /^[a-z]{1,3}-?\d+[a-z]*(-\d+)?$/i.test(t))
+      ? pedacos.map(exato) : null;
+    const livre = codigos ? "" : livre0;
     const termos = norm(livre).split(/\s+/).filter(Boolean);
     const ano = campos.ano.value, cor = campos.cor ? campos.cor.value : "";
     const emi = campos.emissao ? campos.emissao.value : "";
@@ -282,6 +287,7 @@
       if (soMeus && !s.meu) return false;
       if (exceto !== "ano" && ano && s.ano !== +ano) return false;   // na página de ano, nem o RHM exato sai do ano
       if (!exatos.every((f) => f(s))) return false;
+      if (codigos) return codigos.some((f) => f(s));
       if (rhmExato) return ehCodigo(s);
       if (exceto !== "tema" && tema && !s.temas.includes(tema)) return false;
       if (exceto !== "designer" && des && !s.desenhistas.includes(des)) return false;
