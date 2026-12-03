@@ -970,25 +970,10 @@ def pagina_simples(secao, meta, corpo_md, por_rhm, avisos, css):
     return pagina(f"{titulo} · {NOME}", meta.get("descricao") or titulo, f"/{secao}/", corpo, css, secao=secao)
 
 
-def pagina_admin(css, js):
-    return f"""<!doctype html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
-<title>Admin · {NOME}</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&display=swap">
-<link rel="stylesheet" href="{css}">
-<script src="{js}" defer></script>
-</head>
-<body data-base="{BASE}" data-repo="{REPO}">
-
-<section class="config" id="config" hidden>
+def config_admin():
+    return f"""<section class="config" id="config" hidden>
   <h1>Admin</h1>
-  <p>Para criar coleções, cole o token do GitHub deste site. Ele fica salvo só neste navegador.</p>
+  <p>Para usar o admin, cole o token do GitHub deste site. Ele fica salvo só neste navegador.</p>
   <ol>
     <li>No GitHub: <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b>.</li>
     <li>Repository access: <b>Only select repositories</b> → <code>{e(REPO)}</code>.</li>
@@ -998,11 +983,77 @@ def pagina_admin(css, js):
   <p><button class="btn" id="cfg-salvar">Entrar</button></p>
   <p class="status" id="cfg-status"></p>
   <p class="versao-admin" title="Versão publicada (commit {VERSAO_COMPLETA})">Versão {VERSAO}</p>
-</section>
+</section>"""
+
+
+def menu_admin(atual):
+    itens = [("Coleções", "/admin/"), ("Cores", "/admin/cores/")]
+    cur = ' aria-current="page"'
+    links = "".join(f'<a href="{BASE}{h}"{cur if n == atual else ""}>{n}</a>' for n, h in itens)
+    return f'<nav class="menu-admin">{links}</nav>'
+
+
+def cabeca_admin(titulo, css, js):
+    return f"""<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{titulo} · Admin · {NOME}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&display=swap">
+<link rel="stylesheet" href="{css}">
+<script src="{js}" defer></script>
+</head>
+<body data-base="{BASE}" data-repo="{REPO}">
+"""
+
+
+def pagina_admin_cores(css, js):
+    bolas = "".join(f'<button class="cor-opcao" data-cor="{c}"><span class="bola" style="background:{HEX_COR[c]}"></span>{c}</button>' for c in CORES)
+    filtro = "".join(f'<option value="{c}">{c}</option>' for c in CORES)
+    return cabeca_admin("Edição de Cores", css, js) + config_admin() + f"""
+<div class="app app-cores" id="app" hidden>
+  <main>
+    <nav class="abas">
+      {menu_admin("Cores")}
+      <div class="acoes filtros-cores">
+        <input id="cc-busca" placeholder="Título, RHM ou ano">
+        <select id="cc-cor"><option value="">Todas as cores</option>{filtro}</select>
+        <button id="trocar-token">Trocar token</button>
+      </div>
+    </nav>
+    <p class="status cc-status" id="cc-status"></p>
+    <ul class="grade grade-cores" id="grade"></ul>
+    <footer class="rodape-admin"><p class="versao-admin" title="Versão publicada (commit {VERSAO_COMPLETA})">Versão {VERSAO}</p></footer>
+  </main>
+</div>
+
+<dialog class="editor-cor" id="editor">
+  <header><div><b id="ed-titulo"></b><span id="ed-meta"></span></div><button id="ed-fechar" aria-label="Fechar">×</button></header>
+  <div class="ed-corpo">
+    <span class="ed-img"><img id="ed-img" alt=""></span>
+    <div>
+      <p class="ed-rotulo">Cor predominante</p>
+      <div class="cores-opcoes">{bolas}</div>
+      <p class="status" id="ed-status"></p>
+    </div>
+  </div>
+</dialog>
+</body>
+</html>
+"""
+
+
+def pagina_admin(css, js):
+    return cabeca_admin("Coleções", css, js) + f"""
+{config_admin()}
 
 <div class="app" id="app" hidden>
   <aside class="painel">
-    <header><b>Criar coleção</b><button id="trocar-token">Trocar token</button></header>
+    <header>{menu_admin("Coleções")}<button id="trocar-token">Trocar token</button></header>
 
     <section class="bloco">
       <h2>Coleção</h2>
@@ -1069,6 +1120,12 @@ def pagina_admin(css, js):
 # ------------------------------------------------------------------ main
 def main():
     selos = json.loads((RAIZ / "data" / "selos.json").read_text(encoding="utf-8"))
+    # cor predominante escolhida à mão no /admin/cores/ (vence a análise automática)
+    arq_manuais = RAIZ / "data" / "cores-manuais.json"
+    manuais = json.loads(arq_manuais.read_text(encoding="utf-8")) if arq_manuais.exists() else {}
+    for s in selos:
+        if manuais.get(s["slug"]) in CORES:
+            s["cor"] = manuais[s["slug"]]
     # selos sem código RHM ficam fora do site: são outra forma de um selo que já tem código
     # (tira se-tenant, selo de folhinha avulso, painel completo, variante de papel/picote).
     # Exceção: se um deles estiver na coleção, aparece (para a foto não sumir sem aviso).
@@ -1132,6 +1189,7 @@ def main():
         grava(DIST / secao / "index.html", pagina_simples(secao, meta, corpo_md, por_rhm, avisos, css))
     grava(DIST / "index.html", pagina_inicio(selos, colecoes, textos, por_rhm, css, js))
     grava(DIST / "admin" / "index.html", pagina_admin(asset("admin.css"), asset("admin.js")))
+    grava(DIST / "admin" / "cores" / "index.html", pagina_admin_cores(asset("admin.css"), asset("admin-cores.js")))
     print(f"  {len(sem_rhm)} selos sem RHM escondidos (repetem selos com código)")
     for a in avisos:
         print("  aviso:", a)
