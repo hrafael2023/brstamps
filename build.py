@@ -211,7 +211,7 @@ MENU = [("arquivo", "Arquivo", "/arquivo/"), ("colecoes", "Coleções", "/coleco
 
 def menu(secao):
     atual = ' aria-current="page"'
-    return "".join(f'<a href="{BASE}{url}"{atual if chave == secao else ""}>{nome}</a>'
+    return "".join(f'<a href="{BASE}{url}" data-t="{nome}"{atual if chave == secao else ""}>{nome}</a>'
                    for chave, nome, url in MENU)
 
 
