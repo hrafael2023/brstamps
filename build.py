@@ -480,7 +480,7 @@ def pagina_ano(ano, selos, anos, css, js):
     <p class="rotulo">Brasil · selos de</p>
     <h1 class="h1-ano">{ano}{ICONE_COMPLETO if ano_completo(selos) else ""}</h1>
     <p class="sub" id="titulo-busca" aria-live="polite">{plural(sum(padrao(s) for s in selos), 'selo emitido', 'selos emitidos')} em {ano}.</p>
-    <div class="capa-acoes"><button type="button" class="passo" id="limpar" hidden>× Limpar filtros</button></div>
+    <div class="capa-acoes"><button type="button" class="passo" id="limpar">× Limpar filtros</button></div>
   </div>
   <div class="passos">{passo(ant, '← ' + str(ant) if ant else '←', 'Ano anterior')}{passo(prox, (str(prox) + ' →') if prox else '→', 'Próximo ano')}</div>
 </section>
@@ -608,6 +608,7 @@ def pagina_arquivo(selos, anos, css, js):
     <h1 class="h1-frase" id="titulo-busca" aria-live="polite">Todos os {fmt(len(principais))} selos</h1>
     <p class="sub" id="sub-busca">Selos {DESC_TIPOS}, <span{troca_n(n_meus)}>{n_meus[0]}</span> deles na coleção.</p>
     <div class="capa-acoes"><button type="button" class="passo" id="limpar" hidden>× Limpar filtros</button></div>
+    <script>if (/[?&](q|ano|cor|tema|impressao|designer|formato|emissao)=[^&]/.test(location.search)) document.getElementById("limpar").hidden = false;</script>
   </div>
 </section>
 {bloco_busca(selos, anos)}
