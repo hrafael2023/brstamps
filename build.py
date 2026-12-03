@@ -147,6 +147,8 @@ def num(x):
 
 
 def texto_mm(s):
+    if s.get("mm_lado"):
+        return f"{num(s['mm_lado'])} × {num(s['mm_lado'])} mm (losango)"
     w, h = s["mm"]
     base = f"{num(w)} × {num(h)} mm"
     return {"estimado": f"≈ {base} (estimado)",

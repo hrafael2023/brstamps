@@ -27,6 +27,7 @@ from PIL import Image, ImageOps
 RAIZ = Path(__file__).resolve().parent.parent
 DADOS = RAIZ / "data" / "selos.json"
 TAMANHOS = RAIZ / "data" / "tamanhos.json"     # {RHM: "21 x 26"} medidas à mão
+LOSANGOS = RAIZ / "data" / "losangos.json"     # {RHM: lado em mm} selos em losango
 TITULOS = RAIZ / "data" / "titulos_pt.json"   # {título no Colnect: título em português}
 IMG = RAIZ / "public" / "img"
 COLECAO_PADRAO = Path.home() / "Downloads" / "colecao-selos"
@@ -196,6 +197,14 @@ def calcula_tamanhos(selos):
             it["mm"] = [round(lado, 1), round(lado / prop, 1)] if prop >= 1 \
                 else [round(lado * prop, 1), round(lado, 1)]
         it["mm_fonte"] = "estimado"
+
+    # losango: a imagem é a caixa em volta do selo inclinado, lado × √2 (o catálogo dá o lado)
+    losangos = json.loads(LOSANGOS.read_text(encoding="utf-8")) if LOSANGOS.exists() else {}
+    for it in selos:
+        lado = losangos.get(it["rhm"])
+        if isinstance(lado, (int, float)):
+            caixa = round(lado * 2 ** .5, 1)
+            it["mm"], it["mm_lado"], it["mm_fonte"] = [caixa, caixa], lado, "losango"
 
     for it in selos:
         for k in ("_mm_scan", "_serie", "_tamanho"):
