@@ -25,6 +25,38 @@
     ? window.brstampsOrdem()
     : [...document.querySelectorAll(".grade > li:not([hidden]) .selo[data-slug]")].map((b) => b.dataset.slug));
 
+  // atributos da imagem de um selo (foto colorida com srcset, ou a referência do catálogo)
+  function aplicaImg(img, s) {
+    if (s.meu) {
+      img.sizes = SIZES;
+      img.srcset = s.meu.srcset;
+      img.src = s.meu.src;
+      img.width = s.meu.w; img.height = s.meu.h;
+    } else if (s.cat) {
+      img.removeAttribute("srcset"); img.removeAttribute("sizes");
+      img.src = s.cat.src;
+      img.width = s.cat.w; img.height = s.cat.h;
+    }
+    img.alt = s.titulo;
+  }
+  const SIZES = "(max-width: 820px) 80vw, 560px";
+  const cache = new Map();   // slug -> Promise (imagem baixada e decodificada)
+  let trocas = 0;
+  function carregaImg(s) {
+    if (!s || !(s.meu || s.cat)) return Promise.resolve();
+    if (!cache.has(s.slug)) {
+      const pre = new Image();
+      aplicaImg(pre, s);
+      cache.set(s.slug, (pre.decode ? pre.decode() : Promise.resolve()).catch(() => {}));
+    }
+    return cache.get(s.slug);
+  }
+  // deixa prontos o anterior e o próximo, para a troca ser imediata
+  function vizinhos(slug) {
+    const o = ordem(), p = o.indexOf(slug);
+    [o[p - 1], o[p + 1]].forEach((x) => x && carregaImg(selos.get(x)));
+  }
+
   function passo(d) {
     const o = ordem(), p = o.indexOf(atual), n = p + d;
     if (p < 0 || n < 0 || n >= o.length) return;   // sem loop: para no primeiro e no último
@@ -37,19 +69,14 @@
     atual = slug;
     dlg.classList.toggle("tem", !!s.meu);
     dlg.classList.toggle("falta", !s.meu);
-    const img = $(".ficha-img img");
-    if (s.meu) {
-      img.srcset = s.meu.srcset;
-      img.sizes = "(max-width: 820px) 80vw, 560px";
-      img.src = s.meu.src;
-      img.width = s.meu.w; img.height = s.meu.h;
-    } else if (s.cat) {
-      img.removeAttribute("srcset"); img.removeAttribute("sizes");
-      img.src = s.cat.src;
-      img.width = s.cat.w; img.height = s.cat.h;
-    }
-    img.alt = s.titulo;
-    escalaFicha();
+    // a imagem só troca depois de carregada: antes, o navegador mostrava a foto anterior já com
+    // o tamanho/proporção da nova (o selo parecia pequeno e depois "crescia")
+    const vez = ++trocas;
+    carregaImg(s).then(() => {
+      if (vez !== trocas) return;   // já passou para outro selo
+      aplicaImg($(".ficha-img img"), s);
+      escalaFicha();
+    });
     $(".ficha-aviso").hidden = !!s.meu;
     $(".ficha-rotulo").textContent = [s.rhm ? "RHM " + s.rhm : null, s.tipo, s.ano].filter(Boolean).join(" · ");
     $(".ficha-topo h2").textContent = s.titulo;
@@ -62,6 +89,7 @@
     $(".ficha-conteudo").scrollTop = 0;
     $(".ficha-corpo").scrollTop = 0;
     history.replaceState(null, "", location.pathname + location.search + "#" + slug);
+    vizinhos(slug);
   }
 
   // na ficha, o modo tamanho real usa a mesma escala da grade
