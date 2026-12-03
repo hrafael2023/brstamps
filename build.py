@@ -832,7 +832,7 @@ def pagina_colecao(meta, corpo_md, selos_c, por_rhm, avisos, css, js):
     dados = json.dumps([dados_modal(s) for s in selos_c], ensure_ascii=False,
                        separators=(",", ":")).replace("</", "<\\/")
     corpo = f"""
-<nav class="migalhas" aria-label="Você está em"><a href="{BASE}/colecoes/">Coleções</a><span>/</span>{e(titulo)}</nav>
+<a class="voltar" href="{BASE}/colecoes/" data-voltar><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Voltar</a>
 <section class="capa"><div>
   <p class="rotulo">Coleção</p>
   <h1 class="h1-medio">{e(titulo)}</h1>
@@ -844,10 +844,16 @@ def pagina_colecao(meta, corpo_md, selos_c, por_rhm, avisos, css, js):
 </div>
 {f'<div class="texto texto-colecao">{texto}</div>' if texto else ''}
 <div class="vista">
+  <label class="ordenar"><span>Ordenar</span>
+    <select id="f-ordem" aria-label="Ordenar" data-ordena-grade>
+      <option value="antigo">Mais antigo</option>
+      <option value="recente">Mais recente</option>
+      <option value="alfa">Ordem alfabética</option>
+    </select></label>
   <p class="resultado-total">{plural(len(selos_c), 'selo', 'selos')}</p>
 </div>
 <ul class="grade">
-{''.join(cartao(s, i, mostra_ano=True) for i, s in enumerate(selos_c))}
+{''.join(cartao(s, i, mostra_ano=True) for i, s in enumerate(sorted(selos_c, key=lambda s: s["data"] or f"{s['ano']}-99")))}
 </ul>
 {FICHA}
 <script id="dados" type="application/json">{dados}</script>

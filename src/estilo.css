@@ -210,6 +210,15 @@ button { font: inherit; color: inherit; }
 .topo nav a { text-decoration: none; color: var(--ink-2); }
 .topo nav a:hover, .topo nav a[aria-current] { color: var(--ink); }
 
+/* ---------- Voltar (páginas de coleção; mesmo botão do music-br) ---------- */
+.voltar {
+  display: inline-flex; align-items: center; gap: 6px; height: 32px; margin-top: 20px; padding: 0 12px 0 10px;
+  border: 1px solid var(--line); background: var(--paper); border-radius: 3px;
+  color: var(--ink-2); font-size: 13px; font-weight: 500; text-decoration: none;
+}
+.voltar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.voltar:hover { border-color: var(--ink); color: var(--ink); }
+
 /* ---------- migalhas e cabeçalho da página ---------- */
 .migalhas { font-size: 13px; color: var(--muted); padding: 20px 0 0; }
 .migalhas a { text-decoration: none; }
@@ -284,6 +293,7 @@ button { font: inherit; color: inherit; }
 .vista .ordenar select:focus { outline: none; }
 /* total de selos à direita, onde ficava o Ordenar; toggles logo depois */
 .vista .chaves { display: inline-flex; align-items: center; gap: 24px; margin-left: auto; }
+.vista .ordenar + .resultado-total { margin-left: auto; }   /* coleções: total à direita */
 /* "× Limpar filtros" abaixo da frase do título, no mesmo box das setas de ano */
 .capa-acoes { margin-top: 20px; display: flex; gap: 8px; }
 .capa-acoes:has(> [hidden]:only-child) { display: none; }

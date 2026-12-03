@@ -296,4 +296,27 @@
   filtraItens();
   mostra();
 })();
-
+(() => {
+  // ---------- Voltar: volta para a página anterior do site; sem histórico, vai para o link (Coleções)
+  document.querySelectorAll("[data-voltar]").forEach((a) => {
+    a.addEventListener("click", (ev) => {
+      let doSite = false;
+      try { doSite = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) { /* referrer inválido */ }
+      if (doSite && history.length > 1) { ev.preventDefault(); history.back(); }
+    });
+  });
+  // ---------- Ordenar nas coleções: reordena os cartões da grade (data do selo ou título)
+  const sel = document.querySelector("[data-ordena-grade]");
+  const grade = document.querySelector(".grade");
+  if (!sel || !grade) return;
+  const itens = [...grade.children];
+  const ordena = () => {
+    const v = sel.value;
+    const lista = itens.slice().sort((a, b) => (v === "alfa"
+      ? a.dataset.titulo.localeCompare(b.dataset.titulo, "pt")
+      : a.dataset.data.localeCompare(b.dataset.data)));
+    if (v === "recente") lista.reverse();
+    lista.forEach((li) => grade.appendChild(li));
+  };
+  sel.addEventListener("change", ordena);
+})();
