@@ -238,17 +238,17 @@
     const ano = campos.ano.value, cor = campos.cor ? campos.cor.value : "";
     const emi = campos.emissao ? campos.emissao.value : "";
     const tema = campos.tema.value, des = campos.designer.value, imp = campos.impressao.value, fmt = campos.formato.value;   // nomes exatos (escolhidos na lista)
-    // digitou exatamente um nº RHM ("C-92", "c92", "c 92")? mostra só ele
-    // digitou um código RHM inteiro? mostra só ele — e, se for o principal (C-996), também as
-    // variantes (C-996A), que aparecem quando Variantes está ligado nas Configurações
+    // digitou um código RHM ("C-2", "c2", "C-0795")? mostra os códigos que COMEÇAM com ele:
+    // C-2 -> C-2, C-20…C-29, C-200…, C-2000…; C-996 -> C-996 e a variante C-996A; C-996A -> só ela.
+    // (variantes e avulsos continuam dependendo das Configurações)
     const inteiro = compacto(campos.q.value);
     const kq = /\d/.test(inteiro) ? chaveRhm(campos.q.value) : null;
-    // C-940 (avulso de uma faixa) também acha a faixa C-939-944
     const kqn = kq && kq.base.match(/^([a-z]+)(\d+)$/);
-    const naFaixa = (s) => !!(kqn && s.intervalo && s.intervalo.pre === kqn[1] && s.intervalo.de <= +kqn[2] && +kqn[2] <= s.intervalo.ate);
-    const ehCodigo = (s) => s.rhmc === inteiro || naFaixa(s) || (kq && s.rhmk && (s.rhmk.cod === kq.cod
-      || (kq.cod === kq.base && s.variante && s.rhmk.base === kq.base)));
-    const rhmExato = !!inteiro && /\d/.test(inteiro) && selos.some((s) => s.rhmc === inteiro || naFaixa(s) || (kq && s.rhmk && s.rhmk.cod === kq.cod));
+    // faixa C-939-944: entra se o 1º número começa com o digitado (C-93) ou se contém o nº (C-940)
+    const naFaixa = (s) => !!(kqn && s.intervalo && s.intervalo.pre === kqn[1] && kq.cod === kq.base
+      && (String(s.intervalo.de).startsWith(kqn[2]) || (s.intervalo.de <= +kqn[2] && +kqn[2] <= s.intervalo.ate)));
+    const ehCodigo = (s) => s.rhmc === inteiro || naFaixa(s) || !!(kq && s.rhmk && s.rhmk.cod.startsWith(kq.cod));
+    const rhmExato = !!kq && selos.some(ehCodigo);
     const soMeus = colecaoLigada();
     const comVariantes = document.documentElement.classList.contains("com-variantes");
     const comAvulsos = document.documentElement.classList.contains("com-avulsos");
