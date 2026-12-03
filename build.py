@@ -320,7 +320,7 @@ def cartao(s, i, mostra_ano=False):
     return f"""<li {dados}><button class="selo {'tem' if tem else 'falta'}" type="button" data-slug="{e(s['slug'])}" aria-haspopup="dialog">
   <span class="selo-img" style="--rw:{rw:.2f}%;--rh:{rh:.2f}%">{img_tag(s, eager=i < 4)}</span>
   <span class="selo-info">
-    <span class="selo-meta"><span class="selo-rhm">{e('RHM ' + s['rhm']) if s['rhm'] else '—'}</span><span class="selo-tipo">{TIPOS[s['tipo']] + (f' · {s["ano"]}' if mostra_ano else '')}</span></span>
+    <span class="selo-meta"><span class="selo-rhm">{e('RHM ' + s['rhm']) if s['rhm'] else '—'}</span><span class="selo-tipo">{s['ano']}</span></span>
     <span class="selo-titulo">{e(s['titulo'])}</span>
     {f'<span class="selo-autor">Designer: <b>{e(autor)}</b></span>' if autor else ''}
   </span>

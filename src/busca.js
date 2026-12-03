@@ -23,7 +23,6 @@
   const soColecao = $("chave-colecao");
   const colecaoLigada = () => !!soColecao && soColecao.getAttribute("aria-checked") === "true";
   const POR_PAGINA = 100;
-  const TIPOS = ["Comemorativo", "Aéreo", "Semipostal", "Taxa postal"];   // mesma ordem de ORDEM_TIPOS (build.py)
   const EMISSOES = ["Comemorativos", "Aéreos", "Semipostais", "Taxa postal"];   // opções do filtro Emissão (mesma ordem)
 
   // sem acento, minúsculo
@@ -317,7 +316,7 @@
     return `<li><a class="selo ${s.meu ? "tem" : "falta"}" href="${BASE}/ano/${s.ano}/#${s.slug}" data-slug="${s.slug}" aria-haspopup="dialog">
   <span class="selo-img" style="--rw:${rw}%;--rh:${rh}%"><img src="${s.img}"${srcset} width="${s.w}" height="${s.h}" alt="${esc(s.titulo)}" loading="lazy" decoding="async"></span>
   <span class="selo-info">
-    <span class="selo-meta"><span class="selo-rhm">${s.rhm ? "RHM " + esc(s.rhm) : "—"}</span><span class="selo-tipo">${TIPOS[s.tipo]} · ${s.ano}</span></span>
+    <span class="selo-meta"><span class="selo-rhm">${s.rhm ? "RHM " + esc(s.rhm) : "—"}</span><span class="selo-tipo">${s.ano}</span></span>
     <span class="selo-titulo">${esc(s.titulo)}</span>
     ${autor ? `<span class="selo-autor">Designer: <b>${esc(autor)}</b></span>` : ""}
   </span>
