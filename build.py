@@ -18,6 +18,7 @@ import shutil
 from collections import defaultdict
 from pathlib import Path
 import subprocess
+from urllib.parse import quote
 from datetime import datetime, timezone, timedelta
 
 RAIZ = Path(__file__).resolve().parent
@@ -113,9 +114,13 @@ def plural(n, um, varios):
     return f"{n} {um if n == 1 else varios}"
 
 
-def numeros(selos, rotulo_total):
+EMISSAO_FILTRO = {"comemorativo": "Comemorativos", "aereo": "Aéreos", "semipostal": "Semipostais", "taxa": "Taxa postal"}
+
+
+def numeros(selos, rotulo_total, links=False):
     """Faixa de números: total, todos os tipos (0 quando não há) e quantos na coleção.
-    rotulo_total = (singular, plural); com 1 o rótulo vai no singular."""
+    rotulo_total = (singular, plural); com 1 o rótulo vai no singular.
+    links=True (home): cada número vira link para o Arquivo já filtrado, com seta →."""
     fmt = lambda n: f"{n:,}".replace(",", ".")
 
     def itens(ss):
@@ -127,9 +132,16 @@ def numeros(selos, rotulo_total):
     # padrão = sem variantes; com elas ligadas (Configurações), ajustes.js troca pelos data-com
     sem, com = itens([s for s in selos if not s.get("variante")]), itens(selos)
     troca = lambda a, b: f' data-sem="{a}" data-com="{b}"' if a != b else ""
-    return (f'<div class="numeros" style="--n:{len(sem)}">'
-            + "".join(f"<div><b{troca(fmt(n1), fmt(n2))}>{fmt(n1)}</b><span{troca(r1, r2)}>{r1}</span></div>"
-                      for (n1, r1), (n2, r2) in zip(sem, com)) + "</div>")
+    destinos = ([f"{BASE}/arquivo/"]
+                + [f"{BASE}/arquivo/?emissao={quote(EMISSAO_FILTRO[t])}" for t in ORDEM_TIPOS]
+                + [f"{BASE}/arquivo/?colecao=1"])
+    def item(i, n1, r1, n2, r2):
+        miolo = f"<b{troca(fmt(n1), fmt(n2))}>{fmt(n1)}</b><span{troca(r1, r2)}>{r1}</span>"
+        if links:
+            return f'<a class="num-link" href="{destinos[i]}">{miolo}<i class="seta" aria-hidden="true">→</i></a>'
+        return f"<div>{miolo}</div>"
+    return (f'<div class="numeros{" numeros-links" if links else ""}" style="--n:{len(sem)}">'
+            + "".join(item(i, n1, r1, n2, r2) for i, ((n1, r1), (n2, r2)) in enumerate(zip(sem, com))) + "</div>")
 
 
 # ------------------------------------------------------------------ html
@@ -426,7 +438,7 @@ def pagina_inicio(selos, colecoes, textos, por_rhm, css, js):
     </form>
   </div>
 </section>
-{numeros(selos, ('selo catalogado', 'selos catalogados'))}
+{numeros(selos, ('selo', 'selos'), links=True)}
 {bloco_ultimos}<section class="bloco-home">
   <header class="bloco-topo"><h2>Coleções</h2><a href="{BASE}/colecoes/">Ver todas →</a></header>
   {cartoes_colecoes(colecoes[:3])}

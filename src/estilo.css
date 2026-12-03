@@ -88,7 +88,12 @@ button { font: inherit; color: inherit; }
 .capa h1.h1-frase.com-filtros { font-size: clamp(32px, 4.6vw, 64px); line-height: 1.02; letter-spacing: -.04em; }
 
 /* busca grande da home */
-.busca-grande { display: flex; margin-top: 28px; max-width: 720px; border: 1px solid var(--line); background: var(--paper); }
+.busca-grande { display: flex; margin-top: 28px; width: 100%; max-width: 720px; min-width: 0; box-sizing: border-box; border: 1px solid var(--line); background: var(--paper); }
+@media (max-width: 560px) {
+  .h1-gradiente { font-size: 10.4vw !important; }   /* "filatelia brasileira" cabe na largura do celular */
+  .busca-grande input { height: 54px; font-size: 16px; padding-left: 46px; background-position: 16px 50%; }
+  .busca-grande button { height: 54px; padding: 0 16px; }
+}
 .busca-grande input {
   flex: 1; min-width: 0; height: 64px; padding: 0 20px 0 56px; border: 0;
   border-radius: 0; font: inherit; font-size: 20px; color: var(--ink); background: var(--paper) no-repeat 22px 50% / 20px
@@ -208,7 +213,7 @@ button { font: inherit; color: inherit; }
 .capa {
   border: 1px solid var(--line); margin-top: 16px;
   padding: clamp(28px, 5vw, 56px) clamp(20px, 4vw, 48px);
-  display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 24px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 24px;
 }
 .rotulo {
   font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
@@ -234,9 +239,15 @@ button { font: inherit; color: inherit; }
   display: flex; flex-wrap: wrap; gap: 1px; background: var(--line);
   border: 1px solid var(--line); border-top: 0;
 }  /* 3 a 6 números (tipos variam); quebram de linha sozinhos */
-.numeros div { flex: 1 1 140px; background: var(--paper); padding: 18px clamp(16px, 2.5vw, 28px); }
+.numeros > * { flex: 1 1 140px; background: var(--paper); padding: 18px clamp(16px, 2.5vw, 28px); }
 .numeros b { display: block; font-size: 28px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; }
 .numeros span { font-size: 13px; color: var(--muted); }
+/* home: cada número leva ao Arquivo filtrado (seta à direita, como no music-br) */
+.numeros .num-link { position: relative; display: block; padding-right: 40px; color: inherit; text-decoration: none; }
+.numeros .seta { position: absolute; right: clamp(12px, 2vw, 24px); top: 50%; transform: translateY(-50%);
+  font-style: normal; font-size: 16px; color: var(--muted); transition: transform .15s, color .15s; }
+.numeros .num-link:hover { background: var(--tile); }
+.numeros .num-link:hover .seta { color: var(--ink); transform: translate(3px, -50%); }
 
 
 /* chave tamanho real (ligada) / ajustado (desligada) */
@@ -296,7 +307,7 @@ button.passo { font: inherit; font-weight: 600; font-size: 14px; color: var(--in
 /* home: uma linha com os 4 últimos (4 colunas; no celular 2 x 2) */
 .grade.grade-ultimos { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 0; }
 @media (max-width: 800px)  { .grade, .grade.grade-ultimos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 520px)  { .capa { grid-template-columns: 1fr; } }
+@media (max-width: 520px)  { .capa { grid-template-columns: minmax(0, 1fr); } }
 
 .selo {
   display: flex; flex-direction: column; width: 100%; height: 100%;
@@ -548,8 +559,10 @@ dialog.ficha[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto
   /* capa e números mais compactos: os selos aparecem mais cedo */
   .capa { padding: 24px 20px; gap: 18px; }
   .capa p.sub { font-size: 15px; margin-top: 12px; }
-  .numeros div { flex-basis: 76px; padding: 12px 8px; }
-  .numeros[style*="--n:5"] div, .numeros[style*="--n:6"] div { flex-basis: 100px; }  /* 5–6 números: 3 por linha */
+  .numeros > * { flex-basis: 76px; padding: 12px 8px; }
+  .numeros[style*="--n:5"] > *, .numeros[style*="--n:6"] > * { flex-basis: 100px; }
+  .numeros .num-link { padding-right: 22px; }
+  .numeros .seta { right: 8px; }  /* 5–6 números: 3 por linha */
   .numeros b { font-size: 20px; }
   .numeros span { font-size: 10.5px; line-height: 1.25; display: block; letter-spacing: -.01em; hyphens: auto; -webkit-hyphens: auto; }
   .passo { height: 40px; padding: 0 14px; }
