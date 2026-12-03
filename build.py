@@ -383,9 +383,38 @@ def pagina_ano(ano, selos, anos, css, js):
                   secao="arquivo")
 
 
-def pagina_inicio(selos, colecoes, textos, por_rhm, css):
+def ultimos_adicionados(selos, n=4):
+    """Os n selos da coleção que entraram por último: data do commit que trouxe a 1ª foto
+    (public/img/m/<slug>.*.webp). Foto refeita (girada, trocada) não conta como nova."""
+    try:
+        log = subprocess.run(["git", "log", "--reverse", "--diff-filter=A", "--name-only", "--format=@%ct",
+                              "--", "public/img/m"], capture_output=True, text=True, cwd=RAIZ, timeout=60).stdout
+    except Exception:
+        return []
+    quando, ts = {}, 0
+    for linha in log.splitlines():
+        if linha.startswith("@"):
+            ts = int(linha[1:])
+        elif linha.endswith(".webp"):
+            quando.setdefault(linha.rsplit("/", 1)[-1].split(".")[0], ts)
+    meus = [(quando[s["slug"]], i, s) for i, s in enumerate(selos)
+            if "meu" in s and not s.get("variante") and s["slug"] in quando]
+    return [s for _, _, s in sorted(meus, key=lambda x: (x[0], x[1]), reverse=True)[:n]]
+
+
+def pagina_inicio(selos, colecoes, textos, por_rhm, css, js):
     n_meu = sum("meu" in s for s in selos)
     fmt = lambda n: f"{n:,}".replace(",", ".")
+    ultimos = ultimos_adicionados(selos)
+    dados = json.dumps([dados_modal(s) for s in ultimos], ensure_ascii=False,
+                       separators=(",", ":")).replace("</", "<\\/")
+    bloco_ultimos = (f"""<section class="bloco-home">
+  <header class="bloco-topo"><h2>Últimos adicionados</h2><a href="{BASE}/arquivo/?colecao=1">Ver a coleção →</a></header>
+  <ul class="grade grade-ultimos">
+{''.join(cartao(s, i, mostra_ano=True) for i, s in enumerate(ultimos))}
+  </ul>
+</section>
+""" if ultimos else "")
     corpo = f"""
 <section class="capa">
   <div>
@@ -398,7 +427,7 @@ def pagina_inicio(selos, colecoes, textos, por_rhm, css):
   </div>
 </section>
 {numeros(selos, ('selo catalogado', 'selos catalogados'))}
-<section class="bloco-home">
+{bloco_ultimos}<section class="bloco-home">
   <header class="bloco-topo"><h2>Coleções</h2><a href="{BASE}/colecoes/">Ver todas →</a></header>
   {cartoes_colecoes(colecoes[:3])}
 </section>
@@ -406,10 +435,12 @@ def pagina_inicio(selos, colecoes, textos, por_rhm, css):
   <header class="bloco-topo"><h2>Textos</h2><a href="{BASE}/textos/">Ver todos →</a></header>
   {itens_textos(textos[:3], por_rhm)}
 </section>
-"""
+""" + (f"""{FICHA}
+<script id="dados" type="application/json">{dados}</script>
+""" if ultimos else "")
     return pagina(f"{NOME} · Selos {DESC_TIPOS} do Brasil",
                   f"Arquivo visual dos selos {DESC_TIPOS} do Brasil de 1900 a 2000: busca, coleções e textos.",
-                  "/", corpo, css)
+                  "/", corpo, css, js if ultimos else None)
 
 
 def impressoes(s):
@@ -904,7 +935,7 @@ def main():
         arq = CONTEUDO / "paginas" / f"{secao}.md"
         meta, corpo_md = le_md(arq) if arq.exists() else ({"slug": secao}, "Em breve.")
         grava(DIST / secao / "index.html", pagina_simples(secao, meta, corpo_md, por_rhm, avisos, css))
-    grava(DIST / "index.html", pagina_inicio(selos, colecoes, textos, por_rhm, css))
+    grava(DIST / "index.html", pagina_inicio(selos, colecoes, textos, por_rhm, css, js))
     grava(DIST / "admin" / "index.html", pagina_admin(asset("admin.css"), asset("admin.js")))
     for a in avisos:
         print("  aviso:", a)
