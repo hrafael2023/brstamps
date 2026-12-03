@@ -51,7 +51,7 @@ button { font: inherit; color: inherit; }
 .marca-nome { font-weight: 700; font-size: 19px; letter-spacing: -.03em; }
 .topo nav { display: flex; gap: 24px; font-size: 14px; font-weight: 500; }
 /* página atual em negrito; o ::after reserva a largura do negrito para o menu não pular */
-.topo nav a { display: inline-flex; flex-direction: column; align-items: flex-start; }
+.topo nav a { display: inline-flex; flex-direction: column; align-items: flex-start; position: relative; top: 1px; }   /* 1px abaixo: alinha com a marca */
 .topo nav a::after { content: attr(data-t); font-weight: 700; height: 0; overflow: hidden; visibility: hidden; }
 .topo nav a[aria-current] { color: var(--ink); font-weight: 700; }
 .busca-topo { margin-left: auto; }
@@ -67,7 +67,7 @@ button { font: inherit; color: inherit; }
   position: absolute; left: 0; right: 0; top: 60px; flex-direction: column; gap: 0;
   background: var(--paper); border-bottom: 1px solid var(--line); box-shadow: 0 18px 30px rgba(10, 20, 15, .08);
 }
-.menu-movel nav a { padding: 16px var(--gutter); border-top: 1px solid var(--line); font-size: 16px; }
+.menu-movel nav a { padding: 16px var(--gutter); border-top: 1px solid var(--line); font-size: 16px; top: 0; }
 .menu-movel nav a[aria-current] { font-weight: 700; }
 @media (max-width: 900px) {
   .topo .menu { display: none; }
