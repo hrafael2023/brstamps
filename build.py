@@ -409,7 +409,7 @@ def pagina_inicio(selos, colecoes, textos, por_rhm, css, js):
     dados = json.dumps([dados_modal(s) for s in ultimos], ensure_ascii=False,
                        separators=(",", ":")).replace("</", "<\\/")
     bloco_ultimos = (f"""<section class="bloco-home">
-  <header class="bloco-topo"><h2>Últimos adicionados</h2><a href="{BASE}/arquivo/?colecao=1">Ver a coleção →</a></header>
+  <header class="bloco-topo"><h2>Últimos selos</h2><a href="{BASE}/arquivo/?colecao=1">Ver a coleção →</a></header>
   <ul class="grade grade-ultimos">
 {''.join(cartao(s, i, mostra_ano=True) for i, s in enumerate(ultimos))}
   </ul>
