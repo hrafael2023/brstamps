@@ -78,6 +78,7 @@ button { font: inherit; color: inherit; }
   -webkit-appearance: none; appearance: none;
 }
 .busca-topo input:focus { outline: none; border-color: var(--ink); }
+.busca-topo input::placeholder { color: #a3aaa7; opacity: 1; }
 @media (max-width: 640px) { .busca-topo input { width: 140px; } .marca-nome { display: none; } }
 .h1-medio { font-size: clamp(44px, 7vw, 96px) !important; letter-spacing: -.045em !important; }
 /* início: título em gradiente verde → amarelo */
