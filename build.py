@@ -315,12 +315,14 @@ def bloco_busca(selos, anos, ano=None, cartoes=""):
     grade já vem com os selos do ano (para quem chega sem JavaScript e para o Google)."""
     opc_anos = "".join(f'<option value="{a}"{" selected" if a == ano else ""}>{a}</option>' for a in anos)
     return f"""<section class="filtros" aria-label="Busca e filtros"{f' data-ano="{ano}"' if ano else ''}>
+  <div class="filtros-campos filtros-ano">
+    <label><span>Ano</span>
+      <span class="campo-lista"><select id="f-ano"><option value="">Todos</option>{opc_anos}</select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
+  </div>
   <form class="filtros-busca" role="search" onsubmit="return false">
     <input type="search" id="f-q" placeholder="Título, ano, RHM, tema ou designer" aria-label="Buscar" autocomplete="off">
   </form>
-  <div class="filtros-campos">
-    <label><span>Ano</span>
-      <span class="campo-lista"><select id="f-ano"><option value="">Todos</option>{opc_anos}</select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
+  <div class="filtros-campos filtros-seis">
     <label><span>Formato</span>
       <span class="campo-lista"><select id="f-formato"><option value="">Todos</option></select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
     <label><span>Emissão</span>

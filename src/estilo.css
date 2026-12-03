@@ -101,15 +101,20 @@ button { font: inherit; color: inherit; }
 }
 
 /* página de busca: campo + filtros */
-.filtros { border: 1px solid var(--line); margin-top: 16px; }
+/* linha 1: [Ano] · espaço · [busca]; linha 2: os 6 filtros (3 colunas da grade = 6 meias colunas) */
+.filtros { display: grid; grid-template-columns: calc(100% / 6) 1fr; column-gap: 16px; margin-top: 16px; }
+.filtros-ano, .filtros-busca { border: 1px solid var(--line); border-bottom: 0; }
+.filtros-seis { grid-column: 1 / -1; border: 1px solid var(--line); }
+.filtros-busca { display: flex; }
 .filtros-busca input {
-  width: 100%; height: 64px; padding: 0 24px 0 56px; border: 0; border-bottom: 1px solid var(--line);
+  width: 100%; height: 100%; min-height: 64px; padding: 0 24px 0 56px; border: 0;
   border-radius: 0; font: inherit; font-size: 20px; color: var(--ink); background: var(--paper) no-repeat 22px 50% / 20px
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316201e' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");
   -webkit-appearance: none; appearance: none;
 }
 .filtros-busca input:focus { outline: none; background-color: var(--tile); }
-.filtros-campos { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.filtros-campos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.filtros-ano { grid-template-columns: 1fr; }
 .filtros-campos label { display: block; padding: 10px 16px 12px; border-left: 1px solid var(--line); }
 .filtros-campos label:first-child { border-left: 0; }
 .filtros-campos span {
@@ -172,7 +177,8 @@ button { font: inherit; color: inherit; }
 .filtros-campos select:focus, .filtros-campos input:focus { outline: none; }
 .filtros-campos label:focus-within { background: var(--tile); }
 @media (max-width: 900px) {
-  .filtros-campos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filtros { grid-template-columns: 112px 1fr; column-gap: 10px; }
+  .filtros-campos.filtros-seis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .filtros-campos label:nth-child(odd) { border-left: 0; }
   .filtros-campos label:nth-child(n+3) { border-top: 1px solid var(--line); }
   .filtros-campos label:last-child:nth-child(odd) { grid-column: 1 / -1; }
