@@ -86,6 +86,17 @@
     document.dispatchEvent(new CustomEvent("brstamps:variantes", { detail: on }));   // busca.js refaz a lista
   });
 
+  // itens com link ⓘ são <div role="switch">: o clique no link abre a página, não liga/desliga;
+  // Espaço/Enter no item liga/desliga como num botão
+  [chave, chaveAv, chaveDe].forEach((el) => {
+    el.addEventListener("click", (ev) => { if (ev.target.closest(".gv-info")) ev.stopImmediatePropagation(); }, true);
+    el.addEventListener("keydown", (ev) => {
+      if (ev.target !== el || (ev.key !== " " && ev.key !== "Enter")) return;
+      ev.preventDefault();
+      el.click();
+    });
+  });
+
   abre.addEventListener("click", () => { painel.showModal(); abre.setAttribute("aria-expanded", "true"); });
   painel.addEventListener("close", () => abre.setAttribute("aria-expanded", "false"));
   fecha.addEventListener("click", () => painel.close());

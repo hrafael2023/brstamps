@@ -261,21 +261,21 @@ def pagina(titulo, descricao, caminho, corpo, css, js=None, secao=""):
     <button type="button" class="ajustes-btn" id="ajustes-x" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
   <div class="gaveta-itens">
-    <button type="button" class="gv-item" id="aj-variantes" role="switch" aria-checked="false">
+    <div class="gv-item" id="aj-variantes" role="switch" tabindex="0" aria-checked="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="11" height="11"/><rect x="10" y="10" width="11" height="11"/></svg>
-      <span><b>Variantes</b><small id="aj-variantes-txt">Só o selo principal (ex.: C-996)</small></span>
+      <span><b>Variantes<a class="gv-info" href="{BASE}/variantes/" aria-label="Ver todos os selos variantes" title="Ver todos os selos variantes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></a></b><small id="aj-variantes-txt">Só o selo principal (ex.: C-996)</small></span>
       <i class="liga" aria-hidden="true"></i>
-    </button>
-    <button type="button" class="gv-item" id="aj-avulsos" role="switch" aria-checked="false">
+    </div>
+    <div class="gv-item" id="aj-avulsos" role="switch" tabindex="0" aria-checked="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="8" height="10"/><rect x="13.5" y="7" width="8" height="10"/><path d="M12 5v14" stroke-dasharray="1.5 2"/></svg>
-      <span><b>Avulsos</b><small id="aj-avulsos-txt">Só o selo em faixa (ex.: C-939-944)</small></span>
+      <span><b>Avulsos<a class="gv-info" href="{BASE}/avulsos/" aria-label="Ver todos os selos avulsos" title="Ver todos os selos avulsos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></a></b><small id="aj-avulsos-txt">Só o selo em faixa (ex.: C-939-944)</small></span>
       <i class="liga" aria-hidden="true"></i>
-    </button>
-    <button type="button" class="gv-item" id="aj-destacados" role="switch" aria-checked="false">
+    </div>
+    <div class="gv-item" id="aj-destacados" role="switch" tabindex="0" aria-checked="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16"/><rect x="7" y="8" width="7" height="8" stroke-dasharray="1.5 2"/></svg>
-      <span><b>Selos destacados</b><small id="aj-destacados-txt">Só o bloco (ex.: B-36)</small></span>
+      <span><b>Selos destacados<a class="gv-info" href="{BASE}/destacados/" aria-label="Ver todos os selos destacados" title="Ver todos os selos destacados"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></a></b><small id="aj-destacados-txt">Só o bloco (ex.: B-36)</small></span>
       <i class="liga" aria-hidden="true"></i>
-    </button>
+    </div>
     <button type="button" class="gv-item" id="aj-escala" role="switch" aria-checked="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6M21 15v6h-6M3 3l7 7M21 21l-7-7"/></svg>
       <span><b>Proporção real</b><small id="aj-escala-txt">Cada selo ocupa o quadro todo</small></span>
@@ -823,6 +823,47 @@ def pagina_colecao(meta, corpo_md, selos_c, por_rhm, avisos, css, js):
                   f"/colecoes/{meta['slug']}/", corpo, css, js, secao="colecoes")
 
 
+# páginas de conferência dos selos que as Configurações escondem (ícone ⓘ em cada item)
+LISTAS_AJUSTES = {
+    "variantes": ("Variantes", "variante",
+                  "Selos com letra depois do código (C-996A): variações de papel, picote ou cor de um selo principal."),
+    "avulsos": ("Avulsos", "avulso",
+                "Selos desmembrados de uma faixa (C-939, C-940…), que no padrão aparecem só como o selo em faixa (C-939-944)."),
+    "destacados": ("Selos destacados", "destacado",
+                   "Selos recortados de um bloco ou folha de lembrança (C-848, do B-36), que no padrão aparecem só como o bloco."),
+}
+
+
+def pagina_lista_ajuste(chave, selos, css, js):
+    titulo, campo, desc = LISTAS_AJUSTES[chave]
+    lista = sorted((s for s in selos if s.get(campo)),
+                   key=lambda s: (s["data"] or f"{s['ano']}-99", s["rhm"]))
+    n_meu = sum("meu" in s for s in lista)
+    dados = json.dumps([dados_modal(s) for s in lista], ensure_ascii=False,
+                       separators=(",", ":")).replace("</", "<\\/")
+    corpo = f"""
+<nav class="migalhas" aria-label="Você está em"><a href="{BASE}/arquivo/">Arquivo</a><span>/</span>{e(titulo)}</nav>
+<section class="capa"><div>
+  <p class="rotulo">Configurações</p>
+  <h1 class="h1-medio">{e(titulo)}</h1>
+  <p class="sub">{e(desc)}</p>
+</div></section>
+<div class="numeros numeros-2">
+  <div><b>{len(lista)}</b><span>{'selo' if len(lista) == 1 else 'selos'}</span></div>
+  <div><b>{n_meu}</b><span>na coleção</span></div>
+</div>
+<div class="vista">
+  <p class="resultado-total">{plural(len(lista), 'selo', 'selos')}</p>
+</div>
+<ul class="grade">
+{''.join(cartao(s, i, mostra_ano=True) for i, s in enumerate(lista))}
+</ul>
+{FICHA}
+<script id="dados" type="application/json">{dados}</script>
+"""
+    return pagina(f"{titulo} · {NOME}", desc, f"/{chave}/", corpo, css, js, secao="arquivo")
+
+
 def itens_textos(textos, por_rhm):
     """<ul> com as chamadas dos textos (página de Textos e home)."""
     itens = []
@@ -1017,6 +1058,8 @@ def main():
     grava(DIST / "arquivo" / "fichas.json", json.dumps([dados_modal(s) for s in selos], ensure_ascii=False, separators=(",", ":")))
     grava(DIST / "arquivo" / "index.html", pagina_arquivo(selos, anos, css, [js, js_busca]))
     grava(DIST / "busca" / "index.html", redireciona("/arquivo/"))
+    for chave in LISTAS_AJUSTES:
+        grava(DIST / chave / "index.html", pagina_lista_ajuste(chave, selos, css, js))
 
     # ---- conteúdo: coleções, textos e páginas
     por_rhm = {compacto(s["rhm"]): s for s in selos if s["rhm"]}
