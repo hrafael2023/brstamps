@@ -26,6 +26,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import List, Literal
 
+import cores_manuais   # tools/cores_manuais.py
+
 RAIZ = Path(__file__).resolve().parent.parent
 DADOS = RAIZ / "data" / "selos.json"
 MODELO = "claude-opus-5-5"
@@ -47,6 +49,7 @@ def valores(s, nome):
 
 def carrega():
     selos = json.loads(DADOS.read_text(encoding="utf-8"))
+    cores_manuais.aplica(selos)   # a cor escolhida no /admin/cores/ vence a automática
     for s in selos:
         s["_assunto"] = norm(" ".join([s["titulo"], campo(s, "Série"), campo(s, "Descrição")]))
         s["_cores"] = [norm(c) for c in valores(s, "Cores")]

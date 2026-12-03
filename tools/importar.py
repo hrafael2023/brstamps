@@ -397,6 +397,14 @@ def main():
             f.unlink()
             removidas += 1
 
+    # cor escolhida à mão no /admin/cores/ sempre vence a análise automática
+    import cores_manuais
+    if DADOS.exists():
+        antes = {i["id"]: i["slug"] for i in json.loads(DADOS.read_text(encoding="utf-8"))}
+        for velho, novo in cores_manuais.segue_slugs(antes, {i["id"]: i["slug"] for i in saida}):
+            print(f"  cor manual: {velho} agora é {novo}")
+    cores_manuais.aplica(saida)
+
     DADOS.parent.mkdir(parents=True, exist_ok=True)
     DADOS.write_text(json.dumps(saida, ensure_ascii=False, separators=(",", ":")),
                      encoding="utf-8")

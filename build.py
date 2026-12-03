@@ -20,6 +20,10 @@ from pathlib import Path
 import subprocess
 from urllib.parse import quote
 from datetime import datetime, timezone, timedelta
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "tools"))
+import cores_manuais   # tools/cores_manuais.py: a cor do /admin/cores/ vence a automática
 
 RAIZ = Path(__file__).resolve().parent
 DIST = RAIZ / "dist"
@@ -1127,11 +1131,7 @@ def pagina_admin(css, js):
 def main():
     selos = json.loads((RAIZ / "data" / "selos.json").read_text(encoding="utf-8"))
     # cor predominante escolhida à mão no /admin/cores/ (vence a análise automática)
-    arq_manuais = RAIZ / "data" / "cores-manuais.json"
-    manuais = json.loads(arq_manuais.read_text(encoding="utf-8")) if arq_manuais.exists() else {}
-    for s in selos:
-        if manuais.get(s["slug"]) in CORES:
-            s["cor"] = manuais[s["slug"]]
+    cores_manuais.aplica(selos)
     # selos sem código RHM ficam fora do site: são outra forma de um selo que já tem código
     # (tira se-tenant, selo de folhinha avulso, painel completo, variante de papel/picote).
     # Exceção: se um deles estiver na coleção, aparece (para a foto não sumir sem aviso).
