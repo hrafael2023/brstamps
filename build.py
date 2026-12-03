@@ -541,7 +541,7 @@ def impressoes(s):
     return [x.strip() for x in re.split(r"\s+e\s+|,", v) if x.strip()]
 
 
-FORMATOS = ["Selos", "Folhinhas"]   # filtro Formato: só "Folha de lembrança" vira Folhinha
+FORMATOS = ["Selos", "Blocos"]   # filtro Formato: só "Folha de lembrança" vira Bloco
 
 
 def formato(s):

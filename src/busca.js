@@ -76,6 +76,7 @@
   // ---- estado no endereço (?q=&ordem=&ano=&cor=&tema=&impressao=&designer=&formato=&emissao=)
   function lerEndereco() {
     const p = new URLSearchParams(location.search);
+    if (p.get("formato") === "Folhinhas") p.set("formato", "Blocos");   // links antigos
     for (const [k, el] of Object.entries(campos)) if (k !== "ano" && p.has(k)) el.value = p.get(k);
     campos.ano.value = ANO_FIXO;   // o ano vem do endereço da página (/ano/AAAA/), não da consulta
     if (soColecao) soColecao.setAttribute("aria-checked", String(p.get("colecao") === "1"));
@@ -125,9 +126,9 @@
   }
 
   // ---- título que descreve os filtros ativos
-  // Ex.: "Folhinhas amarelas impressas em offset de 1973 com o tema Futebol, de Ziraldo, na coleção"
+  // Ex.: "Blocos amarelos impressos em offset de 1973 com o tema Futebol, de Ziraldo, na coleção"
   // O tema entra como "com o tema X": são ~500 temas, quase todos substantivos ("Futebol",
-  // "Papai Noel", "UNESCO"), que não viram adjetivo. A cor concorda com Selos (m) / Folhinhas (f).
+  // "Papai Noel", "UNESCO"), que não viram adjetivo. A cor concorda com Selos / Blocos (masculino).
   // formas: [singular m, singular f, plural m, plural f]
   const CORES = {
     Vermelho: ["vermelho", "vermelha", "vermelhos", "vermelhas"], Laranja: ["laranja", "laranja", "laranja", "laranja"],
@@ -137,7 +138,7 @@
     Branco: ["branco", "branca", "brancos", "brancas"], Cinza: ["cinza", "cinza", "cinza", "cinza"],
   };
   const IMPRESSOS = ["impresso", "impressa", "impressos", "impressas"];
-  const TIPOS_FRASE = {   // Emissão: "selos aéreos", "folhinhas comemorativas", "selos de taxa postal"
+  const TIPOS_FRASE = {   // Emissão: "selos aéreos", "blocos comemorativos", "selos de taxa postal"
     Comemorativos: ["comemorativo", "comemorativa", "comemorativos", "comemorativas"],
     "Aéreos": ["aéreo", "aérea", "aéreos", "aéreas"],
     Semipostais: ["semipostal", "semipostal", "semipostais", "semipostais"],
@@ -147,17 +148,17 @@
   const tituloPadrao = tituloBusca ? tituloBusca.textContent : "";
   const temFiltro = () => ["formato", "emissao", "cor", "impressao", "tema", "designer", "q"].some((k) => campos[k] && campos[k].value.trim())
     || colecaoLigada();
-  // n = nº de resultados, que abre a frase: "20 folhinhas azuis impressas em offset na coleção"
+  // n = nº de resultados, que abre a frase: "20 blocos azuis impressos em offset na coleção"
   function frase(n) {
     const v = (k) => (campos[k] ? campos[k].value.trim() : "");
     const formato = v("formato"), emissao = v("emissao"), cor = v("cor"), imp = v("impressao"), tema = v("tema"), des = v("designer");
     const q = v("q"), ano = ANO_FIXO, colecao = colecaoLigada();
     const nTxt = n.toLocaleString("pt-BR");
     if (!temFiltro()) return ANO_FIXO ? `${nTxt} ${n === 1 ? "selo emitido" : "selos emitidos"} em ${ANO_FIXO}` : `Todos os ${nTxt} selos`;
-    const fem = formato === "Folhinhas", plural = n > 1;
+    const fem = false, bloco = formato === "Blocos", plural = n > 1;   // selo e bloco: masculinos
     const forma = (f) => f[(plural ? 2 : 0) + (fem ? 1 : 0)];
-    let t = n === 0 ? (fem ? "Nenhuma folhinha" : "Nenhum selo")
-      : `${nTxt} ${fem ? (plural ? "folhinhas" : "folhinha") : (plural ? "selos" : "selo")}`;
+    let t = n === 0 ? (bloco ? "Nenhum bloco" : "Nenhum selo")
+      : `${nTxt} ${bloco ? (plural ? "blocos" : "bloco") : (plural ? "selos" : "selo")}`;
     if (emissao && TIPOS_FRASE[emissao]) t += " " + forma(TIPOS_FRASE[emissao]);
     if (cor && CORES[cor]) t += " " + forma(CORES[cor]);
     if (imp) t += /relevo/i.test(imp) ? ` com ${imp.toLowerCase()}` : ` ${forma(IMPRESSOS)} em ${imp.toLowerCase()}`;
@@ -215,7 +216,7 @@
     poeOpcoes(campos.tema, ordena(temas));
     poeOpcoes(campos.impressao, ordena(imps), "Todas");
     poeOpcoes(campos.designer, ordena(des));
-    poeOpcoes(campos.formato, ["Selos", "Folhinhas"].filter((x) => fmts.has(x)));
+    poeOpcoes(campos.formato, ["Selos", "Blocos"].filter((x) => fmts.has(x)));
     if (campos.emissao) poeOpcoes(campos.emissao, EMISSOES.filter((x) => emis.has(x)), "Todas");
   }
 

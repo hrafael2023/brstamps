@@ -83,7 +83,7 @@ button { font: inherit; color: inherit; }
 .h1-medio { font-size: clamp(44px, 7vw, 96px) !important; letter-spacing: -.045em !important; }
 /* início: título em gradiente verde → amarelo */
 .h1-gradiente { width: fit-content; max-width: 100%; background: linear-gradient(90deg, #009c3b 0%, #6dbb1e 50%, #f2c200 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; padding-bottom: .08em; }
-/* Arquivo: título que descreve os filtros ativos ("Folhinhas amarelas de 1973, de Ziraldo") */
+/* Arquivo: título que descreve os filtros ativos ("Blocos amarelos de 1973, de Ziraldo") */
 /* sem filtros ("Todos os 2.820 selos"): tamanho original; com filtros a frase fica menor */
 .capa h1.h1-frase { font-size: clamp(44px, 7vw, 96px); letter-spacing: -.045em; max-width: 22ch; text-wrap: balance; }
 .capa h1.h1-frase.com-filtros { font-size: clamp(32px, 4.6vw, 64px); line-height: 1.02; letter-spacing: -.04em; }
