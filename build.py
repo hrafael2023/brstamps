@@ -759,20 +759,29 @@ def capa_img(meta, selos_lista, por_rhm):
     return s
 
 
+def tinta(hexa):
+    """Cor do texto sobre o fundo: escura em fundo claro, branca em fundo escuro."""
+    r, g, b = (int(hexa[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    lin = lambda c: c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4
+    lum = .2126 * lin(r) + .7152 * lin(g) + .0722 * lin(b)
+    return "#14201c" if lum > .32 else "#ffffff"
+
+
 def cartoes_colecoes(colecoes):
-    """<ul> com os cartões das coleções (página de Coleções e home)."""
+    """<ul> com os cartões das coleções (página de Coleções e home): bloco na cor do selo da capa
+    (campo "fundo: #rrggbb" no .md força outra cor), selo no alto à direita, título embaixo à esquerda."""
     cards = []
     for meta, selos_c, capa in colecoes:
         n_meu = sum("meu" in s for s in selos_c)
-        img = ""
-        if capa:
-            rw, rh, _ = escala(capa)
-            img = f'<span class="selo-img" style="--rw:{rw:.2f}%;--rh:{rh:.2f}%">{img_tag(capa)}</span>'
+        fundo = str(meta.get("fundo") or (capa or {}).get("tom") or "#e9ece9").strip()
+        img = f'<span class="cartao-colecao-selo">{img_tag(capa)}</span>' if capa else ""
         cards.append(f"""<li><a class="cartao-colecao {'tem' if capa and 'meu' in capa else 'falta'}" href="{BASE}/colecoes/{meta['slug']}/">
-  {img}
+  <span class="cartao-colecao-capa" style="--fundo:{e(fundo)};--tinta:{tinta(fundo)}">
+    {img}
+    <span class="cartao-colecao-titulo">{e(meta.get('titulo', meta['slug']))}</span>
+  </span>
   <span class="cartao-colecao-info">
     <span class="rotulo">{plural(len(selos_c), 'selo', 'selos')} · {n_meu} na coleção</span>
-    <span class="cartao-colecao-titulo">{e(meta.get('titulo', meta['slug']))}</span>
     {f'<span class="cartao-colecao-desc">{e(meta["descricao"])}</span>' if meta.get('descricao') else ''}
   </span>
 </a></li>""")

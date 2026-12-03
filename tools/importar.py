@@ -139,6 +139,36 @@ def imagem_meu(origem, base):
     return saidas, im.width, im.height
 
 
+def cor_dominante(arq):
+    """Cor mais marcante da foto do selo (#rrggbb), para o fundo do cartão de coleção.
+    Ignora o fundo transparente, o papel (claro e pouco saturado) e o quase preto; entre as
+    cores que sobram, vale a mais frequente pesada pela saturação."""
+    import colorsys
+    try:
+        im = Image.open(arq).convert("RGBA")
+    except OSError:
+        return None
+    im.thumbnail((80, 80))
+    px = [(r, g, b) for r, g, b, a in im.getdata() if a > 200]
+    if not px:
+        return None
+    pal = Image.new("RGB", (len(px), 1)); pal.putdata(px)
+    q = pal.quantize(colors=8, method=Image.Quantize.MEDIANCUT)
+    cores = q.getpalette()[:24]
+    melhor, nota = None, 0
+    for n, i in q.getcolors():
+        r, g, b = cores[i * 3:i * 3 + 3]
+        h, l, s = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
+        if l > .86 or l < .1 or s < .12:
+            continue
+        p = n * (s + .05) * max(.2, 1.2 - abs(l - .45) * 2)   # tons médios pesam mais que os pastéis
+        if p > nota:
+            melhor, nota = (r, g, b), p
+    if not melhor:   # selo sem cor viva (preto, sépia claro): a média
+        n = len(px); melhor = tuple(sum(c[k] for c in px) // n for k in range(3))
+    return "#%02x%02x%02x" % melhor
+
+
 def proporcao(item):
     """Largura/altura da imagem mostrada no site (foto ou catálogo)."""
     im = item.get("meu") or item.get("cat")
@@ -281,6 +311,9 @@ def main():
                 }
                 if fotos[0].get("mm"):
                     item["_mm_scan"] = fotos[0]["mm"]
+                tom = cor_dominante(RAIZ / "public" / item["meu"]["src"][str(min(int(k) for k in item["meu"]["src"]))])
+                if tom:
+                    item["tom"] = tom
         item["_serie"] = d.get("Série", "")
         item["_tamanho"] = d.get("Tamanho", "")
         saida.append(item)
