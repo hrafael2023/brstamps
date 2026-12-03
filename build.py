@@ -426,7 +426,7 @@ def bloco_busca(selos, anos, ano=None, cartoes=""):
     <select id="f-ordem" aria-label="Ordenar">
       <option value="antigo">Mais antigo</option>
       <option value="recente">Mais recente</option>
-      <option value="rhm">Ordem RHM</option>
+      <option value="alfa">Ordem alfabética</option>
     </select></label>
   <span class="chaves">
   <button type="button" class="chave" role="switch" aria-checked="false" id="chave-colecao">
@@ -1026,7 +1026,7 @@ def pagina_admin_cores(css, js):
       <div class="acoes filtros-cores">
         <label class="ordenar-cores">Ordenar<select id="cc-ordem">
           <option value="recentes">Últimos adicionados</option>
-          <option value="alfa">Ordem alfabética</option>
+          <option value="rhm">Ordem RHM</option>
           <option value="melhor">Melhor color match</option>
           <option value="pior">Pior color match</option>
         </select></label>
