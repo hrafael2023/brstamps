@@ -4,13 +4,11 @@ data: 2026-12-01
 descricao: Pinturas, esculturas e bienais que os selos brasileiros celebraram entre 1963 e 1970.
 capa: C-537
 selos:
-  - C-496
   - C-520
   - C-537
   - A-110
   - C-552
   - C-555
-  - B-22
   - C-569
   - C-597
   - C-598
