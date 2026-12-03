@@ -178,7 +178,8 @@
     const virgula = !!(des && (ano || tema));
     if (des) t += `${virgula ? "," : ""} de ${des}`;
     if (colecao) t += (tema || virgula ? ", na coleção" : " na coleção");
-    if (q) t += `${tema || des || colecao ? "," : ""} com “${q}”`;
+    const qt = q && q.trim().replace(/^["“”]([^"“”]*)["“”]$/, "$1");   // "C-22" entre aspas: título com “C-22”, sem aspas dobradas
+    if (q) t += `${tema || des || colecao ? "," : ""} com “${qt}”`;
     return t;
   }
   function atualizaTitulo(n) {
@@ -230,19 +231,39 @@
     if (campos.emissao) poeOpcoes(campos.emissao, EMISSOES.filter((x) => emis.has(x)), "Todas");
   }
 
+  // um trecho entre aspas vira um teste exato: código RHM inteiro ou palavra/frase inteira
+  function exato(trecho) {
+    const c = compacto(trecho);
+    const k = /\d/.test(c) ? chaveRhm(trecho) : null;
+    if (k || intervaloRhm(trecho)) {
+      const kn = k && k.cod === k.base && k.base.match(/^([a-z]+)(\d+)$/);
+      // C-940 entre aspas também acha a faixa C-939-944 (quando os avulsos estão escondidos)
+      return (s) => s.rhmc === c || !!(k && s.rhmk && s.rhmk.cod === k.cod)
+        || !!(kn && s.intervalo && s.intervalo.pre === kn[1] && s.intervalo.de <= +kn[2] && +kn[2] <= s.intervalo.ate);
+    }
+    const frase = norm(trecho).replace(/\s+/g, " ").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const re = new RegExp("(^|[^a-z0-9])" + frase + "($|[^a-z0-9])");
+    return (s) => re.test(s.texto);
+  }
+
   function aplica(origem) {
     if (origem !== "inicio") pagina = 1;   // mudou filtro/busca: volta para a 1ª página
     // cor só existe nos selos da coleção: com uma cor escolhida, o toggle Coleção fica ligado
     if (campos.cor && campos.cor.value && soColecao) soColecao.setAttribute("aria-checked", "true");
-    const termos = norm(campos.q.value).split(/\s+/).filter(Boolean);
+    // trechos entre aspas são buscados exatos: "C-22" é só o C-22 (nem C-220, nem C-22A);
+    // "rio" é a palavra inteira (não acha "Riograndense"). O resto da busca segue normal.
+    const bruto = campos.q.value.replace(/[“”„]/g, '"');
+    const exatos = [...bruto.matchAll(/"([^"]*)"?/g)].map((m) => m[1].trim()).filter(Boolean).map(exato);
+    const livre = bruto.replace(/"[^"]*"?/g, " ");
+    const termos = norm(livre).split(/\s+/).filter(Boolean);
     const ano = campos.ano.value, cor = campos.cor ? campos.cor.value : "";
     const emi = campos.emissao ? campos.emissao.value : "";
     const tema = campos.tema.value, des = campos.designer.value, imp = campos.impressao.value, fmt = campos.formato.value;   // nomes exatos (escolhidos na lista)
     // digitou um código RHM ("C-2", "c2", "C-0795")? mostra os códigos que COMEÇAM com ele:
     // C-2 -> C-2, C-20…C-29, C-200…, C-2000…; C-996 -> C-996 e a variante C-996A; C-996A -> só ela.
     // (variantes e avulsos continuam dependendo das Configurações)
-    const inteiro = compacto(campos.q.value);
-    const kq = /\d/.test(inteiro) ? chaveRhm(campos.q.value) : null;
+    const inteiro = compacto(livre);
+    const kq = /\d/.test(inteiro) ? chaveRhm(livre) : null;
     const kqn = kq && kq.base.match(/^([a-z]+)(\d+)$/);
     // faixa C-939-944: entra se o 1º número começa com o digitado (C-93) ou se contém o nº (C-940)
     const naFaixa = (s) => !!(kqn && s.intervalo && s.intervalo.pre === kqn[1] && kq.cod === kq.base
@@ -259,6 +280,7 @@
       if (s.avulso && !comAvulsos) return false;   // Configurações › Avulsos
       if (soMeus && !s.meu) return false;
       if (exceto !== "ano" && ano && s.ano !== +ano) return false;   // na página de ano, nem o RHM exato sai do ano
+      if (!exatos.every((f) => f(s))) return false;
       if (rhmExato) return ehCodigo(s);
       if (exceto !== "tema" && tema && !s.temas.includes(tema)) return false;
       if (exceto !== "designer" && des && !s.desenhistas.includes(des)) return false;
