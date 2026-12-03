@@ -51,7 +51,7 @@ button { font: inherit; color: inherit; }
 .marca-nome { font-weight: 700; font-size: 19px; letter-spacing: -.03em; }
 .topo nav { display: flex; gap: 24px; font-size: 14px; font-weight: 500; }
 /* página atual em negrito; o ::after reserva a largura do negrito para o menu não pular */
-.topo nav a { display: inline-flex; flex-direction: column; align-items: flex-start; position: relative; top: 1px; }   /* 1px abaixo: alinha com a marca */
+.topo nav a { display: inline-flex; flex-direction: column; align-items: flex-start; position: relative; top: 2px; }   /* 2px abaixo: alinha com a marca */
 .topo nav a::after { content: attr(data-t); font-weight: 700; height: 0; overflow: hidden; visibility: hidden; }
 .topo nav a[aria-current] { color: var(--ink); font-weight: 700; }
 .busca-topo { margin-left: auto; }
