@@ -1012,7 +1012,7 @@ def cabeca_admin(titulo, css, js):
 
 
 def pagina_admin_cores(css, js):
-    bolas = "".join(f'<button class="cor-opcao" data-cor="{c}"><span class="bola" style="background:{HEX_COR[c]}"></span>{c}</button>' for c in CORES)
+    bolas = "".join(f'<button class="cor-opcao" data-cor="{c}"><span class="bola" style="background:{HEX_COR[c]}"></span>{c}<span class="pct"></span></button>' for c in CORES)
     filtro = "".join(f'<option value="{c}">{c}</option>' for c in CORES)
     return cabeca_admin("Edição de Cores", css, js) + config_admin() + f"""
 <div class="app app-cores" id="app" hidden>
@@ -1020,6 +1020,12 @@ def pagina_admin_cores(css, js):
     <nav class="abas">
       {menu_admin("Cores")}
       <div class="acoes filtros-cores">
+        <label class="ordenar-cores">Ordenar<select id="cc-ordem">
+          <option value="recentes">Últimos adicionados</option>
+          <option value="alfa">Ordem alfabética</option>
+          <option value="melhor">Melhor color match</option>
+          <option value="pior">Pior color match</option>
+        </select></label>
         <input id="cc-busca" placeholder="Título, RHM ou ano">
         <select id="cc-cor"><option value="">Todas as cores</option>{filtro}</select>
         <button id="trocar-token">Trocar token</button>
@@ -1190,6 +1196,9 @@ def main():
     grava(DIST / "index.html", pagina_inicio(selos, colecoes, textos, por_rhm, css, js))
     grava(DIST / "admin" / "index.html", pagina_admin(asset("admin.css"), asset("admin.js")))
     grava(DIST / "admin" / "cores" / "index.html", pagina_admin_cores(asset("admin.css"), asset("admin-cores.js")))
+    # dados do /admin/cores/: quando a foto entrou e quanto dela cai em cada cor (color match)
+    dados_cores = {s["slug"]: [s["meu"].get("adicionado", 0), s["meu"].get("px", {})] for s in selos if "meu" in s}
+    grava(DIST / "admin" / "cores" / "dados.json", json.dumps(dados_cores, ensure_ascii=False, separators=(",", ":")))
     print(f"  {len(sem_rhm)} selos sem RHM escondidos (repetem selos com código)")
     for a in avisos:
         print("  aviso:", a)

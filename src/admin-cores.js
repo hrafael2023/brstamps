@@ -68,15 +68,20 @@
     $("config").hidden = true; $("app").hidden = false;
     status("Carregando…");
     try {
-      const [ix, m] = await Promise.all([
+      const [ix, m, extra] = await Promise.all([
         fetch(BASE + "/arquivo/indice.json", { cache: "no-store" }).then((r) => r.json()),
         leManuais(),
+        fetch(BASE + "/admin/cores/dados.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
       ]);
       manuais = m.dados;
       selos = ix.selos.filter((x) => x[14]).map(([slug, ano, data, titulo, rhm, , , , img, , , , , , , cor]) =>
         ({ slug, ano, data: data || `${ano}-99`, titulo, rhm, img, cor: manuais[slug] || cor || "" }))
         .sort((a, b) => a.data.localeCompare(b.data) || a.rhm.localeCompare(b.rhm, "pt", { numeric: true }));
-      selos.forEach((s) => { s.texto = norm([s.titulo, s.rhm, s.rhm.replace(/-/g, ""), s.ano].join(" ")); });
+      selos.forEach((s) => {
+        s.texto = norm([s.titulo, s.rhm, s.rhm.replace(/-/g, ""), s.ano].join(" "));
+        const [adicionado, px] = extra[s.slug] || [0, null];
+        s.adicionado = adicionado; s.px = px;
+      });
       status("");
       desenha();
     } catch (e) { status(e.message, "erro"); if (/Token/.test(e.message)) mostraConfig(); }
@@ -88,22 +93,33 @@
       <div class="cartao tem">
         <span class="img"><img src="${s.img}" alt="" loading="lazy"></span>
         <span class="info"><span class="meta"><span>${s.rhm ? "RHM " + esc(s.rhm) : "—"}</span><span>${s.ano}</span></span>
-        <span class="tit">${esc(s.titulo)}</span>
         <span class="cor-linha"><span class="bola" style="background:${HEX[s.cor] || "transparent"}"></span>${esc(s.cor || "sem cor")}${manuais[s.slug] ? ' <em title="Escolhida à mão">· manual</em>' : ""}
+          ${nota(s) === null ? "" : `<span class="match ${nivel(nota(s))}" title="Color match: quanto da tinta do selo cai nesta cor">${nota(s)}%</span>`}
           <button class="btn claro editar" data-acao="editar">Editar</button></span></span>
       </div>
     </li>`;
   }
+  // color match: % da tinta do selo (sem o papel) que cai na cor escolhida; Branco: % da foto toda
+  const nota = (s) => (s.px && s.cor ? s.px[s.cor] || 0 : null);
+  const nivel = (n) => (n >= 50 ? "alto" : n >= 25 ? "medio" : "baixo");
+  const ORDENS = {
+    recentes: (a, b) => b.adicionado - a.adicionado || a.rhm.localeCompare(b.rhm, "pt", { numeric: true }),
+    alfa: (a, b) => a.titulo.localeCompare(b.titulo, "pt"),
+    melhor: (a, b) => (nota(b) ?? -1) - (nota(a) ?? -1),
+    pior: (a, b) => (nota(a) ?? 101) - (nota(b) ?? 101),
+  };
   function desenha() {
     const termos = norm($("cc-busca").value).split(/\s+/).filter(Boolean);
     const cor = $("cc-cor").value;
-    const lista = selos.filter((s) => (!cor || s.cor === cor) && termos.every((t) => s.texto.includes(t)));
+    const lista = selos.filter((s) => (!cor || s.cor === cor) && termos.every((t) => s.texto.includes(t)))
+      .sort(ORDENS[$("cc-ordem").value] || ORDENS.recentes);
     $("grade").innerHTML = lista.map(cartao).join("");
     const n = `${lista.length} ${lista.length === 1 ? "selo" : "selos"} da coleção`;
     status(aviso ? `${n} · ${aviso}` : n, aviso ? "ok" : "");
   }
   $("cc-busca").addEventListener("input", desenha);
   $("cc-cor").addEventListener("change", desenha);
+  $("cc-ordem").addEventListener("change", desenha);
 
   // ---------- editor
   const editor = $("editor");
@@ -115,7 +131,10 @@
     $("ed-meta").textContent = [atual.rhm && "RHM " + atual.rhm, atual.ano].filter(Boolean).join(" · ");
     $("ed-img").src = atual.img;
     $("ed-status").textContent = ""; $("ed-status").className = "status";
-    document.querySelectorAll(".cor-opcao").forEach((b) => { b.setAttribute("aria-pressed", String(b.dataset.cor === atual.cor)); b.disabled = false; });
+    document.querySelectorAll(".cor-opcao").forEach((b) => {
+      b.setAttribute("aria-pressed", String(b.dataset.cor === atual.cor)); b.disabled = false;
+      b.querySelector(".pct").textContent = atual.px ? (atual.px[b.dataset.cor] || 0) + "%" : "";
+    });
     editor.showModal();
   });
   $("ed-fechar").onclick = () => editor.close();

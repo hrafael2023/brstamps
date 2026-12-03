@@ -169,6 +169,65 @@ def cor_dominante(arq):
     return "#%02x%02x%02x" % melhor
 
 
+def categoria_pixel(r, g, b):
+    """Em qual das 10 cores do site cai um pixel (as mesmas regras do cor_selos.py).
+    Devolve {cor: peso}: perto da fronteira entre dois tons, o pixel conta um pouco para cada um."""
+    import colorsys
+    mx, mn = max(r, g, b) / 255, min(r, g, b) / 255
+    c = mx - mn
+    h, l, _ = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
+    if l < .16:
+        return {"Preto": 1}
+    if c < .06 or (l > .80 and c < .20):
+        return {"Branco": 1} if l > .78 else {"Preto" if l < .30 else "Cinza": 1}
+
+    def tom(h):
+        h %= 360
+        if h < 12 or h >= 340:
+            return "Vermelho"
+        if h < 40:
+            return "Marrom" if (l < .42 or c < .30) else "Laranja"
+        if h < 68:
+            if l < .45 and c < .45:
+                return "Verde" if h >= 48 else "Marrom"
+            return "Amarelo"
+        if h < 178:
+            return "Verde"
+        if h < 232:
+            return "Azul"
+        return "Roxo"
+    pesos = {}
+    for d in (-12, 0, 12):
+        k = tom(h * 360 + d)
+        pesos[k] = pesos.get(k, 0) + 1 / 3
+    return pesos
+
+
+def partes_cor(arq):
+    """Quanto da foto cai em cada cor (%). Para as cores da tinta, a base é só a tinta (sem o
+    papel claro); para Branco, a foto toda. A nota de 'color match' de um selo é partes[cor]."""
+    try:
+        im = Image.open(arq).convert("RGBA")
+    except OSError:
+        return None
+    im.thumbnail((120, 120))
+    soma = {}
+    total = 0
+    for r, g, b, a in im.getdata():
+        if a <= 200:
+            continue
+        total += 1
+        for k, v in categoria_pixel(r, g, b).items():
+            soma[k] = soma.get(k, 0) + v
+    if not total:
+        return None
+    branco = soma.pop("Branco", 0)
+    tinta = total - branco
+    out = {k: round(100 * v / tinta) for k, v in soma.items() if tinta and round(100 * v / tinta)}
+    out["Branco"] = round(100 * branco / total)
+    return out
+
+
 def proporcao(item):
     """Largura/altura da imagem mostrada no site (foto ou catálogo)."""
     im = item.get("meu") or item.get("cat")
@@ -314,6 +373,11 @@ def main():
                 tom = cor_dominante(RAIZ / "public" / item["meu"]["src"][str(min(int(k) for k in item["meu"]["src"]))])
                 if tom:
                     item["tom"] = tom
+                # para o /admin/cores/: quanto da foto cai em cada cor e quando a foto entrou
+                px = partes_cor(RAIZ / "public" / item["meu"]["src"][str(max(int(k) for k in item["meu"]["src"]))])
+                if px:
+                    item["meu"]["px"] = px
+                item["meu"]["adicionado"] = int(origem.stat().st_mtime)
         item["_serie"] = d.get("Série", "")
         item["_tamanho"] = d.get("Tamanho", "")
         saida.append(item)

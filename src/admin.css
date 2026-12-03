@@ -106,3 +106,12 @@ li.sel .marca { background:var(--ok); border-color:var(--ok); color:#fff; }
 .cor-opcao:disabled { cursor:default; opacity:.6; }
 .cor-opcao .bola { width:18px; height:18px; }
 @media (max-width: 560px) { .ed-corpo { grid-template-columns:1fr; } .ed-img { max-width:180px; } .filtros-cores input { width:140px; } }
+.ordenar-cores { display:flex; flex-direction:row; align-items:center; gap:8px; font-size:11px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+.ordenar-cores select { width:190px; letter-spacing:0; text-transform:none; font-weight:400; }
+.match { font-family:var(--mono); font-size:11px; padding:1px 5px; border-radius:3px; }
+.match.alto { background:var(--ok-soft); color:var(--ok); }
+.match.medio { background:#fbf1d9; color:#8a5a00; }
+.match.baixo { background:#fbe4e2; color:var(--no); }
+.cor-opcao .pct { margin-left:auto; font-family:var(--mono); font-size:11px; color:var(--muted); }
+.cor-linha { white-space:nowrap; }
+.cor-linha em { overflow:hidden; text-overflow:ellipsis; }
