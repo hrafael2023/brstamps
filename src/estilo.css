@@ -225,6 +225,7 @@ button { font: inherit; color: inherit; }
 }
 .capa h1.h1-ano { font-size: clamp(51px, 9.6vw, 134px); }   /* página de ano: 20% menor */
 .capa p.sub { margin: 16px 0 0; color: var(--ink-2); font-size: 17px; max-width: 46ch; }
+.capa p.sub#sub-busca { max-width: none; }   /* Arquivo: frase inteira numa linha */
 .passos { display: flex; gap: 8px; }
 .passo {
   display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px;
