@@ -394,7 +394,7 @@ def bloco_busca(selos, anos, ano=None, cartoes=""):
       <span class="campo-lista"><select id="f-ano" data-completos="{",".join(map(str, sorted(ANOS_COMPLETOS)))}"><option value="">Todos</option>{opc_anos}</select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
   </div>
   <form class="filtros-busca" role="search" onsubmit="return false">
-    <input type="search" id="f-q" placeholder="Busque por selo, RHM, tema, ano ou designer" aria-label="Buscar" autocomplete="off">
+    <input type="search" id="f-q" placeholder="Busque por título, RHM, tema, ano ou designer" aria-label="Buscar" autocomplete="off">
   </form>
   <div class="filtros-campos filtros-seis">
     <label><span>Formato</span>
@@ -520,7 +520,7 @@ def pagina_inicio(selos, colecoes, textos, por_rhm, css, js):
     <h1 class="h1-medio h1-gradiente">100 anos de<br>filatelia brasileira</h1>
     <p class="sub">Um arquivo visual da história, da arte gráfica e da memória postal do Brasil entre 1900 e 2000.</p>
     <form class="busca-grande" action="{BASE}/arquivo/" role="search">
-      <input type="search" name="q" placeholder="Busque por selo, RHM, tema, ano ou designer" aria-label="Buscar selos" autocomplete="off">
+      <input type="search" name="q" placeholder="Busque por título, RHM, tema, ano ou designer" aria-label="Buscar selos" autocomplete="off">
       <button type="submit">Buscar</button>
     </form>
   </div>
