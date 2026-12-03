@@ -245,7 +245,7 @@
     // passa(s, "ano") aplica todos os filtros MENOS o de ano (usado para montar as opções de cada filtro)
     const passa = (s, exceto) => {
       if (s.variante && !comVariantes) return false;   // Configurações › Variantes
-      if (s.avulso && !comAvulsos) return false;   // Configurações › Selos desmembrados
+      if (s.avulso && !comAvulsos) return false;   // Configurações › Avulsos
       if (soMeus && !s.meu) return false;
       if (exceto !== "ano" && ano && s.ano !== +ano) return false;   // na página de ano, nem o RHM exato sai do ano
       if (rhmExato) return ehCodigo(s);

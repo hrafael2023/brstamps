@@ -251,7 +251,7 @@ def pagina(titulo, descricao, caminho, corpo, css, js=None, secao=""):
     </button>
     <button type="button" class="gv-item" id="aj-avulsos" role="switch" aria-checked="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="8" height="10"/><rect x="13.5" y="7" width="8" height="10"/><path d="M12 5v14" stroke-dasharray="1.5 2"/></svg>
-      <span><b>Selos desmembrados</b><small id="aj-avulsos-txt">Só o selo em faixa (ex.: C-939-944)</small></span>
+      <span><b>Avulsos</b><small id="aj-avulsos-txt">Só o selo em faixa (ex.: C-939-944)</small></span>
       <i class="liga" aria-hidden="true"></i>
     </button>
     <button type="button" class="gv-item" id="aj-escala" role="switch" aria-checked="false">
