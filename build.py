@@ -433,7 +433,7 @@ def pagina_inicio(selos, colecoes, textos, por_rhm, css, js):
     <h1 class="h1-medio h1-gradiente">100 anos de<br>filatelia brasileira</h1>
     <p class="sub">Um arquivo visual da história, da arte gráfica e da memória postal do Brasil entre 1900 e 2000.</p>
     <form class="busca-grande" action="{BASE}/arquivo/" role="search">
-      <input type="search" name="q" placeholder="Título, ano, RHM, tema ou designer" aria-label="Buscar selos" autocomplete="off">
+      <input type="search" name="q" placeholder="Busque por selo, RHM, tema, ano ou designer" aria-label="Buscar selos" autocomplete="off">
       <button type="submit">Buscar</button>
     </form>
   </div>
