@@ -162,7 +162,7 @@ def pagina(titulo, descricao, caminho, corpo, css, js=None, secao=""):
 <meta property="og:title" content="{e(titulo)}">
 <meta property="og:description" content="{e(descricao)}">
 {og}
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316201e'/%3E%3Ctext x='16' y='21' font-family='Arial' font-weight='700' font-size='13' fill='white' text-anchor='middle'%3EBR%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect width='30' height='30' rx='4' fill='%23ffcc00'/%3E%3Cg fill='none' stroke='%23111' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M7.5 8.6 q2 -2.2 4 0 t4 0 t4 0 t3 -1'/%3E%3Cpath d='M7.5 12.9 q2 -2.2 4 0 t4 0 t4 0 t3 -1'/%3E%3Cpath d='M7.5 17.2 q2 -2.2 4 0 t4 0 t4 0 t3 -1'/%3E%3Cpath d='M7.5 21.5 q2 -2.2 4 0 t4 0 t4 0 t3 -1'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&display=swap">
@@ -172,7 +172,7 @@ def pagina(titulo, descricao, caminho, corpo, css, js=None, secao=""):
 </head>
 <body data-base="{BASE}">
 <header class="topo"><div class="wrap">
-  <a class="marca" href="{BASE}/"><svg class="marca-icone" viewBox="0 0 30 30" aria-hidden="true"><path fill="#16201e" d="M3 3h24v24H3z"/><g fill="#fff"><circle cx="7" cy="3" r="1.4"/><circle cx="7" cy="27" r="1.4"/><circle cx="3" cy="7" r="1.4"/><circle cx="27" cy="7" r="1.4"/><circle cx="11" cy="3" r="1.4"/><circle cx="11" cy="27" r="1.4"/><circle cx="3" cy="11" r="1.4"/><circle cx="27" cy="11" r="1.4"/><circle cx="15" cy="3" r="1.4"/><circle cx="15" cy="27" r="1.4"/><circle cx="3" cy="15" r="1.4"/><circle cx="27" cy="15" r="1.4"/><circle cx="19" cy="3" r="1.4"/><circle cx="19" cy="27" r="1.4"/><circle cx="3" cy="19" r="1.4"/><circle cx="27" cy="19" r="1.4"/><circle cx="23" cy="3" r="1.4"/><circle cx="23" cy="27" r="1.4"/><circle cx="3" cy="23" r="1.4"/><circle cx="27" cy="23" r="1.4"/></g><text x="15" y="19.5" fill="#fff" font-family="Arial,sans-serif" font-weight="700" font-size="10" text-anchor="middle">BR</text></svg><span class="marca-nome">{NOME}</span></a>
+  <a class="marca" href="{BASE}/"><svg class="marca-icone" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="3" fill="#ffcc00"/><g fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 8.6 q2 -2.2 4 0 t4 0 t4 0 t3 -1"/><path d="M7.5 12.9 q2 -2.2 4 0 t4 0 t4 0 t3 -1"/><path d="M7.5 17.2 q2 -2.2 4 0 t4 0 t4 0 t3 -1"/><path d="M7.5 21.5 q2 -2.2 4 0 t4 0 t4 0 t3 -1"/></g></svg><span class="marca-nome">{NOME}</span></a>
   <nav class="menu" aria-label="Principal">{menu(secao)}</nav>
   <form class="busca-topo" action="{BASE}/arquivo/" role="search">
     <input type="search" name="q" placeholder="Buscar selos" aria-label="Buscar por título, ano, RHM, tema ou designer" autocomplete="off">
