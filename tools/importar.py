@@ -51,8 +51,9 @@ CAMPOS_FICHA = [
 # Quadra, tira, se-tenant e tríptico ficam de fora (esses são os avulsos de uma faixa).
 DESTACADO_RE = re.compile(r"destacad[oa]\s+(?:d[oa]s?\s+)?(?:a\s+)?(?:bloco|folha|mini|rhm\s*bl|quadra rhm c1698/c1701)", re.I)
 
-# "Selo de uma folhinha comemorativa", "Selo da folha de lembrança Mi BL40", "Selo da mini folha Mi: Bl 72"
-FOLHA_RE = re.compile(r"\bselo\s+d[ae]\s+(?:uma\s+)?(?:folhinha|folha|mini\s*folha|bloco)", re.I)
+# "Selo de uma folhinha comemorativa", "Selo da folha de lembrança Mi BL40", "Selo da mini folha Mi: Bl 72",
+# "Selo de recordação" (C-732, do B-31)
+FOLHA_RE = re.compile(r"\bselo\s+d[ae]\s+(?:uma\s+)?(?:folhinha|folha|mini\s*folha|bloco|recorda[çc][ãa]o|lembran[çc]a)", re.I)
 
 
 def destacado_de_bloco(d):
