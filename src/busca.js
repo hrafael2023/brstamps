@@ -29,6 +29,10 @@
   // sem acento, minúsculo
   const norm = (t) => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   const compacto = (t) => norm(t).replace(/[^a-z0-9]/g, "");
+  // valor de filtro no endereço vira slug: "Aéreos" -> "aereos", "Papai Noel" -> "papai-noel"
+  const slug = (t) => norm(t).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  const COM_SLUG = ["formato", "emissao", "cor", "tema", "impressao", "designer"];
+  const ANTIGOS = { formato: { folhinhas: "blocos" } };   // links de antes da troca de nome
   // código RHM normalizado: "C-0795A (H-18)" -> { cod: "c795a", base: "c795" } (sem hífen nem zeros à esquerda)
   const chaveRhm = (c) => {
     const m = norm(String(c).trim().split(/\s+/)[0]).replace(/-/g, "").match(/^([a-z]+)0*(\d+)([a-z]*)$/);
@@ -60,12 +64,11 @@
         };
       });
       // opções completas antes de ler o endereço (o valor da URL precisa existir no <select>)
-      const p0 = new URLSearchParams(location.search);
-      poeOpcoes(campos.tema, [...ix.temas, ...(p0.get("tema") ? [p0.get("tema")] : [])]);
-      poeOpcoes(campos.impressao, [...ix.impressoes, ...(p0.get("impressao") ? [p0.get("impressao")] : [])], "Todas");
+      poeOpcoes(campos.tema, ix.temas);
+      poeOpcoes(campos.impressao, ix.impressoes, "Todas");
       poeOpcoes(campos.formato, ix.formatos);
       if (campos.emissao) poeOpcoes(campos.emissao, EMISSOES, "Todas");
-      poeOpcoes(campos.designer, [...ix.desenhistas, ...(p0.get("designer") ? [p0.get("designer")] : [])]);
+      poeOpcoes(campos.designer, ix.desenhistas);
       lerEndereco();
       aplica("inicio");
       if (window.brstampsAbreFicha) window.brstampsAbreFicha();   // link com #selo: abre a ficha
@@ -76,8 +79,15 @@
   // ---- estado no endereço (?q=&ordem=&ano=&cor=&tema=&impressao=&designer=&formato=&emissao=)
   function lerEndereco() {
     const p = new URLSearchParams(location.search);
-    if (p.get("formato") === "Folhinhas") p.set("formato", "Blocos");   // links antigos
-    for (const [k, el] of Object.entries(campos)) if (k !== "ano" && p.has(k)) el.value = p.get(k);
+    for (const [k, el] of Object.entries(campos)) {
+      if (k === "ano" || !p.has(k)) continue;
+      if (!COM_SLUG.includes(k)) { el.value = p.get(k); continue; }
+      // slug (ou o nome, em links antigos) -> a opção com o mesmo slug
+      let v = slug(p.get(k));
+      v = (ANTIGOS[k] && ANTIGOS[k][v]) || v;
+      const o = [...el.options].find((x) => x.value && slug(x.value) === v);
+      el.value = o ? o.value : "";
+    }
     campos.ano.value = ANO_FIXO;   // o ano vem do endereço da página (/ano/AAAA/), não da consulta
     if (soColecao) soColecao.setAttribute("aria-checked", String(p.get("colecao") === "1"));
     pagina = Math.max(1, parseInt(p.get("p"), 10) || 1);
@@ -87,7 +97,7 @@
     const p = new URLSearchParams();
     for (const [k, el] of Object.entries(campos)) {
       const v = el.value.trim();
-      if (k !== "ano" && v && !(k === "ordem" && v === "antigo")) p.set(k, v);
+      if (k !== "ano" && v && !(k === "ordem" && v === "antigo")) p.set(k, COM_SLUG.includes(k) ? slug(v) : v);
     }
     if (colecaoLigada()) p.set("colecao", "1");
     return p;

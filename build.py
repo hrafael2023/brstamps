@@ -163,6 +163,13 @@ def plural(n, um, varios):
     return f"{n} {um if n == 1 else varios}"
 
 
+def slug_filtro(v):
+    """Mesmo slug do busca.js para valores de filtro no endereço ("Taxa postal" -> "taxa-postal")."""
+    import unicodedata
+    v = unicodedata.normalize("NFD", v).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "-", v).strip("-")
+
+
 EMISSAO_FILTRO = {"comemorativo": "Comemorativos", "aereo": "Aéreos", "semipostal": "Semipostais", "taxa": "Taxa postal"}
 
 
@@ -181,7 +188,7 @@ def numeros(selos, rotulo_total, links=False):
     # padrão = sem variantes nem desmembrados; ajustes.js troca pelo valor do recorte ligado (data-n)
     cols = [itens(v) for v in visoes(selos)]
     destinos = ([f"{BASE}/arquivo/"]
-                + [f"{BASE}/arquivo/?emissao={quote(EMISSAO_FILTRO[t])}" for t in ORDEM_TIPOS]
+                + [f"{BASE}/arquivo/?emissao={slug_filtro(EMISSAO_FILTRO[t])}" for t in ORDEM_TIPOS]
                 + [f"{BASE}/arquivo/?colecao=1"])
     def item(i, xs):
         ns, rs = [fmt(n) for n, _ in xs], [r for _, r in xs]
