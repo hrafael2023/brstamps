@@ -254,6 +254,8 @@ button { font: inherit; color: inherit; }
 }
 .passo:hover { border-color: var(--ink); }
 .passo[aria-disabled="true"] { opacity: .35; pointer-events: none; }
+/* página de ano: os mesmos botões no fim da lista (à direita, como no topo; no celular, à esquerda) */
+.passos-fim { display: flex; justify-content: flex-end; margin: 32px 0 8px; }
 
 /* números */
 .numeros {
@@ -329,7 +331,7 @@ button.passo { font: inherit; font-weight: 600; font-size: 14px; color: var(--in
 /* home: uma linha com os 4 últimos (4 colunas; no celular 2 x 2) */
 .grade.grade-ultimos { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 0; }
 @media (max-width: 800px)  { .grade, .grade.grade-ultimos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 520px)  { .capa { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 520px)  { .capa { grid-template-columns: minmax(0, 1fr); } .passos-fim { justify-content: flex-start; } }
 
 .selo {
   display: flex; flex-direction: column; width: 100%; height: 100%;

@@ -471,6 +471,8 @@ def pagina_ano(ano, selos, anos, css, js):
     n_meu = sum("meu" in s for s in selos)
     passo = lambda a, txt, rot: (f'<a class="passo" href="{BASE}/ano/{a}/" aria-label="{rot} {a}">{txt}</a>' if a
                                  else f'<a class="passo" aria-disabled="true">{txt}</a>')
+    passos = (f'<div class="passos">{passo(ant, "← " + str(ant) if ant else "←", "Ano anterior")}'
+              f'{passo(prox, (str(prox) + " →") if prox else "→", "Próximo ano")}</div>')
     dados = json.dumps([dados_modal(s) for s in selos], ensure_ascii=False,
                        separators=(",", ":")).replace("</", "<\\/")
     corpo = f"""
@@ -482,10 +484,11 @@ def pagina_ano(ano, selos, anos, css, js):
     <p class="sub" id="titulo-busca" aria-live="polite">{plural(sum(padrao(s) for s in selos), 'selo emitido', 'selos emitidos')} em {ano}.</p>
     <div class="capa-acoes"><button type="button" class="passo" id="limpar">× Limpar filtros</button></div>
   </div>
-  <div class="passos">{passo(ant, '← ' + str(ant) if ant else '←', 'Ano anterior')}{passo(prox, (str(prox) + ' →') if prox else '→', 'Próximo ano')}</div>
+  {passos}
 </section>
 {numeros(selos, ('selo', 'selos'))}
 {bloco_busca(selos, anos, ano, "".join(cartao(s, i) for i, s in enumerate(x for x in selos if padrao(x))))}
+<nav class="passos-fim" aria-label="Outros anos">{passos}</nav>
 {FICHA}
 <script id="dados" type="application/json">{dados}</script>
 """
