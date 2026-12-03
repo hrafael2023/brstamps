@@ -470,7 +470,7 @@ def pagina_ano(ano, selos, anos, css, js):
     dados = json.dumps([dados_modal(s) for s in selos], ensure_ascii=False,
                        separators=(",", ":")).replace("</", "<\\/")
     corpo = f"""
-<a class="voltar" href="{BASE}/arquivo/" data-voltar><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Voltar</a>
+<a class="voltar" href="{BASE}/arquivo/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Voltar</a>
 <section class="capa">
   <div>
     <p class="rotulo">Brasil · selos de</p>
@@ -832,7 +832,7 @@ def pagina_colecao(meta, corpo_md, selos_c, por_rhm, avisos, css, js):
     dados = json.dumps([dados_modal(s) for s in selos_c], ensure_ascii=False,
                        separators=(",", ":")).replace("</", "<\\/")
     corpo = f"""
-<a class="voltar" href="{BASE}/colecoes/" data-voltar><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Voltar</a>
+<a class="voltar" href="{BASE}/colecoes/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Voltar</a>
 <section class="capa"><div>
   <p class="rotulo">Coleção</p>
   <h1 class="h1-medio">{e(titulo)}</h1>
@@ -881,7 +881,7 @@ def pagina_lista_ajuste(chave, selos, css, js):
     dados = json.dumps([dados_modal(s) for s in lista], ensure_ascii=False,
                        separators=(",", ":")).replace("</", "<\\/")
     corpo = f"""
-<a class="voltar" href="{BASE}/arquivo/" data-voltar><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Voltar</a>
+<a class="voltar" href="{BASE}/arquivo/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Voltar</a>
 <section class="capa"><div>
   <p class="rotulo">Configurações</p>
   <h1 class="h1-medio">{e(titulo)}</h1>
@@ -942,7 +942,7 @@ def pagina_texto(meta, corpo_md, por_rhm, avisos, css):
     titulo = meta.get("titulo", meta["slug"])
     texto = md(corpo_md, por_rhm, avisos, f"textos/{meta['slug']}.md")
     corpo = f"""
-<a class="voltar" href="{BASE}/textos/" data-voltar><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Voltar</a>
+<a class="voltar" href="{BASE}/textos/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Voltar</a>
 <article class="artigo">
   <header class="artigo-topo">
     <p class="rotulo">{e(data_extenso(meta.get('data', '')))}</p>

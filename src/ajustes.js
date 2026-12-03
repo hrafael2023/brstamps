@@ -111,13 +111,3 @@
   mostraEscala();
   numeros();
 })();
-(() => {
-  // Voltar (coleções, anos, textos): volta para a página anterior do site; sem histórico, segue o link
-  document.querySelectorAll("[data-voltar]").forEach((a) => {
-    a.addEventListener("click", (ev) => {
-      let doSite = false;
-      try { doSite = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) { /* referrer inválido */ }
-      if (doSite && history.length > 1) { ev.preventDefault(); history.back(); }
-    });
-  });
-})();
