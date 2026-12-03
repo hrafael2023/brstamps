@@ -39,6 +39,13 @@ DESC_TIPOS = "comemorativos, aéreos, semipostais e de taxa postal"
 REF_MM = 55
 
 
+# exceções: selos com número próprio no RHM que tratamos como variante de outro
+# (aparecem só com "Variantes" ligado nas Configurações)
+VARIANTES_EXTRA = {
+    "C-751": "C-750",   # EXFILBRA '72: mesma emissão, só a cor muda (castanho-oliva / verde-escuro)
+}
+
+
 def marca_variantes(selos):
     """s["variante"] = True quando o código RHM tem letra depois do número (C-996A, C-13Es, C29A)
     E o selo principal (C-996) existe no catálogo. Sem o principal, o selo não é escondido."""
@@ -48,6 +55,8 @@ def marca_variantes(selos):
     for s in selos:
         m = re.match(r"^([A-Za-z]+-?\d+)([A-Za-z]+)$", tok(s))
         s["variante"] = bool(m) and norm(m.group(1)) in bases
+        if tok(s) in VARIANTES_EXTRA:
+            s["variante"] = True
 
 
 FAIXA_RE = re.compile(r"^([A-Z]+)-?0*(\d+)\s*[-/]\s*(?:[A-Z]+-?)?0*(\d+)$")
