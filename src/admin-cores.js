@@ -104,7 +104,7 @@
   const nivel = (n) => (n >= 50 ? "alto" : n >= 25 ? "medio" : "baixo");
   const ORDENS = {
     recentes: (a, b) => b.adicionado - a.adicionado || a.rhm.localeCompare(b.rhm, "pt", { numeric: true }),
-    alfa: (a, b) => a.titulo.localeCompare(b.titulo, "pt"),
+    rhm: (a, b) => (!a.rhm - !b.rhm) || a.rhm.localeCompare(b.rhm, "pt", { numeric: true }),   // A, B, C…; sem RHM no fim
     melhor: (a, b) => (nota(b) ?? -1) - (nota(a) ?? -1),
     pior: (a, b) => (nota(a) ?? 101) - (nota(b) ?? 101),
   };
