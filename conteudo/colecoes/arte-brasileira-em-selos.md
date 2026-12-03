@@ -2,6 +2,7 @@
 titulo: Arte brasileira em selos
 data: 2026-12-01
 descricao: Pinturas, esculturas e bienais que os selos brasileiros celebraram entre 1963 e 1970.
+capa: C-537
 selos:
   - C-496
   - C-520
@@ -27,7 +28,6 @@ selos:
   - C-685
   - C-688
   - C-691
-  - B-30
 ---
 Esta coleção reúne selos emitidos entre 1963 e 1970 que levaram a arte para o formato postal. Há homenagens a mestres do passado, como o Aleijadinho, Eliseu Visconti e Jean-Baptiste Debret, cujas cenas do cotidiano e do carnaval ganharam reprodução em série própria, além da lembrança do sesquicentenário da Missão Artística Francesa e da fachada da antiga Academia Imperial de Belas Artes.
 
