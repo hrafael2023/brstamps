@@ -2,7 +2,7 @@
 titulo: Santos Dumont
 data: 2026-11-30
 descricao: O inventor nos selos brasileiros, do dirigível ao 14 Bis.
-capa: C-271
+capa: C-270
 selos:
   - A-20
   - C-270
