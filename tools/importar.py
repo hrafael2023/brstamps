@@ -310,6 +310,10 @@ def main():
     if not selos_json.exists():
         sys.exit(f"Não achei {selos_json}")
     catalogo = json.loads(selos_json.read_text(encoding="utf-8"))
+    # se-tenants montados na revisão a partir dos avulsos (dados = junção dos avulsos)
+    arq_st = col / "selos" / "setenants.json"
+    if arq_st.exists():
+        catalogo += json.loads(arq_st.read_text(encoding="utf-8"))
     arq_acervo = col / "selos" / "acervo.json"
     acervo = json.loads(arq_acervo.read_text(encoding="utf-8")) \
         if arq_acervo.exists() else {}
@@ -333,6 +337,11 @@ def main():
         usados.add(base)
 
         titulo = titulos.get(s["nome"])
+        if not titulo and s.get("componentes"):      # se-tenant montado: títulos dos avulsos
+            por_id = {c["id"]: c for c in catalogo}
+            ts = [titulos.get(por_id[i]["nome"], por_id[i]["nome"]) for i in s["componentes"] if i in por_id]
+            ts = list(dict.fromkeys(ts))
+            titulo = " · ".join(ts) if ts else None
         if not titulo:
             sem_traducao.add(s["nome"])
             titulo = s["nome"]
