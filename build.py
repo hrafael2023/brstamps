@@ -180,10 +180,11 @@ def slug_filtro(v):
 EMISSAO_FILTRO = {"comemorativo": "Comemorativos", "aereo": "Aéreos", "semipostal": "Semipostais", "taxa": "Taxa postal"}
 
 
-def numeros(selos, rotulo_total, links=False):
+def numeros(selos, rotulo_total, links=False, fixo=False):
     """Faixa de números: total, todos os tipos (0 quando não há) e quantos na coleção.
     rotulo_total = (singular, plural); com 1 o rótulo vai no singular.
-    links=True (home): cada número vira link para o Arquivo já filtrado, com seta →."""
+    links=True (home): cada número vira link para o Arquivo já filtrado, com seta →.
+    fixo=True: números fixos, sem trocar com as Configurações (páginas de variantes, avulsos e destacados)."""
     fmt = lambda n: f"{n:,}".replace(",", ".")
 
     def itens(ss):
@@ -193,7 +194,7 @@ def numeros(selos, rotulo_total, links=False):
         xs.append((sum("meu" in s for s in ss), "na coleção"))
         return xs
     # padrão = sem variantes nem desmembrados; ajustes.js troca pelo valor do recorte ligado (data-n)
-    cols = [itens(v) for v in visoes(selos)]
+    cols = [itens(selos)] if fixo else [itens(v) for v in visoes(selos)]
     destinos = ([f"{BASE}/arquivo/"]
                 + [f"{BASE}/arquivo/?emissao={slug_filtro(EMISSAO_FILTRO[t])}" for t in ORDEM_TIPOS]
                 + [f"{BASE}/arquivo/?colecao=1"])
@@ -887,7 +888,6 @@ def pagina_lista_ajuste(chave, selos, css, js):
     titulo, campo, desc = LISTAS_AJUSTES[chave]
     lista = sorted((s for s in selos if s.get(campo)),
                    key=lambda s: (s["data"] or f"{s['ano']}-99", s["rhm"]))
-    n_meu = sum("meu" in s for s in lista)
     dados = json.dumps([dados_modal(s) for s in lista], ensure_ascii=False,
                        separators=(",", ":")).replace("</", "<\\/")
     corpo = f"""
@@ -897,11 +897,14 @@ def pagina_lista_ajuste(chave, selos, css, js):
   <h1 class="h1-medio">{e(titulo)}</h1>
   <p class="sub">{e(desc)}</p>
 </div></section>
-<div class="numeros numeros-2">
-  <div><b>{len(lista)}</b><span>{'selo' if len(lista) == 1 else 'selos'}</span></div>
-  <div><b>{n_meu}</b><span>na coleção</span></div>
-</div>
+{numeros(lista, ('selo', 'selos'), fixo=True)}
 <div class="vista">
+  <label class="ordenar"><span>Ordenar</span>
+    <select id="f-ordem" aria-label="Ordenar" data-ordena-grade>
+      <option value="antigo">Mais antigo</option>
+      <option value="recente">Mais recente</option>
+      <option value="alfa">Ordem alfabética</option>
+    </select></label>
   <p class="resultado-total">{plural(len(lista), 'selo', 'selos')}</p>
 </div>
 <ul class="grade">
