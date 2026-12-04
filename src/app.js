@@ -101,10 +101,13 @@
       return;
     }
     const caixa = $(".ficha-img").getBoundingClientRect();
-    const lado = Math.min(caixa.width, caixa.height);
+    // celular: a faixa de baixo da caixa fica para o botão de tela cheia; o selo centraliza acima dela
+    const reserva = matchMedia("(max-width: 560px)").matches ? 68 : 0;
+    const alto = caixa.height - reserva;
+    const lado = Math.min(caixa.width, alto);
     const ref = +dlg.dataset.ref, ocupa = +dlg.dataset.ocupa;
     const k = (lado * ocupa) / Math.max(ref, s.mm[0], s.mm[1]);
-    img.style.cssText = `inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);` +
+    img.style.cssText = `inset:auto;left:50%;top:${alto / 2}px;transform:translate(-50%,-50%);` +
       `object-fit:contain;width:${s.mm[0] * k}px;height:${s.mm[1] * k}px`;
   }
   window.addEventListener("resize", () => dlg.open && escalaFicha());
@@ -152,6 +155,7 @@
     tela.addEventListener("click", (e) => { if (e.target === tela) tela.close(); });   // clique fora do selo fecha
     // Esc fecha só a tela cheia e volta para a ficha
     dlg.addEventListener("cancel", (e) => { if (tela.open) { e.preventDefault(); tela.close(); } });
+    tela.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); tela.close(); } });
   }
   $(".ficha-ant").addEventListener("click", () => passo(-1));
   $(".ficha-prox").addEventListener("click", () => passo(1));
