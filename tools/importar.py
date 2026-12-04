@@ -64,9 +64,20 @@ def destacado_de_bloco(d):
     return bool(DESTACADO_RE.search(desc) or FOLHA_RE.search(desc))
 
 
+def padrao_rhm(cod):
+    """Código RHM no padrão do site: faixa "C-primeiro-último" (C1395-C1397, C-1177-C-1182,
+    1763/1764 → C-1395-1397, C-1177-1182…) e hífen depois da letra (C0795B → C-795B)."""
+    c = re.sub(r"\s+", " ", (cod or "").strip())
+    m = re.fullmatch(r"([A-Z]{1,3})-?0*(\d+[A-Za-z]*)\s*[-/–]\s*(?:\1-?)?0*(\d+[A-Za-z]*)", c)
+    if m:
+        return f"{m[1]}-{m[2]}-{m[3]}"
+    m = re.fullmatch(r"([A-Z]{1,3})-?0*(\d+)([A-Za-z]*)", c)
+    return f"{m[1]}-{m[2]}{m[3]}" if m else c
+
+
 def rhm(cod):
     m = re.search(r"RHM:\s*(?:BR\s*)?([^,]+)", cod or "")
-    return m.group(1).strip() if m else ""
+    return padrao_rhm(m.group(1)) if m else ""
 
 
 def slug(texto):
