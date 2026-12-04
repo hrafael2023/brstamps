@@ -369,7 +369,8 @@ FICHA = f"""<dialog class="ficha" aria-labelledby="ficha-titulo" data-ref="{REF_
     <button class="ficha-fechar" type="button" aria-label="Fechar">×</button>
   </div>
   <div class="ficha-conteudo">
-    <div class="ficha-img"><img alt="" decoding="async"><p class="ficha-aviso">Imagem de referência — ainda não está na coleção</p></div>
+    <div class="ficha-img"><img alt="" decoding="async"><p class="ficha-aviso">Imagem de referência — ainda não está na coleção</p>
+      <button class="ficha-tela" type="button" aria-label="Ver só o selo, em tela cheia" title="Tela cheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
     <div class="ficha-corpo">
       <dl class="ficha-dados"></dl>
     </div>
@@ -379,6 +380,10 @@ FICHA = f"""<dialog class="ficha" aria-labelledby="ficha-titulo" data-ref="{REF_
     <span class="ficha-contador" aria-live="polite"></span>
     <button class="ficha-prox" type="button" aria-label="Próximo selo">Próximo <span aria-hidden="true">→</span></button>
   </div>
+</dialog>
+<dialog class="tela-selo" aria-label="Selo em tela cheia">
+  <img alt="" decoding="async">
+  <button class="tela-fechar ficha-fechar" type="button" aria-label="Fechar tela cheia">×</button>
 </dialog>"""
 
 

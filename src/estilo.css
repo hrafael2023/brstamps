@@ -445,6 +445,27 @@ dialog.ficha[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto
   border: 1px solid var(--line); background: var(--paper);
 }
 .ficha-fechar:hover { border-color: var(--ink); }
+/* botão de tela cheia: canto inferior direito da área do selo */
+.ficha-tela {
+  position: absolute; right: 12px; bottom: 12px; z-index: 1; width: 40px; height: 40px;
+  display: grid; place-items: center; cursor: pointer; padding: 0;
+  border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+}
+.ficha-tela:hover { border-color: var(--ink); }
+.ficha-tela svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: square; }
+/* tela cheia: só o selo, centralizado, e o fechar */
+dialog.tela-selo {
+  width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  background: var(--tile); color: var(--ink);
+}
+dialog.tela-selo[open] { display: grid; place-items: center; animation: abre .18s ease-out; }
+dialog.tela-selo::backdrop { background: var(--tile); }
+dialog.tela-selo img {
+  width: calc(100vw - 2 * max(24px, 6vmin)); height: calc(100dvh - 2 * max(24px, 6vmin)); object-fit: contain;
+  filter: drop-shadow(0 10px 24px rgba(20, 30, 25, .22));
+}
+dialog.tela-selo.falta img { opacity: .45; mix-blend-mode: multiply; filter: none; }
+.tela-fechar { position: fixed; top: 16px; right: 16px; }
 @media (max-width: 820px) {
   dialog.ficha { height: calc(100vh - 32px); }
   .ficha-conteudo { display: block; overflow-y: auto; }

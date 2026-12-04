@@ -136,6 +136,23 @@
     abre(b.dataset.slug, b);
   });
   $(".ficha-fechar").addEventListener("click", fecha);
+  // tela cheia: só o selo (na maior resolução) e o botão de fechar
+  const tela = document.querySelector("dialog.tela-selo");
+  $(".ficha-tela").addEventListener("click", () => {
+    const s = selos.get(atual);
+    if (!s || !tela) return;
+    const img = tela.querySelector("img");
+    aplicaImg(img, s);
+    if (img.srcset) img.sizes = "100vw";
+    tela.classList.toggle("falta", !s.meu);
+    tela.showModal();
+  });
+  if (tela) {
+    tela.querySelector(".tela-fechar").addEventListener("click", () => tela.close());
+    tela.addEventListener("click", (e) => { if (e.target === tela) tela.close(); });   // clique fora do selo fecha
+    // Esc fecha só a tela cheia e volta para a ficha
+    dlg.addEventListener("cancel", (e) => { if (tela.open) { e.preventDefault(); tela.close(); } });
+  }
   $(".ficha-ant").addEventListener("click", () => passo(-1));
   $(".ficha-prox").addEventListener("click", () => passo(1));
   // clique fora da caixa fecha
