@@ -377,7 +377,8 @@
     for (const [k, el] of Object.entries(campos)) if (k !== "ano") el.value = k === "ordem" ? "antigo" : "";
     if (soColecao) soColecao.setAttribute("aria-checked", "false");
     aplica();
-    campos.q.focus();
+    // no computador o cursor vai para a busca; no celular não (abriria o teclado)
+    if (matchMedia("(hover: hover) and (pointer: fine)").matches) campos.q.focus();
   });
   // busca do topo = sempre no arquivo inteiro: limpa os filtros (inclusive o ano) e busca.
   // (a busca de baixo é a contextual: procura dentro dos filtros aplicados)
