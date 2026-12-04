@@ -257,7 +257,8 @@ def calcula_tamanhos(selos):
     """Tamanho físico (mm) de cada selo, para a escala real.
 
     0º medida manual em data/tamanhos.json (por RHM), se houver;
-    1º campo "Tamanho" do catálogo (mesmo critério para todos os selos);
+    1º campo "Tamanho" do catálogo (mesmo critério para todos os selos), menos nos
+       se-tenants/faixas com foto, em que o catálogo dá o tamanho de um selo só;
     2º medida do scan (inclui as pontas do picote, ~2,7 mm a mais);
     3º estimativa: selo da mesma série com proporção parecida, senão o
        tamanho típico da década com a proporção da imagem."""
@@ -270,6 +271,10 @@ def calcula_tamanhos(selos):
             it["mm"], it["mm_fonte"] = orienta(mm, prop), "manual"
             continue
         m = re.match(r"\s*([\d.,]+)\s*x\s*([\d.,]+)\s*mm", it["_tamanho"])
+        # se-tenant/faixa (C-1363-1367): o "Tamanho" do catálogo é o de UM selo;
+        # com foto da coleção, a medida do scan (a faixa inteira) vale mais
+        if m and it.get("_mm_scan") and re.match(r"^[A-Z]+-\d+[A-Za-z]*-\d+", it["rhm"] or ""):
+            m = None
         if m:
             mm = [float(m.group(1).replace(",", ".")), float(m.group(2).replace(",", "."))]
             it["mm"], it["mm_fonte"] = orienta(mm, prop), "catalogo"
