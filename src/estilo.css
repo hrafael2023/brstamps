@@ -452,6 +452,7 @@ dialog.ficha[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto
   border: 1px solid var(--line); background: var(--paper); color: var(--ink);
 }
 .ficha-tela:hover { border-color: var(--ink); }
+.ficha.falta .ficha-tela { display: none; }   /* só nos selos da coleção */
 .ficha-tela svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: square; }
 /* tela cheia: só o selo, centralizado, e o fechar */
 dialog.tela-selo {
@@ -461,7 +462,7 @@ dialog.tela-selo {
 dialog.tela-selo[open] { display: grid; place-items: center; animation: abre .18s ease-out; }
 dialog.tela-selo::backdrop { background: var(--tile); }
 dialog.tela-selo img {
-  width: calc(100vw - 2 * max(24px, 6vmin)); height: calc(100dvh - 2 * max(24px, 6vmin)); object-fit: contain;
+  width: calc((100vw - 2 * max(24px, 6vmin)) * .9); height: calc((100dvh - 2 * max(24px, 6vmin)) * .9); object-fit: contain;
   filter: drop-shadow(0 10px 24px rgba(20, 30, 25, .22));
 }
 @media (min-width: 821px) {   /* computador: o selo menor, com mais respiro em volta */
