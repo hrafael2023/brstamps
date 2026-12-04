@@ -61,7 +61,7 @@ def destacado_de_bloco(d):
     if d.get("Formato") != "Selo":
         return False
     desc = re.sub(r"não\s+destacad[oa]", "", d.get("Descrição") or "", flags=re.I)   # "Selo não destacado da Folha…"
-    return bool(DESTACADO_RE.search(desc) or FOLHA_RE.search(desc)))
+    return bool(DESTACADO_RE.search(desc) or FOLHA_RE.search(desc))
 
 
 def rhm(cod):
