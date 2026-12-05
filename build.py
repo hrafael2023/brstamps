@@ -727,6 +727,15 @@ def md(texto, por_rhm, avisos, origem):
         b = b.strip("\n")
         if not b.strip():
             continue
+        # tabela Markdown simples: | a | b |, linha |---|---|, linhas de dados
+        linhas_t = b.strip().splitlines()
+        if len(linhas_t) >= 2 and all(l.strip().startswith("|") for l in linhas_t) \
+                and re.fullmatch(r"\|?[\s:|-]+\|?", linhas_t[1].strip()):
+            cel = lambda l: [c.strip() for c in l.strip().strip("|").split("|")]
+            cab = "".join(f"<th>{inline(c)}</th>" for c in cel(linhas_t[0]))
+            corpo_t = "".join("<tr>" + "".join(f"<td>{inline(c)}</td>" for c in cel(l)) + "</tr>" for l in linhas_t[2:])
+            saida.append(f'<div class="tabela"><table><thead><tr>{cab}</tr></thead><tbody>{corpo_t}</tbody></table></div>')
+            continue
         # {{box Título | texto}}: box de fundo branco e fio cinza
         bx = re.fullmatch(r"\s*\{\{\s*box\s+(.+?)\s*\|\s*(.+?)\s*\}\}\s*", b, re.S)
         if bx:

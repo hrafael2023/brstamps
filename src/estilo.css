@@ -716,3 +716,7 @@ main.wrap { padding-bottom: 48px; }   /* sem rodapé: respiro no fim da página 
 .texto .box-texto { margin: 2.4em 0 0; padding: 20px 24px; background: #fff; border: 1px solid var(--line); }
 .texto .box-texto h3 { margin: 0 0 8px; }
 .texto .box-texto p { margin: 0; }
+.texto .tabela { margin: 1.6em 0 2em; overflow-x: auto; }
+.texto table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.texto th, .texto td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.texto th { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; border-bottom-color: var(--ink); }

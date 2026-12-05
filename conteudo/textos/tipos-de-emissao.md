@@ -48,7 +48,7 @@ carta por avião, mais caro
 que o de navio ou de trem. No Brasil, eles circularam de 1927 a 1966 e têm
 série própria no RHM, a letra A. Nos primeiros anos, antes de o correio aéreo
 ser só dos Correios, as **empresas aéreas pioneiras** também tiveram selos
-próprios, como os do Syndicato Condor e os da Empresa de Transportes Aéreos,
+próprios, como os da VARIG, do Syndicato Condor e da Empresa de Transportes Aéreos,
 além dos selos para a viagem do dirigível Graf Zeppelin em 1930. Esses também
 estão no arquivo, com as séries K, E, V e Z do catálogo.
 
@@ -81,6 +81,26 @@ uma numeração própria, a letra H. Antes deles, dois selos de taxa ligados à
 aviação, de 1933 e 1947, também estão no arquivo.
 
 {{selos C-64 C-235 C-289(H-1) C-1879(H-30)}}
+
+## As letras do catálogo RHM
+
+No catálogo RHM, cada tipo de emissão tem a sua letra, que vem antes do
+número do selo. É por elas que os selos aparecem no **brstamps**.
+
+| Tipo de emissão | Letra no RHM | Exemplo |
+|---|---|---|
+| Comemorativos | C | C-1 |
+| Blocos (folhas de lembrança) | B | B-15 |
+| Aéreos | A | A-20 |
+| Aéreos da VARIG | V | V-1 |
+| Aéreos do Syndicato Condor | K | K-1 |
+| Aéreos da Empresa de Transportes Aéreos (ETA) | E | E-6 |
+| Aéreos do Graf Zeppelin | Z | Z-1 |
+| Semipostais | C | C-27 |
+| Taxa postal | C, com numeração própria H | C-289 (H-1) |
+
+Os semipostais e os selos de taxa postal não têm letra própria: entram na
+série C, junto com os comemorativos.
 
 ## Os que ficaram de fora
 
