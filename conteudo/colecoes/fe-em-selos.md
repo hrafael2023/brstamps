@@ -1,0 +1,214 @@
+---
+titulo: Fé em selos
+data: 2026-12-04
+descricao: Seis décadas de temas religiosos na filatelia brasileira, de congressos eucarísticos a orixás, presépios e igrejas barrocas.
+capa: C-1177-1182
+selos:
+  - C-76
+  - C-137
+  - C-177
+  - C-245
+  - C-250
+  - C-252
+  - C-263
+  - C-267
+  - C-269
+  - C-273
+  - C-288
+  - C-289 (H-1)
+  - C-323 (H-2)
+  - C-344
+  - C-345
+  - C-346
+  - C-365
+  - C-366
+  - C-367
+  - C-369 (H-4)
+  - C-379
+  - C-380
+  - C-387
+  - C-391
+  - C-414
+  - C-428 (H-6)
+  - C-435
+  - C-436
+  - C-479 (H-8)
+  - C-486
+  - C-511
+  - C-513
+  - C-520
+  - C-523
+  - A-107
+  - A-108
+  - C-561
+  - C-562
+  - B-20
+  - C-565
+  - C-572
+  - C-576
+  - C-581
+  - C-586
+  - B-25
+  - C-590
+  - C-623
+  - C-626
+  - C-629
+  - C-631
+  - C-635
+  - C-640
+  - C-659
+  - C-668
+  - C-674
+  - C-676
+  - C-679
+  - C-685
+  - C-691
+  - C-697
+  - C-709
+  - C-718
+  - C-719
+  - C-720
+  - C-721
+  - C-723
+  - C-764
+  - C-779
+  - C-801
+  - B-35
+  - C-804
+  - C-805
+  - C-811
+  - C-814
+  - C-815
+  - C-818
+  - C-849
+  - C-868
+  - C-913 (H-17)
+  - C-898
+  - C-908
+  - C-911
+  - C-956
+  - C-958-962
+  - C-968
+  - C-1013
+  - C-1014
+  - C-1015
+  - C-1019
+  - C-1024
+  - C-1025
+  - C-1026
+  - C-1027
+  - C-1050
+  - C-1067
+  - C-1071
+  - C-1072
+  - C-1073
+  - C-1074
+  - C-1104
+  - C-1125
+  - C-1126
+  - C-1127
+  - C-1148
+  - C-1149
+  - C-1150
+  - C-1151
+  - C-1152
+  - B-46
+  - C-1171
+  - C-1176
+  - C-1177-1182
+  - C-1222
+  - C-1223
+  - C-1226
+  - C-1227
+  - C-1228
+  - C-1229
+  - C-1230
+  - C-1236
+  - C-1254
+  - C-1266
+  - C-1267
+  - C-1268
+  - C-1269
+  - C-1274
+  - C-1275
+  - C-1276
+  - C-1280
+  - C-1290
+  - C-1291
+  - C-1292
+  - C-1293
+  - C-1299
+  - C-1312
+  - C-1318
+  - C-1348
+  - C-1354
+  - C-1358
+  - C-1359
+  - C-1360
+  - C-1361
+  - C-1368
+  - C-1390
+  - C-1391
+  - C-1392
+  - C-1393
+  - C-1422
+  - C-1430
+  - C-1432
+  - C-1433
+  - C-1434
+  - C-1435
+  - C-1438
+  - C-1448
+  - C-1449
+  - C-1470
+  - C-1494
+  - C-1495
+  - C-1496
+  - C-1501 (H-22)
+  - C-1502
+  - C-1563
+  - C-1567
+  - C-1568
+  - C-1569
+  - C-1570
+  - C-1574
+  - C-1585
+  - C-1603
+  - C-1604
+  - C-1605
+  - C-1606 (H-25)
+  - C-1658
+  - C-1659
+  - C-1661 (H-26)
+  - C-1667
+  - C-1668
+  - C-1669
+  - C-1717
+  - C-1749-1750
+  - C-1765
+  - C-1767
+  - C-1771
+  - C-1772
+  - C-1775
+  - C-1864
+  - C-1878
+  - C-1879 (H-30)
+  - C-1881
+  - C-1882
+  - C-1887
+  - C-1920
+  - C-1947
+  - C-1981-1982
+  - C-2010
+  - C-2020
+  - C-2037
+  - C-2038
+  - C-2043
+  - C-2049
+  - C-2050
+  - C-2142
+  - C-2173-2176
+---
+Esta coleção reúne selos com temas religiosos emitidos entre 1934 e 1997. Há figuras do clero como Anchieta, Nóbrega, Padre Damião e Padre Bento, os Congressos Eucarísticos, as visitas papais de 1980 e uma longa sequência de arquitetura religiosa, com igrejas barrocas de Minas Gerais, conventos do Nordeste e catedrais modernas como a de Brasília.
+
+A diversidade de crenças também aparece: Allan Kardec e o espiritismo, Martinho Lutero, igrejas presbiteriana e batista, a indumentária de orixás e Mãe Menininha do Gantois. As séries de Natal e do Dia de Ação de Graças mostram soluções gráficas variadas, de reproduções de Portinari e Di Cavalcanti a desenhos infantis, azulejos, origami e padrões moiré.
