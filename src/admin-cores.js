@@ -1,20 +1,18 @@
 // brstamps — /admin/cores/: corrige à mão a cor predominante dos selos da coleção.
 // Grava data/cores-manuais.json ({slug: cor}) na main pela API do GitHub; o build aplica
 // essas cores por cima da análise automática e o site se atualiza em cerca de 1 minuto.
-// O token é o mesmo do /admin (localStorage deste navegador).
+// O login (senha + token criptografado) é o mesmo do /admin: admin-cofre.js.
 (() => {
   const $ = (id) => document.getElementById(id);
   const BASE = document.body.dataset.base || "";
   const REPO = document.body.dataset.repo;
-  const CHAVE_TOKEN = "brstamps-admin-token";
   const ARQ = "data/cores-manuais.json";
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const norm = (t) => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   const HEX = {};
   document.querySelectorAll(".cor-opcao").forEach((b) => { HEX[b.dataset.cor] = b.querySelector(".bola").style.background; });
 
-  let token = "";
-  try { token = localStorage.getItem(CHAVE_TOKEN) || ""; } catch (e) {}
+  let token = "";   // vem do login (admin-cofre.js)
 
   async function gh(caminho, { metodo = "GET", corpo } = {}) {
     const r = await fetch("https://api.github.com" + caminho, {
@@ -29,7 +27,7 @@
       cache: "no-store",
     });
     if (r.status === 404) return { naoExiste: true };
-    if (r.status === 401) throw new Error("Token inválido ou expirado. Clique em “Trocar token”.");
+    if (r.status === 401) throw new Error("Token inválido ou expirado. ");
     if (r.status === 403) throw new Error("O token não tem a permissão <b>Contents: Read and write</b>.");
     if (r.status === 409) throw new Error("conflito");
     if (!r.ok) throw new Error(`GitHub respondeu ${r.status}.`);
@@ -38,20 +36,7 @@
   const deB64 = (b) => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g, "")), (c) => c.charCodeAt(0)));
   const b64 = (texto) => { const b = new TextEncoder().encode(texto); let s = ""; b.forEach((x) => (s += String.fromCharCode(x))); return btoa(s); };
 
-  function mostraConfig() { $("config").hidden = false; $("app").hidden = true; }
-  $("cfg-salvar").onclick = async () => {
-    token = $("cfg-token").value.trim();
-    if (!token) return;
-    $("cfg-status").textContent = "Verificando…";
-    try {
-      const r = await gh(`/repos/${REPO}`);
-      if (r.naoExiste) throw new Error("O token não enxerga o repositório " + REPO + ".");
-      try { localStorage.setItem(CHAVE_TOKEN, token); } catch (e) {}
-      $("cfg-token").value = "";
-      inicia();
-    } catch (e) { $("cfg-status").innerHTML = e.message; }
-  };
-  $("trocar-token").onclick = () => { try { localStorage.removeItem(CHAVE_TOKEN); } catch (e) {} token = ""; mostraConfig(); };
+  const mostraConfig = () => window.brstampsCofre.novoToken("O token do GitHub não funciona mais. Cole um token novo e crie a senha de novo.");
 
   // ---------- dados
   let selos = [];                 // só os da coleção
@@ -172,5 +157,5 @@
     });
   }));
 
-  token ? inicia() : mostraConfig();
+  window.brstampsCofre.pronto((t) => { token = t; inicia(); });
 })();

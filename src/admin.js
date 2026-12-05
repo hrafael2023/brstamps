@@ -1,12 +1,11 @@
 // brstamps — /admin: cria coleções com IA via GitHub Actions. Sem dependências.
-// O token do GitHub fica só no localStorage deste navegador.
+// Login: admin-cofre.js (token do GitHub criptografado com a senha, neste navegador).
 (() => {
   const $ = (id) => document.getElementById(id);
   const BASE = document.body.dataset.base || "";
   const REPO = document.body.dataset.repo;
   const WORKFLOW = "colecao-ia.yml";
   const RAMO_RESULTADOS = "admin-resultados";
-  const CHAVE_TOKEN = "brstamps-admin-token";
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const norm = (t) => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   const compacto = (t) => norm(t).replace(/[^a-z0-9]/g, "");
@@ -14,8 +13,7 @@
   const hoje = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
   const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 
-  let token = "";
-  try { token = localStorage.getItem(CHAVE_TOKEN) || ""; } catch (e) {}
+  let token = "";   // vem do login (admin-cofre.js)
 
   // ---------- GitHub
   async function gh(caminho, { metodo = "GET", corpo, bruto = false } = {}) {
@@ -32,7 +30,7 @@
     });
     if (r.status === 204) return null;
     if (r.status === 404) return { naoExiste: true };
-    if (r.status === 401) throw new Error("Token inválido ou expirado. Clique em “Trocar token”.");
+    if (r.status === 401) throw new Error("Token inválido ou expirado. ");
     if (r.status === 403) {
       const qual = caminho.includes("/actions/") ? "Actions" : "Contents";
       throw new Error(`O token não tem a permissão <b>${qual}: Read and write</b>. No GitHub, edite o token (Settings → Developer settings → Fine-grained tokens) e adicione essa permissão; o token continua o mesmo.`);
@@ -43,20 +41,7 @@
   const b64 = (texto) => { const b = new TextEncoder().encode(texto); let s = ""; b.forEach((x) => (s += String.fromCharCode(x))); return btoa(s); };
 
   // ---------- tela de configuração
-  function mostraConfig() { $("config").hidden = false; $("app").hidden = true; }
-  $("cfg-salvar").onclick = async () => {
-    token = $("cfg-token").value.trim();
-    if (!token) return;
-    $("cfg-status").textContent = "Verificando…";
-    try {
-      const r = await gh(`/repos/${REPO}`);
-      if (r.naoExiste) throw new Error("O token não enxerga o repositório " + REPO + ".");
-      try { localStorage.setItem(CHAVE_TOKEN, token); } catch (e) {}
-      $("cfg-token").value = "";
-      inicia();
-    } catch (e) { $("cfg-status").textContent = e.message; }
-  };
-  $("trocar-token").onclick = () => { try { localStorage.removeItem(CHAVE_TOKEN); } catch (e) {} token = ""; mostraConfig(); };
+  const mostraConfig = () => window.brstampsCofre.novoToken("O token do GitHub não funciona mais. Cole um token novo e crie a senha de novo.");
 
   // ---------- estado
   const SELOS = new Map();          // slug -> selo (do índice público do arquivo)
@@ -344,5 +329,5 @@
     botao.disabled = false; botao.classList.remove("girando");
   };
 
-  token ? inicia() : mostraConfig();
+  window.brstampsCofre.pronto((t) => { token = t; inicia(); });
 })();

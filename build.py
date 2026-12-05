@@ -118,6 +118,7 @@ def _versao():
 
 VERSAO, VERSAO_COMPLETA = _versao()
 AJUSTES_JS = ""   # definido em main() (asset com hash)
+ADMIN_COFRE_JS = ""   # login do admin (asset com hash), definido em main()
 ANOS_COMPLETOS = set()   # anos com todos os selos na coleção (definido em main())
 CORES = ["Vermelho", "Laranja", "Amarelo", "Verde", "Azul", "Roxo", "Marrom", "Preto", "Branco", "Cinza"]
 # amostra de cada cor no filtro (círculos)
@@ -1026,14 +1027,27 @@ def pagina_simples(secao, meta, corpo_md, por_rhm, avisos, css):
 def config_admin():
     return f"""<section class="config" id="config" hidden>
   <h1>Admin</h1>
-  <p>Para usar o admin, cole o token do GitHub deste site. Ele fica salvo só neste navegador.</p>
-  <ol>
-    <li>No GitHub: <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b>.</li>
-    <li>Repository access: <b>Only select repositories</b> → <code>{e(REPO)}</code>.</li>
-    <li>Permissions: <b>Actions</b> e <b>Contents</b> em <b>Read and write</b>.</li>
-  </ol>
-  <label>Token<input id="cfg-token" type="password" autocomplete="off" placeholder="github_pat_…"></label>
-  <p><button class="btn" id="cfg-salvar">Entrar</button></p>
+  <div id="cfg-login" hidden>
+    <p>Digite a senha do admin.</p>
+    <label>Senha<input id="cfg-senha" type="password" autocomplete="current-password"></label>
+    <p><button class="btn" id="cfg-entrar">Entrar</button></p>
+    <p class="cfg-esqueci"><a href="#" id="cfg-esqueci">Esqueci a senha</a></p>
+  </div>
+  <div id="cfg-novo" hidden>
+    <h2 id="cfg-titulo-novo">Configurar o admin</h2>
+    <div id="cfg-token-bloco">
+      <p>Cole o token do GitHub deste site. Ele fica guardado criptografado neste navegador, e só abre com a sua senha.</p>
+      <ol>
+        <li>No GitHub: <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b>.</li>
+        <li>Repository access: <b>Only select repositories</b> → <code>{e(REPO)}</code>.</li>
+        <li>Permissions: <b>Actions</b> e <b>Contents</b> em <b>Read and write</b>.</li>
+      </ol>
+      <label>Token<input id="cfg-token" type="password" autocomplete="off" placeholder="github_pat_…"></label>
+    </div>
+    <label>Senha (mínimo de 8 caracteres)<input id="cfg-nova" type="password" autocomplete="new-password"></label>
+    <label>Repita a senha<input id="cfg-conf" type="password" autocomplete="new-password"></label>
+    <p><button class="btn" id="cfg-salvar">Salvar e entrar</button></p>
+  </div>
   <p class="status" id="cfg-status"></p>
   <p class="versao-admin" title="Versão publicada (commit {VERSAO_COMPLETA})">Versão {VERSAO}</p>
 </section>"""
@@ -1058,6 +1072,7 @@ def cabeca_admin(titulo, css, js):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&display=swap">
 <link rel="stylesheet" href="{css}">
+<script src="{ADMIN_COFRE_JS}" defer></script>
 <script src="{js}" defer></script>
 </head>
 <body data-base="{BASE}" data-repo="{REPO}">
@@ -1196,10 +1211,11 @@ def main():
     if DIST.exists():
         shutil.rmtree(DIST)
     shutil.copytree(PUBLIC, DIST)
-    global AJUSTES_JS, ANOS_COMPLETOS
+    global AJUSTES_JS, ANOS_COMPLETOS, ADMIN_COFRE_JS
     ANOS_COMPLETOS = {a for a in anos if ano_completo(por_ano[a])}
     css, js, js_busca = asset("estilo.css"), asset("app.js"), asset("busca.js")
     AJUSTES_JS = asset("ajustes.js")
+    ADMIN_COFRE_JS = asset("admin-cofre.js")
 
     for a in anos:
         grava(DIST / "ano" / str(a) / "index.html", pagina_ano(a, por_ano[a], anos, css, [js, js_busca]))

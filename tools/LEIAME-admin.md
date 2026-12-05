@@ -26,12 +26,20 @@ da Anthropic fica nos *secrets* do repositório e nunca chega ao navegador.
      **Contents: Read and write**
    - Escolha uma validade (ex.: 1 ano) e gere. Copie o token.
 
-3. Abra **/admin/** no site, cole o token e clique em **Entrar**.
-   Ele fica salvo só naquele navegador (localStorage). Em outro computador,
-   cole de novo. "Trocar token" apaga o salvo.
+3. Abra **/admin/** no site, cole o token, crie uma senha (mínimo de 8
+   caracteres) e clique em **Salvar e entrar**. O token fica guardado
+   **criptografado** naquele navegador (localStorage): a chave sai da senha
+   por PBKDF2-SHA256 (600 mil iterações) e cifra o token com AES-GCM
+   (`src/admin-cofre.js`). A senha não é guardada em lugar nenhum.
+   Nas próximas vezes, basta a senha. Depois de entrar, o token fica aberto só
+   naquela aba até fechá-la ou clicar em **Sair**. Em outro computador, cole o
+   token e crie a senha de novo. **Esqueci a senha** e **Trocar token** apagam
+   o token salvo.
 
 Sem o token, a página /admin não faz nada: quem não o tem não consegue
-disparar a IA nem publicar.
+disparar a IA nem publicar. A senha protege o token salvo no navegador; quando
+o site for para um servidor próprio, o ideal é proteger também a página /admin
+com login no servidor (senha em hash, conferida pelo servidor).
 
 ## Usar
 

@@ -84,7 +84,7 @@ li.sel .marca { background:var(--ok); border-color:var(--ok); color:#fff; }
 .filtros-cores { align-items:center; }
 .filtros-cores input { width:240px; height:34px; padding:4px 10px; }
 .filtros-cores select { width:170px; height:34px; padding:4px 8px; }
-.filtros-cores button#trocar-token { background:none; border:0; font-size:12px; color:var(--muted); text-decoration:underline; cursor:pointer; }
+.filtros-cores button#trocar-token, .filtros-cores button#sair { background:none; border:0; font-size:12px; color:var(--muted); text-decoration:underline; cursor:pointer; }
 .cc-status { padding:12px 22px; margin:0; border-bottom:1px solid var(--line); }
 .grade-cores .cartao { cursor:default; }
 .bola { display:inline-block; width:14px; height:14px; border-radius:50%; border:1px solid rgba(0,0,0,.18); flex:none; }
@@ -117,3 +117,8 @@ li.sel .marca { background:var(--ok); border-color:var(--ok); color:#fff; }
 .cor-opcao .pct { margin-left:auto; font-family:var(--mono); font-size:11px; color:var(--muted); }
 .cor-linha { white-space:nowrap; }
 .cor-linha em { overflow:hidden; text-overflow:ellipsis; }
+.painel header button#sair { margin-left:auto; }
+.painel header button#sair + #trocar-token { margin-left:12px; }
+.config h2 { font-size:18px; margin:0 0 12px; }
+.config .cfg-esqueci { font-size:13px; }
+.config .cfg-esqueci a { color:var(--muted); }
