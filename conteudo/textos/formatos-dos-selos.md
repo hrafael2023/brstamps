@@ -110,3 +110,7 @@ na orientação contam como um só.
 De 1940 a 1989, mais de 95% dos selos têm medida. Os anos 1920, 1930 e,
 principalmente, 1990 e 2000 têm lacunas, que vão diminuir conforme novos selos
 entrarem na coleção. Os gráficos são refeitos a cada atualização do arquivo.
+
+---
+
+*Nota: esta análise foi feita a partir de 2.065 selos do arquivo, emitidos de 1900 a 2000, e será atualizada na medida em que novos selos forem cadastrados. Análise feita em 5 de dezembro de 2026, às 13h20.*
