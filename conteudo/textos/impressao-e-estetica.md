@@ -14,7 +14,7 @@ quase sempre junto com a época.
 Uma nota de vocabulário: no catálogo, **Tipografia** é o nome de uma técnica de
 impressão (a impressão em relevo, como a de um carimbo), e não o desenho das
 letras. Para não confundir, neste texto o desenho das letras se chama
-**letreiro**.
+**lettering**.
 
 ## Quatro maneiras de pôr tinta no papel
 
@@ -105,21 +105,21 @@ O **offset** é **azul e verde** (57% somados), mas isso tem mais a ver com os
 temas que chegam junto com a cor (céu, mar, matas, bichos e paisagens) do que
 com a chapa plana.
 
-## O letreiro: a época fala mais alto
+## O lettering: a época fala mais alto
 
 O catálogo não registra o desenho das letras, então esta parte é uma leitura
 visual de cerca de 60 selos da coleção, escolhidos ao acaso em cada técnica.
 O padrão é nítido:
 
-- **Tipografia e recesso** (anos 1920 a 1950): "BRASIL CORREIO" em caixa-alta, emoldurado, com ornamentos, faixas e texto em curva. No recesso, o letreiro é gravado pela mesma mão que grava a imagem: letra e desenho são o mesmo traço fino.
-- **Fotogravura** (anos 1950 e 1960): o letreiro se solta. Aparecem a caixa-baixa ("correios do Brasil"), as letras de fantasia, as assinaturas manuscritas e o retrato fotográfico em meio-tom.
+- **Tipografia e recesso** (anos 1920 a 1950): "BRASIL CORREIO" em caixa-alta, emoldurado, com ornamentos, faixas e texto em curva. No recesso, o lettering é gravado pela mesma mão que grava a imagem: letra e desenho são o mesmo traço fino.
+- **Fotogravura** (anos 1950 e 1960): o lettering se solta. Aparecem a caixa-baixa ("correios do Brasil"), as letras de fantasia, as assinaturas manuscritas e o retrato fotográfico em meio-tom.
 - **Offset** (do fim dos anos 1960 em diante): design gráfico moderno, com blocos de cor chapada, letras sem serifa em negrito e composição assimétrica. Nos anos 1990, o padrão "Brasil 9x" mais o valor, com ilustração ou foto colorida e o nome do designer na margem.
 
 {{selos C-64 C-43 C-260 C-158}}
 
 {{selos C-1722 C-2001 C-1844 C-2050}}
 
-A técnica influencia o letreiro (gravar letras a buril é diferente de compor
+A técnica influencia o lettering (gravar letras a buril é diferente de compor
 letras em fotolito), mas a mudança mais visível acompanha o **design da época**:
 o modernismo dos anos 1960 e 1970 e os designers que passam a assinar os
 selos. A mesma Casa da Moeda, com o mesmo offset, imprimia selos de uma cor só
@@ -147,7 +147,7 @@ imprimir: o tema, o estilo, as letras. Por isso a relação é direta naquilo qu
 - **Cor (uma ou várias): relação direta, mas que depende da época.** O offset é a técnica que permite imprimir muitas cores com facilidade: 91% dos selos em offset são multicoloridos, contra no máximo 6% nas outras técnicas. Mas, até os anos 1960, quase todo selo em offset também saía de uma cor só. A técnica abriu a porta; a época decidiu passar por ela.
 - **Tom (claro ou escuro, pálido ou intenso): relação direta.** É a ligação mais pura, porque vem do jeito como cada chapa segura a tinta. O recesso deixa muito papel à mostra entre as linhas e dá selos claros e pálidos; a fotogravura carrega mais tinta e dá selos escuros e intensos. A diferença aparece mesmo entre selos da mesma década.
 - **Paleta (quais cores): relação fraca.** Há preferências, como o vermelho na fotogravura e o azul no recesso e no offset, mas elas acompanham os temas de cada época, não a chapa.
-- **Letreiro (o desenho das letras): relação indireta.** As letras mudam junto com a técnica porque as duas mudam com a época. O letreiro moderno, sem serifa e assimétrico, chega com o design gráfico dos anos 1960 e 1970, ao mesmo tempo que o offset, mas não por causa dele.
+- **Lettering (o desenho das letras): relação indireta.** As letras mudam junto com a técnica porque as duas mudam com a época. O lettering moderno, sem serifa e assimétrico, chega com o design gráfico dos anos 1960 e 1970, ao mesmo tempo que o offset, mas não por causa dele.
 
 Na prática: um selo com muitas cores quase sempre é offset; um selo de uma cor
 só, de linhas finas e tom pálido, costuma ser recesso; um de uma cor só, escuro

@@ -22,7 +22,7 @@ todos eles num arquivo que se pode filtrar, comparar e pesquisar.
 ## Filatelia e design
 
 O selo é uma das peças de design gráfico mais produzidas e menos lembradas.
-Em poucos centímetros quadrados, ele precisa reunir imagem, letreiro, cor e
+Em poucos centímetros quadrados, ele precisa reunir imagem, lettering, cor e
 informação (o país, o valor, o motivo da emissão) e ainda ser impresso aos
 milhões. Por isso é um retrato fiel do design de cada época: dos ornamentos e
 das letras em caixa-alta gravados a buril nos anos 1930 ao design gráfico
@@ -31,7 +31,7 @@ designers assinando o trabalho.
 
 A filatelia tradicional costuma olhar o selo pelo que ele tem de raro: erros,
 variantes de papel e filigrana, carimbos, tiragens. O **brstamps** olha para o
-que ele tem de visível: a composição, a cor, o letreiro, a técnica de
+que ele tem de visível: a composição, a cor, o lettering, a técnica de
 impressão, o formato.
 
 ## Um arquivo para designers
