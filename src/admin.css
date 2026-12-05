@@ -122,3 +122,24 @@ li.sel .marca { background:var(--ok); border-color:var(--ok); color:#fff; }
 .config h2 { font-size:18px; margin:0 0 12px; }
 .config .cfg-esqueci { font-size:13px; }
 .config .cfg-esqueci a { color:var(--muted); }
+/* /admin/faltam/ */
+.dica { margin:0; font-size:12px; color:var(--muted); }
+.anos { display:grid; gap:10px; }
+.decada { display:grid; grid-template-columns: 52px 1fr; gap:6px; align-items:start; }
+.dec { border:0; background:none; padding:6px 0; text-align:left; font-weight:600; font-size:12px; cursor:pointer; color:var(--ink-2); }
+.dec:hover { text-decoration:underline; }
+.anos-dec { display:grid; grid-template-columns: repeat(5, 1fr); gap:4px; }
+.ano { border:1px solid var(--line); background:var(--paper); padding:4px 0 3px; cursor:pointer; display:grid; line-height:1.1; }
+.ano b { font-size:13px; }
+.ano small { font-size:10px; color:var(--muted); }
+.ano:hover:not(:disabled) { border-color:var(--ink); }
+.ano.on { background:var(--ink); border-color:var(--ink); color:#fff; }
+.ano.on small { color:rgba(255,255,255,.7); }
+.ano:disabled { opacity:.35; cursor:default; }
+label.chk { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ink-2); }
+label.chk input { width:auto; }
+.resumo-faltam { font-size:15px; }
+.ano-tit { margin:0; padding:22px 22px 10px; font-size:22px; letter-spacing:-.02em; border-bottom:1px solid var(--line); }
+.ano-tit span { font-size:13px; font-weight:400; color:var(--muted); margin-left:6px; }
+a.cartao { color:inherit; text-decoration:none; }
+.painel header button { white-space:nowrap; }

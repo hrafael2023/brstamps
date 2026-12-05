@@ -1054,7 +1054,7 @@ def config_admin():
 
 
 def menu_admin(atual):
-    itens = [("Coleções", "/admin/"), ("Cores", "/admin/cores/")]
+    itens = [("Coleções", "/admin/"), ("Cores", "/admin/cores/"), ("Faltam", "/admin/faltam/")]
     cur = ' aria-current="page"'
     links = "".join(f'<a href="{BASE}{h}"{cur if n == atual else ""}>{n}</a>' for n, h in itens)
     return f'<nav class="menu-admin">{links}</nav>'
@@ -1191,6 +1191,41 @@ def pagina_admin(css, js):
 """
 
 
+def pagina_admin_faltam(css, js):
+    """Selos que ainda faltam na coleção, com filtro de anos de seleção múltipla (só para o admin)."""
+    return cabeca_admin("Selos que Faltam", css, js) + config_admin() + f"""
+<div class="app" id="app" hidden>
+  <aside class="painel">
+    <header>{menu_admin("Faltam")}<button id="trocar-token">Trocar token</button></header>
+    <section class="bloco">
+      <h2>Anos</h2>
+      <p class="dica">Clique nos anos para marcar ou desmarcar. Com <b>Shift</b>, marca o intervalo desde o último ano clicado. O nome da década marca a década inteira. Sem nenhum ano marcado, aparecem todos.</p>
+      <div class="linha"><label>De<input id="f-de" type="number" min="1900" max="2000" placeholder="1950"></label><label>Até<input id="f-ate" type="number" min="1900" max="2000" placeholder="1955"></label></div>
+      <div class="btns"><button class="btn claro" id="b-de-ate">Marcar período</button><button class="btn claro" id="b-limpar">Limpar anos</button></div>
+      <div id="anos" class="anos"></div>
+    </section>
+    <section class="bloco">
+      <h2>Incluir também</h2>
+      <label class="chk"><input type="checkbox" id="f-variantes"> Variantes (papel e filigrana)</label>
+      <label class="chk"><input type="checkbox" id="f-avulsos"> Avulsos de se-tenant</label>
+      <label class="chk"><input type="checkbox" id="f-destacados"> Selos destacados de blocos</label>
+    </section>
+    <section class="bloco">
+      <div class="btns"><button class="btn" id="b-copiar" disabled>Copiar lista</button></div>
+      <div class="status" id="st-copiar"></div>
+    </section>
+    <footer class="rodape-admin"><p class="versao-admin" title="Versão publicada (commit {VERSAO_COMPLETA})">Versão {VERSAO}</p></footer>
+  </aside>
+  <main>
+    <nav class="abas"><b id="resumo" class="resumo-faltam"></b></nav>
+    <div id="lista"></div>
+  </main>
+</div>
+</body>
+</html>
+"""
+
+
 # ------------------------------------------------------------------ main
 def main():
     selos = json.loads((RAIZ / "data" / "selos.json").read_text(encoding="utf-8"))
@@ -1264,6 +1299,7 @@ def main():
     grava(DIST / "index.html", pagina_inicio(selos, colecoes, textos, por_rhm, css, js))
     grava(DIST / "admin" / "index.html", pagina_admin(asset("admin.css"), asset("admin.js")))
     grava(DIST / "admin" / "cores" / "index.html", pagina_admin_cores(asset("admin.css"), asset("admin-cores.js")))
+    grava(DIST / "admin" / "faltam" / "index.html", pagina_admin_faltam(asset("admin.css"), asset("admin-faltam.js")))
     # dados do /admin/cores/: quando a foto entrou e quanto dela cai em cada cor (color match)
     dados_cores = {s["slug"]: [s["meu"].get("adicionado", 0), s["meu"].get("px", {})] for s in selos if "meu" in s}
     grava(DIST / "admin" / "cores" / "dados.json", json.dumps(dados_cores, ensure_ascii=False, separators=(",", ":")))
