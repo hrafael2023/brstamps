@@ -2,6 +2,7 @@
 titulo: A era de ouro (72-74)
 data: 2026-12-05
 descricao: Entre 1972 e 1974, os selos brasileiros apostaram na síntese gráfica, em formatos ousados e numa grande variedade de temas.
+capa: C-741
 pedido: 72 a 74 é considerado a era de ouro do design de selos brasileiros. destaque o motivo.
 selos:
   - C-721
