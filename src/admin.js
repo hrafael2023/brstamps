@@ -268,6 +268,7 @@
         capa = meta.capa ? POR_RHM.get(compacto(meta.capa)) || null : null; mostraCapa();
       } catch (e) { status($("st-ia"), e.message, "erro"); }
     }
+    $("b-deletar").hidden = !nome;
     aba = nome ? "sel" : "res"; desenha();
   };
   $("c-titulo").addEventListener("input", () => { if (!slugManual) $("c-slug").value = slugify($("c-titulo").value); });
@@ -297,7 +298,27 @@
       } });
       if (![...$("escolha").options].some((o) => o.value === nome)) $("escolha").insertAdjacentHTML("beforeend", `<option value="${esc(nome)}">${esc(nome)}</option>`);
       $("escolha").value = nome; $("c-slug").value = nome; slugManual = true;
+      $("b-deletar").hidden = false;
       status($("st-salvar"), `Publicada (${slugs.length} selos). Em cerca de 1 minuto estará em <a href="${BASE}/colecoes/${nome}/" target="_blank" rel="noopener">/colecoes/${nome}/</a>.`, "ok");
+    } catch (e) { status($("st-salvar"), e.message, "erro"); }
+    botao.disabled = false; botao.classList.remove("girando");
+  };
+
+  // ---------- deletar (apaga o .md da main pela API; fica no histórico do git)
+  $("b-deletar").onclick = async () => {
+    const nome = $("escolha").value;
+    if (!nome) return;
+    if (!confirm(`Deletar a coleção "${nome}"? Ela sai do site em cerca de 1 minuto.`)) return;
+    const caminho = `/repos/${REPO}/contents/conteudo/colecoes/${nome}.md`;
+    const botao = $("b-deletar");
+    botao.disabled = true; botao.classList.add("girando");
+    try {
+      const atual = await gh(caminho + "?ref=main");
+      if (atual.naoExiste) throw new Error(`A coleção "${nome}" não existe mais.`);
+      await gh(caminho, { metodo: "DELETE", corpo: { message: `Coleção removida: ${nome}`, sha: atual.sha, branch: "main" } });
+      [...$("escolha").options].find((o) => o.value === nome)?.remove();
+      $("escolha").value = ""; await $("escolha").onchange();
+      status($("st-salvar"), `Coleção "${esc(nome)}" deletada. Em cerca de 1 minuto sai do site.`, "ok");
     } catch (e) { status($("st-salvar"), e.message, "erro"); }
     botao.disabled = false; botao.classList.remove("girando");
   };

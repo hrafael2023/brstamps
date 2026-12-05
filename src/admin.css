@@ -28,6 +28,8 @@ textarea { resize:vertical; min-height:70px; }
 .btn.claro { background:var(--paper); color:var(--ink); border-color:var(--line); }
 .btn.claro:hover { border-color:var(--ink); }
 .btn:disabled { opacity:.45; cursor:default; }
+.btn.perigo { background:var(--paper); color:#b0302a; border-color:#d9a7a3; }
+.btn.perigo:hover:not(:disabled) { background:#b0302a; color:#fff; border-color:#b0302a; }
 .btns { display:flex; gap:8px; flex-wrap:wrap; }
 .status { font-size:13px; color:var(--ink-2); white-space:pre-wrap; }
 .status.erro { color:var(--no); }

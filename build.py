@@ -1122,7 +1122,7 @@ def pagina_admin(css, js):
     </section>
 
     <section class="bloco">
-      <div class="btns"><button class="btn" id="b-publicar">Publicar coleção</button></div>
+      <div class="btns"><button class="btn" id="b-publicar">Publicar coleção</button><button class="btn perigo" id="b-deletar" hidden>Deletar coleção</button></div>
       <div class="status" id="st-salvar"></div>
     </section>
     <footer class="rodape-admin"><p class="versao-admin" title="Versão publicada (commit {VERSAO_COMPLETA})">Versão {VERSAO}</p></footer>
