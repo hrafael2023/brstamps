@@ -24,7 +24,7 @@ PRINCIPAIS = [(41, 29), (44, 26), (40, 30), (38, 38)]
 CORES = {(41, 29): "#0e6b4f", (44, 26): "#c58b2c", (40, 30): "#3d6fa6", (38, 38): "#b0514a", None: "#d3d8d2"}
 COR_ORI = {"Horizontal": "#0e6b4f", "Vertical": "#3d6fa6", "Quadrado": "#c58b2c"}
 INK, MUTED, LINE = "var(--ink)", "var(--muted)", "var(--line)"
-FONTE = 1.25          # letras maiores, para ler no celular (o SVG encolhe)
+FONTE = 0.85          # tamanho das letras dos gráficos (1 = o definido em cada figura)
 
 
 def cm(x):
@@ -82,14 +82,14 @@ def selo(x, y, w, h, cor, dente=None):
 # ---------------------------------------------------------------- figuras
 def fig_principais(sel, cont):
     """Os quatro formatos principais desenhados na mesma escala."""
-    k = 3.2
-    W, H = 720, 265
+    k = 2.6
+    W, H = 720, 235
     total = len(sel)
     larg = [(f[0] if f != (38, 38) else 38) * k for f in PRINCIPAIS]
     gap = (W - sum(larg)) / (len(PRINCIPAIS) + 1)
     x = gap
     p = []
-    base_y = 170
+    base_y = 145
     for f, lw in zip(PRINCIPAIS, larg):
         w, h = f[0] * k, f[1] * k
         p.append(selo(x, base_y - h, w, h, CORES[f]))
@@ -162,8 +162,8 @@ def fig_por_ano(sel):
 def fig_decadas(sel):
     """O formato mais comum de cada década, na mesma escala."""
     decs = list(range(1900, 2001, 10))
-    k = 1.55
-    W, H = 720, 185
+    k = 1.3
+    W, H = 720, 175
     col = W / len(decs)
     p = []
     for i, d in enumerate(decs):
@@ -211,7 +211,7 @@ def fig_orientacao(sel):
 
 
 def fig_extremos():
-    k = 2.3
+    k = 1.95
     itens = [  # (medida, rótulo, ano, w, h, cor, losango)
         ("1,8 × 1,8", "menor", "taxa postal", 18, 18, "#b0514a", False),
         ("4,1 × 2,9", "mais comum", "", 41, 29, "#0e6b4f", False),
@@ -220,9 +220,9 @@ def fig_extremos():
         ("5,6 × 4,8", "maior área", "1974", 56, 48, "#3d6fa6", False),
         ("2,9 × 9,4", "mais comprido", "1960", 29, 94, "#3d6fa6", False),
     ]
-    W, H = 720, 335
-    base_y = 230
-    larg = [max((w * 1.42 if los else w) * k, 84) for _, _, _, w, h, _, los in itens]
+    W, H = 720, 290
+    base_y = 200
+    larg = [max((w * 1.42 if los else w) * k, 70) for _, _, _, w, h, _, los in itens]
     gap = (W - sum(larg)) / (len(itens) + 1)
     x = gap
     p = []
