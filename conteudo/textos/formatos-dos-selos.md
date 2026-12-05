@@ -98,19 +98,6 @@ paisagens, animais, máquinas e cenas.
 
 {{selos C-106 C-171 C-562 C-576}}
 
-## De onde vêm os números
-
-A conta usa os selos individuais do arquivo, sem as variantes de papel e
-filigrana, e inclui os selos avulsos de se-tenant e os destacados de blocos.
-A medida é a do catálogo, sem as pontas do picote. Quando o catálogo não traz o
-tamanho, usei a medida da foto da coleção, escaneada a 600 dpi, descontando
-1,7 mm, que é o que as pontas do picote somam em média. Formatos que só diferem
-na orientação contam como um só.
-
-De 1940 a 1989, mais de 95% dos selos têm medida. Os anos 1920, 1930 e,
-principalmente, 1990 e 2000 têm lacunas, que vão diminuir conforme novos selos
-entrarem na coleção. Os gráficos são refeitos a cada atualização do arquivo.
-
 ---
 
-*Nota: esta análise foi feita a partir de 2.065 selos do arquivo, emitidos de 1900 a 2000, e será atualizada na medida em que novos selos forem cadastrados. Análise feita em 5 de dezembro de 2026, às 13h20.*
+*Nota: esta análise foi feita a partir de 2.065 selos individuais do arquivo, emitidos de 1900 a 2000, sem as variantes de papel e filigrana, incluindo os selos avulsos de se-tenant e os destacados de blocos. A medida é a do catálogo, sem as pontas do picote. Quando o catálogo não traz o tamanho, usei a medida da foto da coleção, escaneada a 600 dpi, descontando 1,7 mm, que é o que as pontas do picote somam em média. Formatos que só diferem na orientação contam como um só. De 1940 a 1989, mais de 95% dos selos têm medida; os anos 1920, 1930 e, principalmente, 1990 e 2000 têm lacunas, que vão diminuir conforme novos selos entrarem na coleção. A análise será atualizada na medida em que novos selos forem cadastrados. Análise feita em 5 de dezembro de 2026, às 13h20.*
