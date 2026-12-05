@@ -3,6 +3,7 @@ titulo: Os formatos dos selos brasileiros
 data: 2026-12-05
 resumo: Mais de cem tamanhos diferentes, mas quatro formatos fazem dois terços dos selos. Como o selo comemorativo brasileiro cresceu, se deitou e virou quadrado ao longo do século 20.
 capa: C-106
+proporcao: sim
 ---
 Quem folheia o arquivo tem a impressão de que cada selo tem um tamanho. Medindo
 os **2.065 selos** do século 20 cuja medida é conhecida, aparecem mais de **120

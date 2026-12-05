@@ -961,6 +961,13 @@ def pagina_textos(textos, por_rhm, css):
                   "/textos/", corpo, css, secao="textos")
 
 
+# "proporcao: sim" no cabeçalho de um texto: box pedindo para ligar a Proporção real
+AVISO_PROPORCAO = """<div class="aviso-proporcao" id="aviso-proporcao">
+    <p>Para ver os selos deste texto no tamanho ideal de leitura, ative a <b>Proporção real</b> nos ajustes (a engrenagem no alto da página). Assim cada selo aparece no tamanho certo em relação aos outros.</p>
+    <button type="button" class="btn-proporcao" id="aviso-proporcao-btn">Ativar Proporção real</button>
+  </div>"""
+
+
 def pagina_texto(meta, corpo_md, por_rhm, avisos, css):
     titulo = meta.get("titulo", meta["slug"])
     texto = md(corpo_md, por_rhm, avisos, f"textos/{meta['slug']}.md")
@@ -972,6 +979,7 @@ def pagina_texto(meta, corpo_md, por_rhm, avisos, css):
     <h1>{e(titulo)}</h1>
     {f'<p class="artigo-resumo">{e(meta["resumo"])}</p>' if meta.get('resumo') else ''}
   </header>
+  {AVISO_PROPORCAO if meta.get('proporcao') else ''}
   <div class="texto">{texto}</div>
   <p class="artigo-volta"><a href="{BASE}/textos/">← Todos os textos</a></p>
 </article>

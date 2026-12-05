@@ -37,6 +37,17 @@
     document.dispatchEvent(new Event("escala"));
   });
   document.addEventListener("escala", mostraEscala);
+  // box "ative a Proporção real" nos textos com "proporcao: sim"
+  const avisoBtn = document.getElementById("aviso-proporcao-btn");
+  if (avisoBtn) {
+    const mostraAviso = () => {
+      avisoBtn.disabled = real();
+      avisoBtn.textContent = real() ? "Proporção real ativada ✓" : "Ativar Proporção real";
+    };
+    avisoBtn.addEventListener("click", () => { if (!real()) escala.click(); });
+    document.addEventListener("escala", mostraAviso);
+    mostraAviso();
+  }
 
   const chaveAv = document.getElementById("aj-avulsos");
   const txtAv = document.getElementById("aj-avulsos-txt");
