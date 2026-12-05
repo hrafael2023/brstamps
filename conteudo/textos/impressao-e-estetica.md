@@ -154,14 +154,6 @@ só, de linhas finas e tom pálido, costuma ser recesso; um de uma cor só, escu
 e com sombras suaves, costuma ser fotogravura. Já o estilo das letras e as
 cores escolhidas dizem mais sobre o ano do selo do que sobre a técnica.
 
-## De onde vêm os números
-
-Selos individuais publicados no arquivo, sem as variantes. A técnica é a do
-campo "Impressão" do catálogo; combinações como "Offset e Baixo-relevo" contam
-pela técnica principal. "Multicolorido" vem do campo "Cores" do catálogo. A cor
-predominante, a saturação e a luminosidade são medidas nas fotos da coleção,
-escaneadas a 600 dpi; papel amarelado, carimbos e manchas entram na medida.
-
 ---
 
-*Nota: esta análise foi feita a partir de 2.547 selos do arquivo, emitidos de 1900 a 2000, e será atualizada na medida em que novos selos forem cadastrados. Análise feita em 5 de dezembro de 2026, às 13h39.*
+*Nota: esta análise foi feita a partir de 2.547 selos individuais do arquivo, emitidos de 1900 a 2000, sem as variantes. A técnica é a do campo "Impressão" do catálogo; combinações como "Offset e Baixo-relevo" contam pela técnica principal. "Multicolorido" vem do campo "Cores" do catálogo. A cor predominante, a saturação e a luminosidade são medidas nas fotos da coleção, escaneadas a 600 dpi; papel amarelado, carimbos e manchas entram na medida. A análise será atualizada na medida em que novos selos forem cadastrados. Análise feita em 5 de dezembro de 2026, às 13h39.*
