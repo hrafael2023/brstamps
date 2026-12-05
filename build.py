@@ -1096,8 +1096,8 @@ def pagina_admin_cores(css, js):
         </select></label>
         <input id="cc-busca" placeholder="Título, RHM ou ano">
         <select id="cc-cor"><option value="">Todas as cores</option>{filtro}</select>
-        <button id="trocar-token">Trocar token</button>
       </div>
+      <div class="conta"><button id="trocar-token">Trocar token</button></div>
     </nav>
     <p class="status cc-status" id="cc-status"></p>
     <ul class="grade grade-cores" id="grade"></ul>
@@ -1127,7 +1127,7 @@ def pagina_admin(css, js):
 
 <div class="app" id="app" hidden>
   <aside class="painel">
-    <header>{menu_admin("Coleções")}<button id="trocar-token">Trocar token</button></header>
+    <header>{menu_admin("Coleções")}</header>
 
     <section class="bloco">
       <h2>Coleção</h2>
@@ -1181,6 +1181,7 @@ def pagina_admin(css, js):
         <button class="btn claro" id="b-todos">Marcar todos</button>
         <button class="btn claro" id="b-nenhum">Desmarcar todos</button>
       </div>
+      <div class="conta"><button id="trocar-token">Trocar token</button></div>
     </nav>
     <div id="vazio" class="vazio"></div>
     <ul class="grade" id="grade"></ul>
@@ -1196,7 +1197,7 @@ def pagina_admin_faltam(css, js):
     return cabeca_admin("Selos que Faltam", css, js) + config_admin() + f"""
 <div class="app" id="app" hidden>
   <aside class="painel">
-    <header>{menu_admin("Faltam")}<button id="trocar-token">Trocar token</button></header>
+    <header>{menu_admin("Faltam")}</header>
     <section class="bloco">
       <h2>Anos</h2>
       <p class="dica">Clique nos anos para marcar ou desmarcar. Com <b>Shift</b>, marca o intervalo desde o último ano clicado. O nome da década marca a década inteira. Sem nenhum ano marcado, aparecem todos.</p>
@@ -1217,7 +1218,7 @@ def pagina_admin_faltam(css, js):
     <footer class="rodape-admin"><p class="versao-admin" title="Versão publicada (commit {VERSAO_COMPLETA})">Versão {VERSAO}</p></footer>
   </aside>
   <main>
-    <nav class="abas"><b id="resumo" class="resumo-faltam"></b></nav>
+    <nav class="abas"><b id="resumo" class="resumo-faltam"></b><div class="conta"><button id="trocar-token">Trocar token</button></div></nav>
     <div id="lista"></div>
   </main>
 </div>

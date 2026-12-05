@@ -97,7 +97,7 @@
       const sair = document.createElement("button");
       sair.id = "sair"; sair.type = "button"; sair.textContent = "Sair";
       sair.onclick = () => { ss(SESSAO, null); tela("login"); };
-      trocar.before(sair);
+      trocar.after(sair);   // canto direito: Trocar token, Sair
     }
   }
 
