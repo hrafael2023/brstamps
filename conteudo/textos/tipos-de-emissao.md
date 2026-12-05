@@ -18,8 +18,7 @@ O **brstamps** não reúne todos esses tipos. Ele se concentra nos selos
 
 ## Comemorativos
 
-Os comemorativos estão no **brstamps** e são o tipo mais numeroso do arquivo,
-o coração da coleção. O
+É o tipo mais numeroso do arquivo e o coração da coleção. O
 selo comemorativo celebra uma data, um centenário, uma pessoa, um evento, uma
 campanha. Tem tiragem limitada, fica à venda por um tempo curto e quase nunca é
 reimpresso. Como cada emissão tem um tema próprio, é também onde o design muda
@@ -43,8 +42,7 @@ arquivo:
 
 ## Aéreos
 
-Também estão no **brstamps** os selos aéreos, que pagavam o transporte da
-carta por avião, mais caro
+O selo aéreo pagava o transporte da carta por avião, mais caro
 que o de navio ou de trem. No Brasil, eles circularam de 1927 a 1966 e têm
 série própria no RHM, a letra A. Nos primeiros anos, antes de o correio aéreo
 ser só dos Correios, as **empresas aéreas pioneiras** também tiveram selos
@@ -60,7 +58,7 @@ comemorativos.
 
 ## Semipostais
 
-Também estão no **brstamps** os semipostais, que têm dois valores, como "10+10" ou
+O selo semipostal tem dois valores, como "10+10" ou
 "17+7": o primeiro paga a postagem; o segundo é uma sobretaxa voluntária, que
 vai para uma causa. Os primeiros brasileiros são de 1931, em favor dos
 inválidos e órfãos da Revolução de 1930. Depois vieram selos para exposições
@@ -71,8 +69,8 @@ séries Criança e Cidadania e Selando o Futuro. São 50 no arquivo.
 
 ## Taxa postal
 
-Também estão no **brstamps** os selos de taxa postal, que se parecem com o
-semipostal, mas não são voluntários: durante um período definido, eram de uso **obrigatório** nas
+O selo de taxa postal se parece com o semipostal, mas não é voluntário:
+durante um período definido, era de uso **obrigatório** nas
 correspondências, além do selo normal, e o dinheiro ia para uma campanha. O
 caso mais longo é o da **campanha contra a hanseníase**, com 31 selos de 1952 a
 1994, quase todos com o retrato de um religioso ligado ao cuidado dos doentes,
