@@ -210,8 +210,7 @@ def numeros(selos, rotulo_total, links=False, fixo=False):
 
 # ------------------------------------------------------------------ html
 MENU = [("arquivo", "Arquivo", "/arquivo/"), ("colecoes", "Coleções", "/colecoes/"),
-        ("textos", "Textos", "/textos/"), ("sobre", "Sobre", "/sobre/"),
-        ("contato", "Contato", "/contato/")]
+        ("textos", "Textos", "/textos/"), ("sobre", "Sobre", "/sobre/")]
 
 
 def menu(secao):
@@ -728,6 +727,12 @@ def md(texto, por_rhm, avisos, origem):
         b = b.strip("\n")
         if not b.strip():
             continue
+        # {{box Título | texto}}: box de fundo branco e fio cinza
+        bx = re.fullmatch(r"\s*\{\{\s*box\s+(.+?)\s*\|\s*(.+?)\s*\}\}\s*", b, re.S)
+        if bx:
+            saida.append(f'<div class="box-texto"><h3>{inline(bx.group(1))}</h3>'
+                         f'<p>{inline(" ".join(bx.group(2).split()))}</p></div>')
+            continue
         fg = re.fullmatch(r"\s*\{\{\s*figura\s+([\w-]+)\s*(?:\|\s*(.+?))?\s*\}\}\s*", b, re.S)
         if fg:                                   # {{figura nome | legenda}}: SVG de conteudo/textos/figuras
             arq = CONTEUDO / "textos" / "figuras" / f"{fg.group(1)}.svg"
@@ -963,7 +968,7 @@ def pagina_textos(textos, por_rhm, css):
 
 # "proporcao: sim" no cabeçalho de um texto: box pedindo para ligar a Proporção real
 AVISO_PROPORCAO = """<div class="aviso-proporcao" id="aviso-proporcao">
-    <p>Para ver os selos deste texto no tamanho ideal de leitura, ative a <b>Proporção real</b> nos ajustes (a engrenagem no alto da página). Assim cada selo aparece no tamanho certo em relação aos outros.</p>
+    <p>Para ver os selos deste texto no tamanho ideal de leitura, ative a <b>Proporção real</b> nas configurações (a engrenagem no alto da página). Assim cada selo aparece no tamanho certo em relação aos outros.</p>
     <button type="button" class="btn-proporcao" id="aviso-proporcao-btn">Ativar Proporção real</button>
   </div>"""
 
@@ -1235,7 +1240,7 @@ def main():
 
     if SITE_URL:
         urls = ([f"{SITE_URL}/", f"{SITE_URL}/arquivo/", f"{SITE_URL}/colecoes/", f"{SITE_URL}/textos/",
-                 f"{SITE_URL}/sobre/", f"{SITE_URL}/contato/"]
+                 f"{SITE_URL}/sobre/"]
                 + [f"{SITE_URL}/ano/{a}/" for a in anos]
                 + [f"{SITE_URL}/colecoes/{m['slug']}/" for m, _, _ in colecoes]
                 + [f"{SITE_URL}/textos/{m['slug']}/" for m, _ in textos])
