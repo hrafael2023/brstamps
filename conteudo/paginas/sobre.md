@@ -1,9 +1,9 @@
 ---
 titulo: Sobre
-chamada: Sobre o projeto
+chamada: O Projeto brstamps
 descricao: O que é o brstamps, por que olhar selos como design e como usar o arquivo.
 ---
-O brstamps é um arquivo visual dos selos comemorativos, aéreos, semipostais
+O **brstamps** é um arquivo visual dos selos comemorativos, aéreos, semipostais
 e de taxa postal do Brasil, de 1900 a 2000, organizado ano a ano.
 
 Cada selo traz o seu número no catálogo RHM, os temas, os designers e a
@@ -15,7 +15,7 @@ O projeto nasceu no Instagram, no perfil
 coleção começaram a ser publicados, um a um. O site é o passo seguinte: reunir
 todos eles num arquivo que se pode filtrar, comparar e pesquisar.
 
-O brstamps reúne num só lugar, e com boas imagens, um século de selos
+O **brstamps** reúne num só lugar, e com boas imagens, um século de selos
 brasileiros, para que eles possam ser vistos, comparados e estudados como peças de design
 gráfico. O arquivo cresce junto com a coleção: cada selo novo digitalizado
 entra no site.
@@ -31,7 +31,7 @@ moderno dos anos 1960 e 1970, com blocos de cor, letras sem serifa e
 designers assinando o trabalho.
 
 A filatelia tradicional costuma olhar o selo pelo que ele tem de raro: erros,
-variantes de papel e filigrana, carimbos, tiragens. O brstamps olha para o
+variantes de papel e filigrana, carimbos, tiragens. O **brstamps** olha para o
 que ele tem de visível: a composição, a cor, o letreiro, a técnica de
 impressão, o formato.
 
@@ -80,7 +80,7 @@ Elas valem para o site todo e ficam salvas no seu navegador.
 
 ## Quem faz
 
-O brstamps é um projeto de **[Herbert Freitas](https://www.linkedin.com/in/herbert-freitas/)**, diretor executivo de criação,
+O **brstamps** é um projeto de **[Herbert Freitas](https://www.linkedin.com/in/herbert-freitas/)**, diretor executivo de criação,
 designer e líder de UX. Formado em Comunicação Social pela UFMG, é mestre pelo
 Media Center of Art and Design (Mecad), em Barcelona.
 
