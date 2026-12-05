@@ -791,7 +791,8 @@ def title_case(t):
         if not primeira and w.lower() in MINUSCULAS:
             return w.lower()
         return "-".join(p[:1].upper() + p[1:] for p in w.split("-"))
-    return " ".join(palavra(w, i == 0) for i, w in enumerate(t.split()))
+    ws = t.split()   # depois de ":" a palavra volta a ser "primeira" (Subtítulo: Os Tipos…)
+    return " ".join(palavra(w, i == 0 or ws[i - 1].endswith(":")) for i, w in enumerate(ws))
 
 
 def le_pasta(nome):
