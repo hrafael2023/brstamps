@@ -151,3 +151,7 @@ campo "Impressão" do catálogo; combinações como "Offset e Baixo-relevo" cont
 pela técnica principal. "Multicolorido" vem do campo "Cores" do catálogo. A cor
 predominante, a saturação e a luminosidade são medidas nas fotos da coleção,
 escaneadas a 600 dpi; papel amarelado, carimbos e manchas entram na medida.
+
+---
+
+*Nota: esta análise foi feita a partir de 2.547 selos do arquivo, emitidos de 1900 a 2000, e será atualizada na medida em que novos selos forem cadastrados. Análise feita em 5 de dezembro de 2026, às 13h39.*
