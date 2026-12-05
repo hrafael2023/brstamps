@@ -139,10 +139,20 @@ dedos.
 
 ## Então, existe uma relação direta?
 
-- **Cor: sim, forte**, mas condicionada à época. O offset é a técnica da cor, e a cor só chega nos anos 1960.
-- **Tom: sim**, e é o efeito mais "físico". O recesso é claro e pálido, a fotogravura é densa e intensa, mesmo comparando a mesma década.
-- **Paleta: fraca.** As famílias de cor seguem mais os temas do que as técnicas.
-- **Letreiro: indireta.** Ele muda com a técnica, mas muda sobretudo com o design de cada época.
+Sim, mas só em parte. A técnica decide **o que é possível** imprimir: quantas
+cores, que tipo de traço, quanta tinta. A época decide **o que se quer**
+imprimir: o tema, o estilo, as letras. Por isso a relação é direta naquilo que
+é físico, e indireta naquilo que é gosto.
+
+- **Cor (uma ou várias): relação direta, mas que depende da época.** O offset é a técnica que permite imprimir muitas cores com facilidade: 91% dos selos em offset são multicoloridos, contra no máximo 6% nas outras técnicas. Mas, até os anos 1960, quase todo selo em offset também saía de uma cor só. A técnica abriu a porta; a época decidiu passar por ela.
+- **Tom (claro ou escuro, pálido ou intenso): relação direta.** É a ligação mais pura, porque vem do jeito como cada chapa segura a tinta. O recesso deixa muito papel à mostra entre as linhas e dá selos claros e pálidos; a fotogravura carrega mais tinta e dá selos escuros e intensos. A diferença aparece mesmo entre selos da mesma década.
+- **Paleta (quais cores): relação fraca.** Há preferências, como o vermelho na fotogravura e o azul no recesso e no offset, mas elas acompanham os temas de cada época, não a chapa.
+- **Letreiro (o desenho das letras): relação indireta.** As letras mudam junto com a técnica porque as duas mudam com a época. O letreiro moderno, sem serifa e assimétrico, chega com o design gráfico dos anos 1960 e 1970, ao mesmo tempo que o offset, mas não por causa dele.
+
+Na prática: um selo com muitas cores quase sempre é offset; um selo de uma cor
+só, de linhas finas e tom pálido, costuma ser recesso; um de uma cor só, escuro
+e com sombras suaves, costuma ser fotogravura. Já o estilo das letras e as
+cores escolhidas dizem mais sobre o ano do selo do que sobre a técnica.
 
 ## De onde vêm os números
 
