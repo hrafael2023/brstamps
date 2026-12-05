@@ -5,6 +5,10 @@ descricao: O que é o brstamps, por que olhar selos como design e como usar o ar
 ---
 O **brstamps** é um arquivo visual dos selos comemorativos, aéreos, semipostais
 e de taxa postal do Brasil, de 1900 a 2000, organizado ano a ano.
+Ele reúne em um só lugar, e com boas imagens, um século de selos brasileiros,
+para que eles possam ser vistos, comparados e estudados como peças de design
+gráfico. O arquivo cresce junto com a coleção: cada selo novo digitalizado
+entra no site.
 
 Cada selo traz o seu número no catálogo RHM, os temas, os designers e a
 ficha técnica completa. As imagens coloridas são de exemplares da coleção,
@@ -14,11 +18,6 @@ O projeto nasceu no Instagram, no perfil
 [@brazilianstamps](https://www.instagram.com/brazilianstamps), onde os selos da
 coleção começaram a ser publicados, um a um. O site é o passo seguinte: reunir
 todos eles num arquivo que se pode filtrar, comparar e pesquisar.
-
-O **brstamps** reúne num só lugar, e com boas imagens, um século de selos
-brasileiros, para que eles possam ser vistos, comparados e estudados como peças de design
-gráfico. O arquivo cresce junto com a coleção: cada selo novo digitalizado
-entra no site.
 
 ## Filatelia e design
 
