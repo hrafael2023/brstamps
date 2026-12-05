@@ -2,6 +2,7 @@
 titulo: Copas e Olimpíadas
 data: 2026-11-30
 descricao: Selos brasileiros de 1950 a 2000 dedicados às Copas do Mundo de Futebol e aos Jogos Olímpicos.
+capa: B-36
 selos:
   - A-75
   - A-76
