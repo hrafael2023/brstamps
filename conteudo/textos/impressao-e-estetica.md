@@ -70,7 +70,7 @@ e o C-37, também têm várias cores, só que listadas uma a uma. O mais seguro 
 o offset colorido estreia no Brasil com essa série de 1931, e só volta de
 forma esporádica até os anos 1960.
 
-{{selos C-29 C-37}}
+{{selos C-29}}
 
 {{selos C-326 C-465 C-666 C-672}}
 
