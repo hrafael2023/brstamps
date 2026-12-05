@@ -48,7 +48,7 @@ outra parte da história.
 
 {{figura impressao-multicolor | Parte dos selos multicoloridos (campo Cores do catálogo) por técnica, dentro de cada década.}}
 
-Até 1959, **nenhuma técnica fazia selos coloridos**, nem o offset: nos anos
+Até 1959, **quase nenhum selo era colorido**, nem os de offset: nos anos
 1950, só 2% dos selos em offset tinham mais de uma cor. A virada acontece nos
 anos 1960, e aí sim a técnica pesa. Na mesma década, **82% dos selos em offset
 já são multicoloridos, contra 6% dos de fotogravura**. Nos anos 1970, a
@@ -57,6 +57,20 @@ fotogravura também tenta (42%), mas o offset, com 91%, já tinha tomado conta.
 A relação existe e é direta: o offset é a técnica da cor. Mas ela só aparece
 quando a época quer cor. Antes disso, o offset imprimia selos de uma cor só,
 como todas as outras.
+
+O primeiro selo em offset registrado como multicolorido no catálogo é o
+**Osvaldo Aranha (C-29), de 1931**, da série da Revolução de 1930. A explicação
+mais provável é que ele não saiu da Casa da Moeda: a série foi impressa em
+litografia pela Livraria do Globo, em Porto Alegre (a assinatura "Lit. do
+Globo" aparece na margem do selo), e usa o verde, o vermelho e o amarelo da
+bandeira do Rio Grande do Sul, de onde partiu a revolução. Mas a primazia tem
+ressalvas: o campo Cores do catálogo nem sempre usa a palavra
+"Multicolorido", e outros selos da mesma série, emitidos no mesmo dia, como o C-32, o C-36
+e o C-37, também têm várias cores, só que listadas uma a uma. O mais seguro é dizer que
+o offset colorido estreia no Brasil com essa série de 1931, e só volta de
+forma esporádica até os anos 1960.
+
+{{selos C-29 C-37}}
 
 {{selos C-326 C-465 C-666 C-672}}
 
