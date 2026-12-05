@@ -202,6 +202,25 @@
     botao.disabled = false; botao.classList.remove("girando"); $("b-ia-txt").textContent = "Gerar com IA";
   };
 
+  // ---------- refazer a busca de uma coleção existente a partir do pedido (mantém seleção e textos)
+  $("b-refazer").onclick = async () => {
+    const pedido = $("pedido").value.trim();
+    if (!pedido) return status($("st-ia"), "Esta coleção não tem o pedido original salvo. Escreva o pedido acima e clique em <b>Refazer busca</b>.", "erro");
+    const botao = $("b-refazer");
+    botao.disabled = true; botao.classList.add("girando"); $("b-refazer-txt").textContent = "Enviando…";
+    status($("st-ia"), ""); $("criterios").innerHTML = "";
+    try {
+      const r = await disparaIA({ pedido, ref: novoRef(), modo: "filtros" }, $("b-refazer-txt"));
+      $("criterios").innerHTML = chipsFiltros(r.filtros);
+      resultados = ordenar(r.slugs.filter((s) => SELOS.has(s)));
+      const novos = resultados.filter((s) => !selecionados.has(s));
+      resultados = [...novos, ...resultados.filter((s) => selecionados.has(s))];
+      status($("st-ia"), `${resultados.length} selos encontrados: ${resultados.length - novos.length} já estão na coleção e ${novos.length} ${novos.length === 1 ? "é novo" : "são novos"} (aparecem primeiro, desmarcados). Marque os que quiser incluir e publique.${r.aviso ? "\n" + esc(r.aviso) : ""}`, "ok");
+      aba = "res"; desenha();
+    } catch (e) { status($("st-ia"), e.message, "erro"); }
+    botao.disabled = false; botao.classList.remove("girando"); $("b-refazer-txt").textContent = "Refazer busca";
+  };
+
   // ---------- sugerir textos com IA (título, descrição e texto de abertura)
   $("b-textos").onclick = async () => {
     const slugs = ordenar(selecionados).slice(0, 200);
@@ -255,7 +274,7 @@
   $("escolha").onchange = async () => {
     const nome = $("escolha").value;
     selecionados = new Set(); resultados = []; capa = null; slugManual = false;
-    ["c-titulo", "c-slug", "c-descricao", "c-texto", "c-capa"].forEach((i) => ($(i).value = ""));
+    ["c-titulo", "c-slug", "c-descricao", "c-texto", "c-capa", "pedido"].forEach((i) => ($(i).value = ""));
     $("c-data").value = hoje(); $("criterios").innerHTML = ""; status($("st-ia"), "");
     if (nome) {
       try {
@@ -265,10 +284,11 @@
         selecionados = new Set(slugs); resultados = slugs;
         $("c-titulo").value = meta.titulo || ""; $("c-slug").value = nome; slugManual = true;
         $("c-descricao").value = meta.descricao || ""; $("c-texto").value = corpo; $("c-data").value = meta.data || hoje();
+        $("pedido").value = meta.pedido || "";
         capa = meta.capa ? POR_RHM.get(compacto(meta.capa)) || null : null; mostraCapa();
       } catch (e) { status($("st-ia"), e.message, "erro"); }
     }
-    $("b-deletar").hidden = !nome;
+    $("b-deletar").hidden = !nome; $("b-refazer").hidden = !nome;
     aba = nome ? "sel" : "res"; desenha();
   };
   $("c-titulo").addEventListener("input", () => { if (!slugManual) $("c-slug").value = slugify($("c-titulo").value); });
@@ -284,6 +304,7 @@
     const linhas = ["---", `titulo: ${limpa(titulo)}`, `data: ${$("c-data").value || hoje()}`];
     if (limpa($("c-descricao").value)) linhas.push(`descricao: ${limpa($("c-descricao").value)}`);
     if (capa && SELOS.get(capa)?.rhm) linhas.push(`capa: ${SELOS.get(capa).rhm}`);
+    if (limpa($("pedido").value)) linhas.push(`pedido: ${limpa($("pedido").value)}`);
     linhas.push("selos:", ...slugs.map((s) => `  - ${SELOS.get(s).rhm}`), "---");
     const texto = $("c-texto").value.trim();
     const conteudo = linhas.join("\n") + "\n" + (texto ? texto + "\n" : "");
@@ -298,7 +319,7 @@
       } });
       if (![...$("escolha").options].some((o) => o.value === nome)) $("escolha").insertAdjacentHTML("beforeend", `<option value="${esc(nome)}">${esc(nome)}</option>`);
       $("escolha").value = nome; $("c-slug").value = nome; slugManual = true;
-      $("b-deletar").hidden = false;
+      $("b-deletar").hidden = false; $("b-refazer").hidden = false;
       status($("st-salvar"), `Publicada (${slugs.length} selos). Em cerca de 1 minuto estará em <a href="${BASE}/colecoes/${nome}/" target="_blank" rel="noopener">/colecoes/${nome}/</a>.`, "ok");
     } catch (e) { status($("st-salvar"), e.message, "erro"); }
     botao.disabled = false; botao.classList.remove("girando");

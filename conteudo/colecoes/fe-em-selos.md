@@ -3,6 +3,7 @@ titulo: Fé em selos
 data: 2026-12-04
 descricao: Seis décadas de temas religiosos na filatelia brasileira, de congressos eucarísticos a orixás, presépios e igrejas barrocas.
 capa: C-1177-1182
+pedido: selos que estão na minha coleção que possui temas religiosos
 selos:
   - C-76
   - C-137

@@ -3,6 +3,7 @@ titulo: Bichos dos anos 70
 data: 2026-12-01
 descricao: Borboletas, aves, peixes, mamíferos e cavalos nos selos brasileiros emitidos entre 1971 e 1979.
 capa: C-826
+pedido: selos da decada de 70 sobre animais
 selos:
   - C-695
   - C-696

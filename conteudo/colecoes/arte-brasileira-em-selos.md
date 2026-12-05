@@ -3,6 +3,7 @@ titulo: Arte brasileira em selos
 data: 2026-12-01
 descricao: Pinturas, esculturas e bienais que os selos brasileiros celebraram entre 1963 e 1970.
 capa: C-537
+pedido: selos sobre arte brasileira entre 1960 e 1970
 selos:
   - C-520
   - C-537

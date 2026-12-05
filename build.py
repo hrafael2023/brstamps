@@ -1105,7 +1105,7 @@ def pagina_admin(css, js):
     <section class="bloco">
       <h2>Pedir à IA</h2>
       <textarea id="pedido" maxlength="500" placeholder="Ex.: selos sobre futebol da década de 70"></textarea>
-      <div class="btns"><button class="btn" id="b-ia"><span id="b-ia-txt">Gerar com IA</span></button></div>
+      <div class="btns"><button class="btn" id="b-ia"><span id="b-ia-txt">Gerar com IA</span></button><button class="btn claro" id="b-refazer" hidden title="Roda de novo o pedido desta coleção e mostra os selos que ela ainda não tem"><span id="b-refazer-txt">Refazer busca</span></button></div>
       <div class="chips" id="criterios"></div>
       <div class="status" id="st-ia"></div>
     </section>
