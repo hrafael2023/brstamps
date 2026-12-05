@@ -23,7 +23,8 @@
   // ordem da navegação: a busca do Arquivo informa a sua; senão, os cartões visíveis na tela
   const ordem = () => (typeof window.brstampsOrdem === "function"
     ? window.brstampsOrdem()
-    : [...document.querySelectorAll(".grade > li:not([hidden]) .selo[data-slug]")].map((b) => b.dataset.slug));
+    : [...new Set([...document.querySelectorAll(".grade > li:not([hidden]) .selo[data-slug], .selos-texto .selo[data-slug]")]
+      .map((b) => b.dataset.slug))]);   // nos textos: os selos citados, sem repetir
 
   // atributos da imagem de um selo (foto colorida com srcset, ou a referência do catálogo)
   function aplicaImg(img, s) {

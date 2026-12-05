@@ -709,7 +709,7 @@ def inline(t):
 def cartao_link(s):
     """Cartão que leva à página do ano com a ficha aberta (textos)."""
     rw, rh, _ = escala(s)
-    return f"""<a class="selo {'tem' if 'meu' in s else 'falta'}" href="{BASE}/ano/{s['ano']}/#{s['slug']}">
+    return f"""<a class="selo {'tem' if 'meu' in s else 'falta'}" data-slug="{e(s['slug'])}" href="{BASE}/ano/{s['ano']}/#{s['slug']}">
   <span class="selo-img" style="--rw:{rw:.2f}%;--rh:{rh:.2f}%">{img_tag(s)}</span>
   <span class="selo-info">
     <span class="selo-meta"><span class="selo-rhm">{e('RHM ' + s['rhm']) if s['rhm'] else '—'}</span><span class="selo-tipo">{s['ano']}</span></span>
@@ -983,9 +983,15 @@ AVISO_PROPORCAO = """<div class="aviso-proporcao" id="aviso-proporcao">
   </div>"""
 
 
-def pagina_texto(meta, corpo_md, por_rhm, avisos, css):
+def pagina_texto(meta, corpo_md, por_rhm, avisos, css, js):
     titulo = meta.get("titulo", meta["slug"])
     texto = md(corpo_md, por_rhm, avisos, f"textos/{meta['slug']}.md")
+    # ficha (modal) dos selos citados: navega só entre eles, na ordem em que aparecem no texto
+    por_slug = {s["slug"]: s for s in por_rhm.values()}
+    slugs = list(dict.fromkeys(re.findall(r'class="selo [^"]*" data-slug="([^"]+)"', texto)))
+    dados = json.dumps([dados_modal(por_slug[x]) for x in slugs if x in por_slug], ensure_ascii=False,
+                       separators=(",", ":")).replace("</", "<\\/")
+    modal = f'{FICHA}\n<script id="dados" type="application/json">{dados}</script>' if slugs else ""
     corpo = f"""
 <a class="voltar" href="{BASE}/textos/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Voltar</a>
 <article class="artigo">
@@ -998,9 +1004,10 @@ def pagina_texto(meta, corpo_md, por_rhm, avisos, css):
   <div class="texto">{texto}</div>
   <p class="artigo-volta"><a href="{BASE}/textos/">← Todos os textos</a></p>
 </article>
+{modal}
 """
     return pagina(f"{titulo} · Textos · {NOME}", meta.get("resumo") or titulo,
-                  f"/textos/{meta['slug']}/", corpo, css, secao="textos")
+                  f"/textos/{meta['slug']}/", corpo, css, js if slugs else None, secao="textos")
 
 
 def pagina_simples(secao, meta, corpo_md, por_rhm, avisos, css):
@@ -1231,7 +1238,7 @@ def main():
                      if not t[0].get("rascunho") or os.environ.get("RASCUNHOS")),
                     key=lambda t: t[0].get("data", ""), reverse=True)
     for meta, corpo_md in textos:
-        grava(DIST / "textos" / meta["slug"] / "index.html", pagina_texto(meta, corpo_md, por_rhm, avisos, css))
+        grava(DIST / "textos" / meta["slug"] / "index.html", pagina_texto(meta, corpo_md, por_rhm, avisos, css, js))
     grava(DIST / "textos" / "index.html", pagina_textos(textos, por_rhm, css))
 
     for secao in ("sobre", "contato"):
