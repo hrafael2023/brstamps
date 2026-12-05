@@ -720,12 +720,22 @@ def cartao_link(s):
 
 
 def md(texto, por_rhm, avisos, origem):
-    """Markdown simples -> HTML. {{selo C-92}} / {{selos C-91 C-92}} inserem selos."""
+    """Markdown simples -> HTML. {{selo C-92}} / {{selos C-91 C-92}} inserem selos;
+    {{figura nome | legenda}} insere conteudo/textos/figuras/nome.svg."""
     blocos = re.split(r"\n\s*\n", texto.strip())
     saida = []
     for b in blocos:
         b = b.strip("\n")
         if not b.strip():
+            continue
+        fg = re.fullmatch(r"\s*\{\{\s*figura\s+([\w-]+)\s*(?:\|\s*(.+?))?\s*\}\}\s*", b, re.S)
+        if fg:                                   # {{figura nome | legenda}}: SVG de conteudo/textos/figuras
+            arq = CONTEUDO / "textos" / "figuras" / f"{fg.group(1)}.svg"
+            if arq.exists():
+                leg = f"<figcaption>{inline(' '.join(fg.group(2).split()))}</figcaption>" if fg.group(2) else ""
+                saida.append(f'<figure class="figura">{arq.read_text(encoding="utf-8").strip()}{leg}</figure>')
+            else:
+                avisos.append(f"{origem}: figura {fg.group(1)} não encontrada")
             continue
         sc = re.fullmatch(r"\s*\{\{\s*selos?\s+(.+?)\s*\}\}\s*", b, re.S)
         if sc:

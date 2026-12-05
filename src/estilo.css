@@ -552,6 +552,10 @@ dialog.tela-selo.falta img { opacity: .45; mix-blend-mode: multiply; filter: non
 .texto li { margin: .3em 0; }
 .texto hr { border: 0; border-top: 1px solid var(--line); margin: 2.4em 0; }
 .texto img { margin: 1.4em 0; }
+.texto .figura { margin: 2em 0 2.2em; }
+.texto .figura svg { display: block; width: 100%; height: auto; overflow: visible; }
+.texto .figura figcaption { margin-top: 12px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+@media (min-width: 1000px) { .texto .figura { margin-left: -80px; margin-right: -80px; } }
 .texto code { font-family: var(--mono); font-size: .88em; background: var(--tile); padding: 2px 5px; }
 /* selos dentro do texto */
 .selos-texto {
