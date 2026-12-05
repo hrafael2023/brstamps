@@ -968,12 +968,12 @@ def pagina_textos(textos, por_rhm, css):
     corpo = f"""
 <section class="capa"><div>
   <p class="rotulo">Textos</p>
-  <h1 class="h1-medio">Textos</h1>
-  <p class="sub">Histórias, contextos e bastidores dos selos e da coleção.</p>
+  <h1 class="h1-medio">Artigos sobre Selos e Filatelia</h1>
+  <p class="sub">Análises que atravessam o arquivo para entender o selo brasileiro como peça de design: formatos, técnicas de impressão, tipos de emissão, cores e lettering, contados com os números e as imagens da coleção.</p>
 </div></section>
 {itens_textos(textos, por_rhm)}
 """
-    return pagina(f"Textos · {NOME}", f"Textos sobre selos {DESC_TIPOS} do Brasil.",
+    return pagina(f"Artigos sobre Selos e Filatelia · {NOME}", f"Artigos sobre selos {DESC_TIPOS} do Brasil e filatelia: formatos, impressão, tipos de emissão e design.",
                   "/textos/", corpo, css, secao="textos")
 
 
