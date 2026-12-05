@@ -1,0 +1,139 @@
+---
+titulo: Tinta, chapa e papel: como a impressão moldou o selo brasileiro
+data: 2026-12-05
+resumo: Tipografia, talho-doce, fotogravura e offset. A técnica de impressão decide a cor, o tom e até as letras de um selo? Os números dizem que sim, mas não sozinha.
+capa: C-666
+---
+Um selo de 1935 e um de 1985 parecem objetos de mundos diferentes: um é de uma
+cor só, cheio de linhas finas e letras em caixa-alta; o outro é uma pequena
+pintura colorida. Quanto disso vem da **técnica de impressão**? Cruzando a
+técnica registrada no catálogo com as cores de **2.547 selos** do arquivo, e
+com a cor medida nas fotos de 1.659 selos da coleção, a resposta é: muito, mas
+quase sempre junto com a época.
+
+Uma nota de vocabulário: no catálogo, **Tipografia** é o nome de uma técnica de
+impressão (a impressão em relevo, como a de um carimbo), e não o desenho das
+letras. Para não confundir, neste texto o desenho das letras se chama
+**letreiro**.
+
+## Quatro maneiras de pôr tinta no papel
+
+{{figura impressao-esquema | Corte simplificado da chapa de cada técnica. Em azul-escuro, onde a tinta fica antes de tocar o papel.}}
+
+- **Tipografia** (relevo): a tinta fica nas partes altas da chapa, como num carimbo. Dá áreas chapadas e traço firme, sem meio-tom.
+- **Recesso**, ou talho-doce: o desenho é gravado a buril em sulcos; a tinta fica no fundo deles e o papel é prensado contra a chapa. Dá linhas finíssimas, levemente em relevo ao tato.
+- **Fotogravura**: a imagem é transferida por fotografia para uma chapa com milhares de alvéolos, mais rasos ou mais fundos. Mais tinta, tom mais escuro: é a técnica do meio-tom contínuo.
+- **Offset**: a chapa é plana; a imagem passa para um cilindro de borracha e daí para o papel. Cada cor é uma chapa, e quatro chapas fazem qualquer cor.
+
+## Uma técnica por época
+
+{{figura impressao-decadas | Parte dos selos de cada década impressos em cada técnica.}}
+
+As técnicas se revezam quase como gerações:
+
+- **Tipografia**, de 1906 a 1951, com o auge nos anos 1930: 114 dos 205 selos da década.
+- **Recesso**, de 1908 a 1990, mais forte nos anos 1930 e 1940, quando chega a 43% dos selos.
+- **Fotogravura**, de 1939 a 1994, dona dos anos 1950 e 1960: três de cada quatro selos dos anos 1960.
+- **Offset**, presente desde cedo, mas só dominante a partir de 1970: 93% dos selos dos anos 1970 e praticamente todos dos anos 1980 e 1990.
+
+Como cada técnica tem a sua época, toda comparação entre técnicas corre o
+risco de ser, na verdade, uma comparação entre épocas. Por isso os gráficos a
+seguir comparam técnicas **dentro da mesma década** sempre que possível.
+
+## A cor: a técnica permite, a época decide
+
+No total, a diferença é enorme: **91% dos selos em offset são multicoloridos**,
+contra 6% na fotogravura, 2% no recesso e 1% na tipografia. Mas a década conta
+outra parte da história.
+
+{{figura impressao-multicolor | Parte dos selos multicoloridos (campo Cores do catálogo) por técnica, dentro de cada década.}}
+
+Até 1959, **nenhuma técnica fazia selos coloridos**, nem o offset: nos anos
+1950, só 2% dos selos em offset tinham mais de uma cor. A virada acontece nos
+anos 1960, e aí sim a técnica pesa. Na mesma década, **82% dos selos em offset
+já são multicoloridos, contra 6% dos de fotogravura**. Nos anos 1970, a
+fotogravura também tenta (42%), mas o offset, com 91%, já tinha tomado conta.
+
+A relação existe e é direta: o offset é a técnica da cor. Mas ela só aparece
+quando a época quer cor. Antes disso, o offset imprimia selos de uma cor só,
+como todas as outras.
+
+{{selos C-326 C-465 C-666 C-672}}
+
+## O tom: o efeito físico de cada técnica
+
+Aqui a técnica aparece mais pura. Cada ponto abaixo é um selo da coleção,
+pintado com a cor predominante medida na foto e posicionado pela saturação
+(da esquerda, cinza, para a direita, intensa) e pela luminosidade (claro em
+cima, escuro embaixo).
+
+{{figura impressao-tons | Cada ponto é um selo da coleção, na sua cor predominante. Entre parênteses, quantos selos com foto.}}
+
+- O **recesso** é a técnica mais **pálida**: saturação mediana de 0,25 e o tom mais claro. As linhas finas deixam muito papel aparecer entre elas, e o olho mistura tinta e papel.
+- A **fotogravura** é a mais **densa e escura**: os alvéolos fundos carregam muita tinta, e os retratos ganham sombras profundas.
+- A **tipografia** fica no meio, com cores chapadas, mas papel e tinta mais modestos.
+- O **offset** é o mais **saturado**, mas boa parte disso é a cor dos anos 1970 em diante, não a técnica.
+
+O teste da mesma década confirma: nos anos 1950, a saturação mediana é 0,30 no
+recesso, **0,39 na fotogravura** e 0,29 no offset. Com tudo de uma cor só, a
+fotogravura já imprimia tons mais intensos.
+
+{{selos C-367 C-297 C-340 C-395}}
+
+## A paleta: mais tema do que técnica
+
+{{figura impressao-familias | Família da cor predominante dos selos de cada técnica.}}
+
+Algumas preferências aparecem, mas são fracas. A **fotogravura** puxa para o
+**vermelho** (30%: carmins, rosas e grenás dos retratos dos anos 1950 e 1960).
+O **recesso** prefere o **azul** (28%), a cor clássica da gravura em talho-doce.
+O **offset** é **azul e verde** (57% somados), mas isso tem mais a ver com os
+temas que chegam junto com a cor (céu, mar, matas, bichos e paisagens) do que
+com a chapa plana.
+
+## O letreiro: a época fala mais alto
+
+O catálogo não registra o desenho das letras, então esta parte é uma leitura
+visual de cerca de 60 selos da coleção, escolhidos ao acaso em cada técnica.
+O padrão é nítido:
+
+- **Tipografia e recesso** (anos 1920 a 1950): "BRASIL CORREIO" em caixa-alta, emoldurado, com ornamentos, faixas e texto em curva. No recesso, o letreiro é gravado pela mesma mão que grava a imagem: letra e desenho são o mesmo traço fino.
+- **Fotogravura** (anos 1950 e 1960): o letreiro se solta. Aparecem a caixa-baixa ("correios do Brasil"), as letras de fantasia, as assinaturas manuscritas e o retrato fotográfico em meio-tom.
+- **Offset** (do fim dos anos 1960 em diante): design gráfico moderno, com blocos de cor chapada, letras sem serifa em negrito e composição assimétrica. Nos anos 1990, o padrão "Brasil 9x" mais o valor, com ilustração ou foto colorida e o nome do designer na margem.
+
+{{selos C-64 C-43 C-260 C-158}}
+
+{{selos C-1722 C-2001 C-1844 C-2050}}
+
+A técnica influencia o letreiro (gravar letras a buril é diferente de compor
+letras em fotolito), mas a mudança mais visível acompanha o **design da época**:
+o modernismo dos anos 1960 e 1970 e os designers que passam a assinar os
+selos. A mesma Casa da Moeda, com o mesmo offset, imprimia selos de uma cor só
+e caixa-alta nos anos 1950.
+
+## O relevo: o tato também é estética
+
+Entre 1967 e 1999, 31 selos somam à impressão um **baixo-relevo** ou
+**alto-relevo** (gofragem), em dois surtos: 16 nos anos 1970 e 11 nos anos
+1990, quase todos em offset ou fotogravura. Um deles é o selo dos 150 anos do
+Olho-de-boi, de 1993. O caso mais
+bonito é funcional: os selos do Congresso dos Direitos dos Cegos (1974) e dos
+150 anos do braile (1979) trazem o texto em alto-relevo, para ser lido com os
+dedos.
+
+{{selos C-598 C-854 C-1128}}
+
+## Então, existe uma relação direta?
+
+- **Cor: sim, forte**, mas condicionada à época. O offset é a técnica da cor, e a cor só chega nos anos 1960.
+- **Tom: sim**, e é o efeito mais "físico". O recesso é claro e pálido, a fotogravura é densa e intensa, mesmo comparando a mesma década.
+- **Paleta: fraca.** As famílias de cor seguem mais os temas do que as técnicas.
+- **Letreiro: indireta.** Ele muda com a técnica, mas muda sobretudo com o design de cada época.
+
+## De onde vêm os números
+
+Selos individuais publicados no arquivo, sem as variantes. A técnica é a do
+campo "Impressão" do catálogo; combinações como "Offset e Baixo-relevo" contam
+pela técnica principal. "Multicolorido" vem do campo "Cores" do catálogo. A cor
+predominante, a saturação e a luminosidade são medidas nas fotos da coleção,
+escaneadas a 600 dpi; papel amarelado, carimbos e manchas entram na medida.

@@ -1203,7 +1203,10 @@ def main():
     colecoes.sort(key=lambda c: c[0].get("data", ""), reverse=True)
     grava(DIST / "colecoes" / "index.html", pagina_colecoes(colecoes, css))
 
-    textos = sorted(le_pasta("textos"), key=lambda t: t[0].get("data", ""), reverse=True)
+    # "rascunho: sim" no cabeçalho: o texto só entra com RASCUNHOS=1 (prévia local, nunca no site)
+    textos = sorted((t for t in le_pasta("textos")
+                     if not t[0].get("rascunho") or os.environ.get("RASCUNHOS")),
+                    key=lambda t: t[0].get("data", ""), reverse=True)
     for meta, corpo_md in textos:
         grava(DIST / "textos" / meta["slug"] / "index.html", pagina_texto(meta, corpo_md, por_rhm, avisos, css))
     grava(DIST / "textos" / "index.html", pagina_textos(textos, por_rhm, css))
