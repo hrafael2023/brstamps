@@ -568,6 +568,7 @@ dialog.tela-selo.falta img { opacity: .45; mix-blend-mode: multiply; filter: non
 .selos-texto.n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .selos-texto > li { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .selos-texto .selo-info { padding: 12px 14px 14px; }
+.selos-texto .selo-img img { margin: 0; }   /* não herda a margem de .texto img (descentralizava o selo) */
 .selos-texto .selo-titulo { font-size: 14px; }
 @media (max-width: 600px) { .selos-texto.n3, .selos-texto.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
