@@ -797,3 +797,15 @@ main.wrap { padding-bottom: 48px; }   /* sem rodapé: respiro no fim da página 
   .selo-pagina-corpo { padding: 20px; }
   .selo-pagina-corpo h1 { font-size: 24px; }
 }
+
+/* celular: o idioma sai do topo e entra nas Configurações (PT | EN) */
+.gv-idioma { display: none; cursor: default; }
+.gv-idioma:hover { background: none; }
+.gv-item > .gv-linguas { display: flex; flex: 0 0 auto; gap: 0; border: 1px solid var(--line); }
+.gv-lingua { padding: 7px 12px; font-size: 13.5px; font-weight: 500; color: var(--ink-2); text-decoration: none; }
+.gv-lingua + .gv-lingua { border-left: 1px solid var(--line); }
+.gv-lingua[aria-current] { background: var(--ink); color: var(--paper); font-weight: 600; }
+@media (max-width: 640px) {
+  .topo .idioma { display: none; }
+  .gv-idioma { display: flex; }
+}

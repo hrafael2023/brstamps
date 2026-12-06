@@ -38,6 +38,11 @@ var EN = document.documentElement.lang === "en";   // var: app.js declara o mesm
   });
   document.addEventListener("click", (e) => { if (!caixa.contains(e.target)) abre(false); });
 })();
+// idioma nas Configurações (celular): também leva a ficha aberta (#slug)
+document.querySelectorAll(".gv-lingua").forEach((a) => a.addEventListener("click", (e) => {
+  if (a.hasAttribute("aria-current")) { e.preventDefault(); return; }
+  e.preventDefault(); location.href = a.getAttribute("href") + location.hash;
+}));
 (() => {
   const mq = matchMedia("(max-width: 560px)");
   const campos = [...document.querySelectorAll(".busca-grande input, #f-q")];

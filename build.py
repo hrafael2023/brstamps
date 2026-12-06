@@ -355,6 +355,19 @@ def combo_idioma(caminho, so_pt=False):
             f'<select id="idioma" aria-label="{T("Idioma", "Language")}">{ops}</select></label>')
 
 
+def idioma_gaveta(caminho, so_pt=False):
+    """Idioma dentro das Configurações (só no celular, onde o combo sai do topo para dar espaço)."""
+    nomes = {"pt": "Português", "en": "English"}
+    ATUAL = ' aria-current="true"'
+    links = "".join(f'<a class="gv-lingua" lang="{l}" href="{L(caminho, l) if not so_pt else L("/", l)}"'
+                    f'{ATUAL if l == LANG else ""}>{nomes[l]}</a>' for l in IDIOMAS)
+    return f"""<div class="gv-item gv-idioma">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9s1.3-6.4 3.8-9z"/></svg>
+      <span><b>{T("Idioma", "Language")}</b></span>
+      <span class="gv-linguas" role="group" aria-label="{T("Idioma", "Language")}">{links}</span>
+    </div>"""
+
+
 OG_IMAGENS = {}   # chave -> endereço da imagem já gerada (a mesma serve aos dois idiomas)
 OG_PADRAO = ""    # imagem das páginas sem imagem própria (definida em gera_idioma)
 
@@ -480,6 +493,7 @@ def pagina(titulo, descricao, caminho, corpo, css, js=None, secao="", so_pt=Fals
     <button type="button" class="ajustes-btn" id="ajustes-x" aria-label="{T("Fechar", "Close")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
   <div class="gaveta-itens">
+    {idioma_gaveta(caminho, so_pt)}
     <div class="gv-item" id="aj-variantes" role="switch" tabindex="0" aria-checked="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="11" height="11"/><rect x="10" y="10" width="11" height="11"/></svg>
       <span><b>{T("Variantes", "Variants")}<a class="gv-info" href="{L("/variantes/")}" aria-label="{T("Ver todos os selos variantes", "See all variant stamps")}" title="{T("Ver todos os selos variantes", "See all variant stamps")}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></a></b><small id="aj-variantes-txt">{T("Só o selo principal (ex.: C-996)", "Main stamp only (e.g. C-996)")}</small></span>
