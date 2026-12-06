@@ -368,6 +368,11 @@ def idioma_gaveta(caminho, so_pt=False):
     </div>"""
 
 
+# Vercel Web Analytics (sem cookies): só no build do Vercel, onde existe /_vercel/insights/
+ANALYTICS = ('<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>'
+             '<script defer src="/_vercel/insights/script.js"></script>') if os.environ.get("VERCEL") else ""
+
+
 OG_IMAGENS = {}   # chave -> endereço da imagem já gerada (a mesma serve aos dois idiomas)
 OG_PADRAO = ""    # imagem das páginas sem imagem própria (definida em gera_idioma)
 
@@ -447,6 +452,7 @@ def pagina(titulo, descricao, caminho, corpo, css, js=None, secao="", so_pt=Fals
     og_html = "\n".join(og_tags)
     scripts = [AJUSTES_JS] + ([js] if isinstance(js, str) else (js or []))
     script = "".join(f'<script src="{j}" defer></script>' for j in scripts)
+    script += ANALYTICS
     return f"""<!doctype html>
 <html lang="{T("pt-BR", "en")}">
 <head>
