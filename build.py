@@ -763,9 +763,9 @@ def pagina_inicio(selos, colecoes, textos, por_rhm, css, js):
 """ + (f"""{ficha_html()}
 <script id="dados" type="application/json">{dados}</script>
 """ if ultimos else "")
-    return pagina(T(f"{NOME} · Selos {DESC_TIPOS} do Brasil", f"{NOME} · {DESC_TIPOS.capitalize()} stamps of Brazil"),
-                  T(f"Arquivo visual dos selos {DESC_TIPOS} do Brasil de 1900 a 2000: busca, coleções e textos.",
-                    f"Visual archive of the {DESC_TIPOS} stamps of Brazil from 1900 to 2000: search, collections and articles."),
+    return pagina(T(f"{NOME} · Arquivo Visual da Filatelia Brasileira", f"{NOME} · Visual Archive of Brazilian Philately"),
+                  T("A arte gráfica e a memória postal do Brasil entre 1900 e 2000.",
+                    "The graphic art and postal memory of Brazil from 1900 to 2000."),
                   "/", corpo, css, js if ultimos else None)
 
 
