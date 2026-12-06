@@ -79,7 +79,7 @@ the whole site and are saved in your browser.
 - **Variants**: also shows the stamps that differ only in paper or watermark, or only the main stamp.
 - **Singles**: shows each stamp of a se-tenant strip separately, or only the whole strip.
 - **Detached stamps**: shows the stamps cut out of a souvenir sheet, or only the sheet.
-- **True proportion**: when on, stamps appear at the right size relative to each other, and a large stamp looks large; when off, each stamp fills its frame. To compare formats, keep it on.
+- **True proportion** (on by default): when on, stamps appear at the right size relative to each other, and a large stamp looks large; when off, each stamp fills its frame. To compare formats, keep it on.
 
 ## Who Makes It
 

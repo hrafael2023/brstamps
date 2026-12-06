@@ -75,7 +75,7 @@ Elas valem para o site todo e ficam salvas no seu navegador.
 - **Variantes**: mostra também os selos que só mudam no papel ou na filigrana, ou só o selo principal.
 - **Avulsos**: mostra cada selo de um se-tenant separado, ou só a faixa inteira.
 - **Selos destacados**: mostra os selos destacados de um bloco, ou só o bloco.
-- **Proporção real**: ligada, os selos aparecem no tamanho certo em relação aos outros, e um selo grande parece grande; desligada, cada selo ocupa o quadro todo. Para comparar formatos, deixe-a ligada.
+- **Proporção real** (vem ligada): ligada, os selos aparecem no tamanho certo em relação aos outros, e um selo grande parece grande; desligada, cada selo ocupa o quadro todo. Para comparar formatos, deixe-a ligada.
 
 ## Quem faz
 
