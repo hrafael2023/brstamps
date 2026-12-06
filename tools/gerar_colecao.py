@@ -10,7 +10,12 @@ FILTROS + título, descrição e aviso. Quem escolhe os selos é este script, de
 forma determinística, a partir de data/selos.json.
 
 Com --modo textos (botão "Sugerir textos com IA"), recebe os selos escolhidos
-(--selos slug1,slug2,...) e devolve título, descrição e texto de abertura.
+(--selos slug1,slug2,...) e devolve título, descrição e texto de abertura, em
+português e em inglês (titulo_en, descricao_en, texto_en).
+
+Com --modo traduzir (botão "Traduzir para inglês", e na hora de publicar se o
+inglês estiver vazio), recebe --textos '{"titulo":..,"descricao":..,"texto":..}'
+e devolve titulo_en, descricao_en e texto_en.
 
 Grava <saida>/resultados/<ref>.json. Em caso de erro, grava o mesmo arquivo
 com status "erro" e acrescenta o ref e o motivo em <saida>/resultados/falhas.json.
@@ -178,7 +183,15 @@ voltado a designers. Escreva em português do Brasil, tom claro e sóbrio. Use S
 informações fornecidas sobre os selos; não invente fatos, datas ou números.
 - titulo: curto (até 5 palavras).
 - descricao: uma frase de até 20 palavras.
-- texto: 1 ou 2 parágrafos curtos de apresentação, em Markdown simples (sem títulos)."""
+- texto: 1 ou 2 parágrafos curtos de apresentação, em Markdown simples (sem títulos).
+Escreva também a versão em inglês (titulo_en, descricao_en, texto_en): tradução fiel e \
+natural, título em Title Case, mantendo os nomes próprios."""
+
+SISTEMA_TRADUZIR = """Você traduz para o inglês os textos de uma coleção do brstamps, um \
+arquivo visual de selos do Brasil voltado a designers. Tradução fiel e natural, tom claro e \
+sóbrio; não acrescente nem retire informações. Título em Title Case. Mantenha os nomes próprios \
+em português (com a tradução entre parênteses só quando \
+ajudar). Preserve o Markdown do texto."""
 
 MAX_SELOS_TEXTOS = 200
 
@@ -197,6 +210,9 @@ def pede_textos(pedido, slugs, selos):
         titulo: str
         descricao: str
         texto: str
+        titulo_en: str
+        descricao_en: str
+        texto_en: str
 
     por_slug = {s["slug"]: s for s in selos}
     escolhidos = [por_slug[x] for x in slugs if x in por_slug]
@@ -220,6 +236,36 @@ def pede_textos(pedido, slugs, selos):
         raise RuntimeError("O modelo recusou o pedido. Tente reformular.")
     if r.stop_reason == "max_tokens" or r.parsed_output is None:
         raise RuntimeError("A resposta do modelo veio incompleta. Tente de novo.")
+    return r.parsed_output.model_dump()
+
+
+def traduz(textos):
+    import anthropic
+    from pydantic import BaseModel
+
+    class Ingles(BaseModel):
+        titulo_en: str
+        descricao_en: str
+        texto_en: str
+
+    pt = {k: str(textos.get(k) or "").strip() for k in ("titulo", "descricao", "texto")}
+    if not pt["titulo"]:
+        raise RuntimeError("Dê um título à coleção antes de traduzir.")
+    r = anthropic.Anthropic().beta.messages.parse(
+        model=MODELO,
+        max_tokens=4000,
+        betas=["server-side-fallback-2026-07-01"],
+        fallbacks="default",
+        output_config={"effort": "low"},
+        system=SISTEMA_TRADUZIR,
+        messages=[{"role": "user", "content":
+                   f"Título: {pt['titulo']}\nDescrição: {pt['descricao']}\n\nTexto:\n{pt['texto']}"}],
+        output_format=Ingles,
+    )
+    if r.stop_reason == "refusal":
+        raise RuntimeError("O modelo recusou a tradução.")
+    if r.stop_reason == "max_tokens" or r.parsed_output is None:
+        raise RuntimeError("A tradução veio incompleta. Tente de novo.")
     return r.parsed_output.model_dump()
 
 
@@ -297,8 +343,9 @@ def grava(destino, dados):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--pedido", default="")
-    ap.add_argument("--modo", default="filtros", choices=["filtros", "textos", ""])
+    ap.add_argument("--modo", default="filtros", choices=["filtros", "textos", "traduzir", ""])
     ap.add_argument("--selos", default="", help="slugs separados por vírgula (modo textos)")
+    ap.add_argument("--textos", default="", help='JSON {"titulo","descricao","texto"} (modo traduzir)')
     ap.add_argument("--ref", required=True)
     ap.add_argument("--saida", required=True, type=Path, help="pasta do branch de resultados")
     a = ap.parse_args()
@@ -310,6 +357,15 @@ def main():
         pedido = a.pedido.strip()
         if len(pedido) > 500:
             raise RuntimeError("Pedido longo demais (máximo 500 caracteres).")
+        if modo == "traduzir":
+            try:
+                textos = json.loads(a.textos or "{}")
+            except ValueError:
+                raise RuntimeError("Textos para traduzir em formato inválido.")
+            txt = traduz(textos)
+            grava(pasta / f"{a.ref}.json", {**base, "status": "ok", **txt})
+            print("Tradução:", txt["titulo_en"])
+            return
         if modo == "textos":
             slugs = [x.strip() for x in a.selos.split(",") if x.strip()]
             txt = pede_textos(pedido, slugs, carrega())

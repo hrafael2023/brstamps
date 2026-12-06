@@ -84,7 +84,7 @@ the whole site and are saved in your browser.
 ## Who Makes It
 
 **brstamps** is a project by **[Herbert Freitas](https://www.linkedin.com/in/herbert-freitas/)**, executive creative director,
-designer and UX leader. He holds a degree in Social Communication from UFMG
+designer and philatelist. He holds a degree in Social Communication from UFMG
 and a master's degree from the Media Center of Art and Design (Mecad), in
 Barcelona.
 

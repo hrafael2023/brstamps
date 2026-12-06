@@ -47,6 +47,7 @@
   const SELOS = new Map();          // slug -> selo (do índice público do arquivo)
   const POR_RHM = new Map();        // rhm compacto -> slug
   let resultados = [], selecionados = new Set(), capa = null, aba = "res", slugManual = false;
+  let urlEn = "";   // endereço em inglês da coleção aberta (campo url: do .md em inglês)
 
   async function carregaIndice() {
     const ix = await (await fetch(BASE + "/arquivo/indice.json")).json();
@@ -216,16 +217,34 @@
     try {
       const r = await disparaIA({ pedido: $("pedido").value.trim().slice(0, 500), ref: novoRef(), modo: "textos", selos: slugs.join(",") }, $("b-textos-txt"));
       // preenche sempre (é um pedido explícito) e guarda o que havia para "Desfazer"
-      const campos = ["c-titulo", "c-descricao", "c-texto", "c-slug"];
+      const campos = ["c-titulo", "c-descricao", "c-texto", "c-slug", "c-titulo-en", "c-descricao-en", "c-texto-en"];
       const antes = campos.map((i) => $(i).value);
       $("c-titulo").value = r.titulo || ""; $("c-descricao").value = r.descricao || ""; $("c-texto").value = r.texto || "";
+      $("c-titulo-en").value = r.titulo_en || ""; $("c-descricao-en").value = r.descricao_en || ""; $("c-texto-en").value = r.texto_en || "";
       if (!slugManual) $("c-slug").value = slugify(r.titulo || "");
-      const aviso = selecionados.size > 200 ? "Textos sugeridos a partir dos 200 primeiros selos." : "Título, descrição e texto preenchidos. Revise antes de publicar.";
+      const aviso = selecionados.size > 200 ? "Textos sugeridos a partir dos 200 primeiros selos." : "Título, descrição e texto preenchidos, em português e em inglês. Revise antes de publicar.";
       status($("st-textos"), aviso + (antes.some(Boolean) ? ' <a href="#" id="desfazer-textos">Desfazer</a>' : ""), "ok");
       const d = $("desfazer-textos");
       if (d) d.onclick = (e) => { e.preventDefault(); campos.forEach((i, k) => ($(i).value = antes[k])); status($("st-textos"), "Textos anteriores restaurados."); };
     } catch (e) { status($("st-textos"), e.message, "erro"); }
     botao.disabled = false; botao.classList.remove("girando"); $("b-textos-txt").textContent = "Sugerir textos com IA";
+  };
+
+  // ---------- traduzir para o inglês (também roda sozinho ao publicar, se o inglês estiver vazio)
+  async function traduz(rotulo) {
+    const textos = { titulo: $("c-titulo").value.trim(), descricao: $("c-descricao").value.trim(), texto: $("c-texto").value.trim() };
+    const r = await disparaIA({ ref: novoRef(), modo: "traduzir", textos: JSON.stringify(textos) }, rotulo);
+    $("c-titulo-en").value = r.titulo_en || ""; $("c-descricao-en").value = r.descricao_en || ""; $("c-texto-en").value = r.texto_en || "";
+  }
+  $("b-traduzir").onclick = async () => {
+    if (!$("c-titulo").value.trim()) return status($("st-traduzir"), "Escreva o título em português primeiro.", "erro");
+    if ($("c-titulo-en").value.trim() && !confirm("Substituir os textos em inglês pela tradução?")) return;
+    const botao = $("b-traduzir");
+    botao.disabled = true; botao.classList.add("girando"); $("b-traduzir-txt").textContent = "Enviando…";
+    status($("st-traduzir"), "");
+    try { await traduz($("b-traduzir-txt")); status($("st-traduzir"), "Traduzido. Revise antes de publicar.", "ok"); }
+    catch (e) { status($("st-traduzir"), e.message, "erro"); }
+    botao.disabled = false; botao.classList.remove("girando"); $("b-traduzir-txt").textContent = "Traduzir para inglês";
   };
 
   // ---------- busca manual no arquivo (sem IA)
@@ -258,8 +277,9 @@
   }
   $("escolha").onchange = async () => {
     const nome = $("escolha").value;
-    selecionados = new Set(); resultados = []; capa = null; slugManual = false;
-    ["c-titulo", "c-slug", "c-descricao", "c-texto", "c-capa", "pedido"].forEach((i) => ($(i).value = ""));
+    selecionados = new Set(); resultados = []; capa = null; slugManual = false; urlEn = "";
+    ["c-titulo", "c-slug", "c-descricao", "c-texto", "c-capa", "pedido", "c-titulo-en", "c-descricao-en", "c-texto-en"].forEach((i) => ($(i).value = ""));
+    status($("st-traduzir"), "");
     $("c-data").value = hoje(); $("criterios").innerHTML = ""; status($("st-ia"), "");
     if (nome) {
       try {
@@ -271,6 +291,12 @@
         $("c-descricao").value = meta.descricao || ""; $("c-texto").value = corpo; $("c-data").value = meta.data || hoje();
         $("pedido").value = meta.pedido || "";
         capa = meta.capa ? POR_RHM.get(compacto(meta.capa)) || null : null; mostraCapa();
+        const en = await gh(`/repos/${REPO}/contents/conteudo/en/colecoes/${encodeURIComponent(nome)}.md?ref=main`, { bruto: true });
+        if (typeof en === "string") {
+          const e = leMd(en);
+          $("c-titulo-en").value = e.meta.titulo || ""; $("c-descricao-en").value = e.meta.descricao || ""; $("c-texto-en").value = e.corpo;
+          urlEn = e.meta.url || "";
+        } else status($("st-traduzir"), "Esta coleção ainda não tem versão em inglês. Ela será traduzida ao publicar.");
       } catch (e) { status($("st-ia"), e.message, "erro"); }
     }
     $("b-deletar").hidden = !nome; $("b-refazer").hidden = !nome;
@@ -294,18 +320,37 @@
     const texto = $("c-texto").value.trim();
     const conteudo = linhas.join("\n") + "\n" + (texto ? texto + "\n" : "");
     const caminho = `/repos/${REPO}/contents/conteudo/colecoes/${nome}.md`;
+    const caminhoEn = `/repos/${REPO}/contents/conteudo/en/colecoes/${nome}.md`;
     const botao = $("b-publicar");
     botao.disabled = true; botao.classList.add("girando");
     try {
       const atual = await gh(caminho + "?ref=main");
       if (!atual.naoExiste && $("escolha").value !== nome && !confirm(`Já existe a coleção "${nome}". Substituir?`)) throw new Error("Nada foi publicado.");
+      // versão em inglês: traduz antes, se estiver vazia (o site tem sempre os dois idiomas)
+      if (!$("c-titulo-en").value.trim()) {
+        status($("st-salvar"), "Traduzindo para o inglês antes de publicar…");
+        await traduz($("st-salvar"));
+      }
+      const tituloEn = limpa($("c-titulo-en").value);
+      if (!tituloEn) throw new Error("A tradução para o inglês veio vazia. Nada foi publicado.");
+      const atualEn = await gh(caminhoEn + "?ref=main");
+      if (!urlEn || $("escolha").value !== nome) urlEn = slugify(tituloEn);
+      const linhasEn = ["---", `titulo: ${tituloEn}`, `url: ${urlEn}`];
+      if (limpa($("c-descricao-en").value)) linhasEn.push(`descricao: ${limpa($("c-descricao-en").value)}`);
+      linhasEn.push("---");
+      const textoEn = $("c-texto-en").value.trim();
+      const conteudoEn = linhasEn.join("\n") + "\n" + (textoEn ? textoEn + "\n" : "");
+      status($("st-salvar"), "Publicando…");
+      await gh(caminhoEn, { metodo: "PUT", corpo: {
+        message: `Coleção (inglês): ${nome}`, content: b64(conteudoEn), branch: "main", ...(atualEn.sha ? { sha: atualEn.sha } : {}),
+      } });
       await gh(caminho, { metodo: "PUT", corpo: {
         message: `Coleção: ${nome}`, content: b64(conteudo), branch: "main", ...(atual.sha ? { sha: atual.sha } : {}),
       } });
       if (![...$("escolha").options].some((o) => o.value === nome)) $("escolha").insertAdjacentHTML("beforeend", `<option value="${esc(nome)}">${esc(nome)}</option>`);
       $("escolha").value = nome; $("c-slug").value = nome; slugManual = true;
       $("b-deletar").hidden = false; $("b-refazer").hidden = false;
-      status($("st-salvar"), `Publicada (${slugs.length} selos). Em cerca de 1 minuto estará em <a href="${BASE}/colecoes/${nome}/" target="_blank" rel="noopener">/colecoes/${nome}/</a>.`, "ok");
+      status($("st-salvar"), `Publicada (${slugs.length} selos). Em cerca de 1 minuto estará em <a href="${BASE}/colecoes/${nome}/" target="_blank" rel="noopener">/colecoes/${nome}/</a> e <a href="${BASE}/en/collections/${urlEn}/" target="_blank" rel="noopener">/en/collections/${urlEn}/</a>.`, "ok");
     } catch (e) { status($("st-salvar"), e.message, "erro"); }
     botao.disabled = false; botao.classList.remove("girando");
   };
@@ -321,6 +366,9 @@
     try {
       const atual = await gh(caminho + "?ref=main");
       if (atual.naoExiste) throw new Error(`A coleção "${nome}" não existe mais.`);
+      const caminhoEn = `/repos/${REPO}/contents/conteudo/en/colecoes/${nome}.md`;
+      const atualEn = await gh(caminhoEn + "?ref=main");
+      if (!atualEn.naoExiste) await gh(caminhoEn, { metodo: "DELETE", corpo: { message: `Coleção removida (inglês): ${nome}`, sha: atualEn.sha, branch: "main" } });
       await gh(caminho, { metodo: "DELETE", corpo: { message: `Coleção removida: ${nome}`, sha: atual.sha, branch: "main" } });
       [...$("escolha").options].find((o) => o.value === nome)?.remove();
       $("escolha").value = ""; await $("escolha").onchange();

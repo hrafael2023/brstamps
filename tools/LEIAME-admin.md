@@ -52,9 +52,14 @@ com login no servidor (senha em hash, conferida pelo servidor).
    acrescenta selos sem IA. Para editar uma coleção, escolha-a em **Coleção**.
 3. **Sugerir textos com IA** (em *Dados da coleção*): com os selos marcados,
    a IA escreve título, descrição e texto de abertura usando só as informações
-   desses selos (até 200). Também roda no Action, ~30–60 s. Revise antes de publicar.
-4. **Publicar coleção** grava `conteudo/colecoes/<nome>.md` na main; em ~1 min
-   está no site.
+   desses selos (até 200), em português e em inglês. Também roda no Action,
+   ~30–60 s. Revise antes de publicar.
+4. **Em inglês (/en/)**: título, descrição e texto da versão em inglês.
+   **Traduzir para inglês** traduz os campos em português. Se ficarem vazios,
+   a tradução é feita sozinha ao publicar: o site tem sempre os dois idiomas.
+5. **Publicar coleção** grava `conteudo/colecoes/<nome>.md` e
+   `conteudo/en/colecoes/<nome>.md` (com `url:`, o endereço em inglês) na main;
+   em ~1 min está no site. **Deletar coleção** apaga os dois.
 
 ## Onde ficam os resultados
 
@@ -70,6 +75,7 @@ US$ 20 por milhão de saída). Estimativa por pedido:
 - **Gerar com IA**: ~US$ 0,03–0,05 (o resumo do catálogo, ~7 mil tokens, fica
   em cache por 5 min; pedidos seguidos nesse intervalo saem por ~US$ 0,02).
 - **Sugerir textos**: ~US$ 0,02 com 30 selos; ~US$ 0,06 com 200.
+- **Traduzir para inglês**: ~US$ 0,01.
 
 Os minutos de Actions são gratuitos em repositório público.
 

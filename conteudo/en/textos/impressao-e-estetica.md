@@ -61,7 +61,7 @@ Moeda: the series was printed by lithography at the Livraria do Globo in Porto
 Alegre (the imprint "Lit. do Globo" appears in the stamp's margin), and it uses
 the green, red and yellow of the flag of Rio Grande do Sul, where the revolution
 began. But this claim to being first comes with caveats: the catalog's Colors
-field does not always use the word "Multicolorido", and other stamps of the
+field does not always use the word "Multicolor", and other stamps of the
 same series, issued on the same day, such as C-32, C-36 and C-37, also have
 several colors, only listed one by one. The safest thing to say is that color
 offset made its debut in Brazil with this 1931 series, and only returned
@@ -155,4 +155,4 @@ year than about the technique.
 
 ---
 
-*Note: this analysis is based on 2,547 individual stamps in the archive, issued from 1900 to 2000, excluding varieties. The technique is the one in the catalog's "Impressão" (printing) field; combinations such as "Offset e Baixo-relevo" (offset and embossing) count under the main technique. "Multicolored" comes from the catalog's "Cores" (colors) field. The dominant color, saturation and lightness are measured in the photos of the collection, scanned at 600 dpi; yellowed paper, cancellations and stains are part of the measurement. The analysis will be updated as new stamps are added. Analysis carried out on December 5, 2026, at 1:39 p.m.*
+*Note: this analysis is based on 2,547 individual stamps in the archive, issued from 1900 to 2000, excluding varieties. The technique is the one in the catalog's Printing field; combinations such as offset and embossing count under the main technique. "Multicolored" comes from the catalog's Colors field. The dominant color, saturation and lightness are measured in the photos of the collection, scanned at 600 dpi; yellowed paper, cancellations and stains are part of the measurement. The analysis will be updated as new stamps are added. Analysis carried out on December 5, 2026, at 1:39 p.m.*

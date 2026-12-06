@@ -80,7 +80,7 @@ Elas valem para o site todo e ficam salvas no seu navegador.
 ## Quem faz
 
 O **brstamps** é um projeto de **[Herbert Freitas](https://www.linkedin.com/in/herbert-freitas/)**, diretor executivo de criação,
-designer e líder de UX. Formado em Comunicação Social pela UFMG, é mestre pelo
+designer e filatelista. Formado em Comunicação Social pela UFMG e mestre pelo
 Media Center of Art and Design (Mecad), em Barcelona.
 
 Em mais de 25 anos de carreira, desenvolveu projetos digitais para marcas

@@ -1,4 +1,5 @@
-// brstamps — /admin/faltam/: os selos que ainda faltam na coleção, filtrados por anos (seleção múltipla).
+// brstamps — /admin/faltam/ (Faltantes): os selos que ainda faltam na coleção, filtrados por anos
+// (seleção múltipla) e por emissão.
 // Usa o índice público do arquivo (arquivo/indice.json). Fica atrás do login do admin (admin-cofre.js).
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -15,13 +16,14 @@
   async function carrega() {
     const ix = await (await fetch(BASE + "/arquivo/indice.json", { cache: "no-store" })).json();
     faltam = ix.selos.filter((l) => !l[14]).map((l) => ({
-      slug: l[0], ano: l[1], data: l[2] || `${l[1]}-99`, titulo: l[3], rhm: l[4], img: l[8],
+      slug: l[0], ano: l[1], data: l[2] || `${l[1]}-99`, titulo: l[3], rhm: l[4], tipo: l[5], img: l[8],
       variante: !!l[18], avulso: !!l[19], destacado: !!l[21],
     }));
   }
 
-  const opcoes = () => ({ variantes: $("f-variantes").checked, avulsos: $("f-avulsos").checked, destacados: $("f-destacados").checked });
-  const entra = (s, o) => (o.variantes || !s.variante) && (o.avulsos || !s.avulso) && (o.destacados || !s.destacado);
+  const opcoes = () => ({ variantes: $("f-variantes").checked, avulsos: $("f-avulsos").checked, destacados: $("f-destacados").checked, emissao: $("f-emissao").value });
+  const entra = (s, o) => (o.variantes || !s.variante) && (o.avulsos || !s.avulso) && (o.destacados || !s.destacado)
+    && (o.emissao === "" || s.tipo === +o.emissao);
 
   function desenhaAnos() {
     const o = opcoes(), por = new Map();
@@ -34,7 +36,7 @@
         <button type="button" class="dec" data-dec="${d}">${d}s</button>
         <div class="anos-dec">${todos.filter((a) => Math.floor(a / 10) * 10 === d).map((a) => {
           const n = por.get(a) || 0;
-          return `<button type="button" class="ano${anos.has(a) ? " on" : ""}" data-ano="${a}" ${n ? "" : "disabled"} title="${n ? n + " faltam" : "nenhum faltando"}"><b>${String(a).slice(2)}</b><small>${n || "✓"}</small></button>`;
+          return `<button type="button" class="ano${anos.has(a) ? " on" : ""}" data-ano="${a}" ${n ? "" : "disabled"} title="${n ? n + (n === 1 ? " faltante" : " faltantes") : "nenhum faltando"}"><b>${String(a).slice(2)}</b><small>${n || "✓"}</small></button>`;
         }).join("")}</div>
       </div>`).join("");
   }
@@ -44,7 +46,7 @@
     const lista = faltam.filter((s) => entra(s, o) && (!anos.size || anos.has(s.ano)))
       .sort((a, b) => a.data.localeCompare(b.data) || (a.rhm || "").localeCompare(b.rhm || "", "pt", { numeric: true }));
     const sel = [...anos].sort((a, b) => a - b);
-    $("resumo").textContent = `${fmt(lista.length)} ${lista.length === 1 ? "selo falta" : "selos faltam"}` +
+    $("resumo").textContent = `${fmt(lista.length)} ${lista.length === 1 ? "selo faltante" : "selos faltantes"}` +
       (sel.length ? ` em ${faixas(sel)}` : " (todos os anos)");
     let html = "", anoAtual = null;
     for (const s of lista) {
@@ -52,7 +54,7 @@
         if (anoAtual !== null) html += "</ul>";
         anoAtual = s.ano;
         const n = lista.filter((x) => x.ano === anoAtual).length;
-        html += `<h2 class="ano-tit">${anoAtual} <span>${n} ${n === 1 ? "falta" : "faltam"}</span></h2><ul class="grade">`;
+        html += `<h2 class="ano-tit">${anoAtual} <span>${n} ${n === 1 ? "faltante" : "faltantes"}</span></h2><ul class="grade">`;
       }
       html += `<li><a class="cartao falta" href="${BASE}/ano/${s.ano}/#${encodeURIComponent(s.slug)}" target="_blank" rel="noopener">
         <span class="img"><img src="${esc(s.img)}" alt="" loading="lazy"></span>
@@ -61,10 +63,11 @@
     }
     if (anoAtual !== null) html += "</ul>";
     $("lista").innerHTML = html || `<p class="vazio">Nenhum selo faltando nesse período.</p>`;
-    $("b-copiar").disabled = !lista.length;
+    const codigos = lista.map((s) => s.rhm).filter(Boolean);
+    $("b-copiar").disabled = !codigos.length;
     $("b-copiar").onclick = async () => {
-      const txt = lista.map((s) => `${s.rhm || "—"}\t${s.ano}\t${s.titulo}`).join("\n");
-      try { await navigator.clipboard.writeText(txt); $("st-copiar").textContent = `Lista de ${fmt(lista.length)} selos copiada.`; }
+      const txt = codigos.join(", ");   // só os códigos RHM: C-120, C-132, C-870
+      try { await navigator.clipboard.writeText(txt); $("st-copiar").textContent = `${fmt(codigos.length)} códigos RHM copiados.`; }
       catch (e) { $("st-copiar").textContent = "Não deu para copiar neste navegador."; }
     };
     try { localStorage.setItem(CHAVE, JSON.stringify(sel)); } catch (e) {}
@@ -112,7 +115,7 @@
     };
     [$("f-de"), $("f-ate")].forEach((i) => i.addEventListener("keydown", (e) => { if (e.key === "Enter") $("b-de-ate").click(); }));
     $("b-limpar").onclick = () => { anos.clear(); ultimo = null; desenhaAnos(); desenha(); };
-    ["f-variantes", "f-avulsos", "f-destacados"].forEach((i) => $(i).addEventListener("change", () => { desenhaAnos(); desenha(); }));
+    ["f-variantes", "f-avulsos", "f-destacados", "f-emissao"].forEach((i) => $(i).addEventListener("change", () => { desenhaAnos(); desenha(); }));
   }
 
   let iniciado = false;

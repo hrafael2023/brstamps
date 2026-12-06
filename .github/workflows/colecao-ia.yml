@@ -18,12 +18,17 @@ on:
         required: true
         type: string
       modo:
-        description: "filtros (montar a coleção) ou textos (sugerir título, descrição e texto)"
+        description: "filtros (montar a coleção), textos (sugerir título, descrição e texto, em PT e EN) ou traduzir (passar os textos para o inglês)"
         required: false
         default: filtros
         type: string
       selos:
         description: Slugs dos selos escolhidos, separados por vírgula (modo textos)
+        required: false
+        default: ""
+        type: string
+      textos:
+        description: 'JSON {"titulo","descricao","texto"} em português (modo traduzir)'
         required: false
         default: ""
         type: string
@@ -66,7 +71,8 @@ jobs:
           REF: ${{ inputs.ref }}
           MODO: ${{ inputs.modo }}
           SELOS: ${{ inputs.selos }}
-        run: python3 tools/gerar_colecao.py --pedido "$PEDIDO" --ref "$REF" --modo "$MODO" --selos "$SELOS" --saida /tmp/res
+          TEXTOS: ${{ inputs.textos }}
+        run: python3 tools/gerar_colecao.py --pedido "$PEDIDO" --ref "$REF" --modo "$MODO" --selos "$SELOS" --textos "$TEXTOS" --saida /tmp/res
 
       - name: Gravar o resultado
         env:

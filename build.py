@@ -1215,7 +1215,7 @@ def config_admin():
 
 
 def menu_admin(atual):
-    itens = [("Coleções", "/admin/"), ("Cores", "/admin/cores/"), ("Faltam", "/admin/faltam/")]
+    itens = [("Coleções", "/admin/"), ("Cores", "/admin/cores/"), ("Faltantes", "/admin/faltam/")]
     cur = ' aria-current="page"'
     links = "".join(f'<a href="{BASE}{h}"{cur if n == atual else ""}>{n}</a>' for n, h in itens)
     return f'<nav class="menu-admin">{links}</nav>'
@@ -1328,6 +1328,16 @@ def pagina_admin(css, js):
     </section>
 
     <section class="bloco">
+      <h2>Em inglês (/en/)</h2>
+      <label>Título<input id="c-titulo-en"></label>
+      <label>Descrição (uma frase)<input id="c-descricao-en"></label>
+      <label>Texto de abertura (Markdown)<textarea id="c-texto-en" rows="5"></textarea></label>
+      <div class="btns"><button class="btn claro" id="b-traduzir"><span id="b-traduzir-txt">Traduzir para inglês</span></button></div>
+      <p class="dica">Se ficar vazio, a tradução é feita automaticamente ao publicar.</p>
+      <div class="status" id="st-traduzir"></div>
+    </section>
+
+    <section class="bloco">
       <div class="btns"><button class="btn" id="b-publicar">Publicar coleção</button><button class="btn perigo" id="b-deletar" hidden>Deletar coleção</button></div>
       <div class="status" id="st-salvar"></div>
     </section>
@@ -1355,16 +1365,26 @@ def pagina_admin(css, js):
 
 def pagina_admin_faltam(css, js):
     """Selos que ainda faltam na coleção, com filtro de anos de seleção múltipla (só para o admin)."""
-    return cabeca_admin("Selos que Faltam", css, js) + config_admin() + f"""
+    return cabeca_admin("Selos Faltantes", css, js) + config_admin() + f"""
 <div class="app" id="app" hidden>
   <aside class="painel">
-    <header>{menu_admin("Faltam")}</header>
+    <header>{menu_admin("Faltantes")}</header>
     <section class="bloco">
       <h2>Anos</h2>
       <p class="dica">Clique nos anos para marcar ou desmarcar. Com <b>Shift</b>, marca o intervalo desde o último ano clicado. O nome da década marca a década inteira. Sem nenhum ano marcado, aparecem todos.</p>
       <div class="linha"><label>De<input id="f-de" type="number" min="1900" max="2000" placeholder="1950"></label><label>Até<input id="f-ate" type="number" min="1900" max="2000" placeholder="1955"></label></div>
       <div class="btns"><button class="btn claro" id="b-de-ate">Marcar período</button><button class="btn claro" id="b-limpar">Limpar anos</button></div>
       <div id="anos" class="anos"></div>
+    </section>
+    <section class="bloco">
+      <h2>Emissão</h2>
+      <select id="f-emissao">
+        <option value="">Todas</option>
+        <option value="0">Comemorativos</option>
+        <option value="1">Aéreos</option>
+        <option value="2">Semipostais</option>
+        <option value="3">Taxa postal</option>
+      </select>
     </section>
     <section class="bloco">
       <h2>Incluir também</h2>
@@ -1374,6 +1394,7 @@ def pagina_admin_faltam(css, js):
     </section>
     <section class="bloco">
       <div class="btns"><button class="btn" id="b-copiar" disabled>Copiar lista</button></div>
+      <p class="dica">Copia só os códigos RHM, separados por vírgula: C-120, C-132, C-870.</p>
       <div class="status" id="st-copiar"></div>
     </section>
     <footer class="rodape-admin"><p class="versao-admin" title="Versão publicada (commit {VERSAO_COMPLETA})">Versão {VERSAO}</p></footer>
