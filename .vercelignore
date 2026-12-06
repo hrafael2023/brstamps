@@ -1,0 +1,5 @@
+# o Vercel gera o site a partir do código (build.py); dist/ e caches locais não sobem
+dist/
+__pycache__/
+tools/.venv/
+.DS_Store

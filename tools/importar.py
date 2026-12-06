@@ -22,6 +22,7 @@ import re
 import sys
 from pathlib import Path
 
+from datetime import datetime
 from PIL import Image, ImageOps
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -30,6 +31,7 @@ TAMANHOS = RAIZ / "data" / "tamanhos.json"     # {RHM: "21 x 26"} medidas à mã
 LOSANGOS = RAIZ / "data" / "losangos.json"     # {RHM: lado em mm} selos em losango
 TITULOS = RAIZ / "data" / "titulos_pt.json"   # {título no Colnect: título em português}
 IMG = RAIZ / "public" / "img"
+ENTRADAS = RAIZ / "data" / "entradas.json"   # {slug: data (unix) em que a 1ª foto entrou}: "Últimos selos" da home
 COLECAO_PADRAO = Path.home() / "Downloads" / "colecao-selos"
 
 EMISSOES = {"Comemorativa": "comemorativo", "Correio Aéreo": "aereo",
@@ -433,6 +435,14 @@ def main():
     DADOS.parent.mkdir(parents=True, exist_ok=True)
     DADOS.write_text(json.dumps(saida, ensure_ascii=False, separators=(",", ":")),
                      encoding="utf-8")
+    # data de entrada das fotos novas (o servidor do site não tem o histórico completo do git)
+    entradas = json.loads(ENTRADAS.read_text(encoding="utf-8")) if ENTRADAS.exists() else {}
+    agora = int(datetime.now().timestamp())
+    novos = [i["slug"] for i in saida if "meu" in i and i["slug"] not in entradas]
+    if novos:
+        entradas.update({s: agora for s in novos})
+        ENTRADAS.write_text(json.dumps(entradas, ensure_ascii=False, indent=0, sort_keys=True), encoding="utf-8")
+        print(f"  {len(novos)} foto(s) nova(s) registrada(s) em data/entradas.json")
     n_meu = sum(1 for i in saida if "meu" in i)
     fontes = {f: sum(i["mm_fonte"] == f for i in saida) for f in ("manual", "scan", "catalogo", "estimado")}
     print(f"Tamanhos: {fontes['catalogo']} do catálogo, {fontes['scan']} do scan, "

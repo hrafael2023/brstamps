@@ -130,23 +130,13 @@ e abrir http://localhost:8000.
 
 Depois é só fazer commit e push; a hospedagem gera o site de novo.
 
-## Publicação atual: GitHub Pages
+## Publicação: Vercel
 
-**https://hrafael2023.github.io/brstamps/**
+**https://brstamps.org**
 
-A cada push na `main`, o workflow `.github/workflows/pages.yml` gera o site
-(com `BASE_PATH=/brstamps`, porque o Pages serve o site numa subpasta) e publica.
-Acompanhe em *Actions* no GitHub.
-
-## Hospedagem definitiva (fora do GitHub)
-
-Qualquer serviço de site estático serve. Configuração para **Cloudflare Pages**
-(recomendado: CDN global, banda ilimitada, domínio próprio gratuito) ou Netlify:
-
-| Campo | Valor |
-|---|---|
-| Comando de build | `python3 build.py` |
-| Pasta de saída | `dist` |
-| Variável de ambiente | `SITE_URL=https://seudominio.com.br` (sem `BASE_PATH`) |
-
-`SITE_URL` ativa o link canônico, o `sitemap.xml` e o `robots.txt`.
+A cada push na `main`, o Vercel gera o site (`vercel.json`: `python3 build.py`
+com `SITE_URL=https://brstamps.org`, na raiz do domínio) e publica. O branch
+`admin-resultados` (respostas da IA do admin) não gera publicação.
+O Vercel clona só os últimos commits; por isso as datas de entrada das fotos
+("Últimos selos" da home) ficam em `data/entradas.json`, atualizado pelo
+`tools/importar.py`.

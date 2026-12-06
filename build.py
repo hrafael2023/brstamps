@@ -105,7 +105,7 @@ def troca_n(vals):
 
 def _versao():
     """Commit (curto) e data/hora de Brasília da publicação, para o rodapé."""
-    sha = os.environ.get("GITHUB_SHA", "")
+    sha = os.environ.get("VERCEL_GIT_COMMIT_SHA") or os.environ.get("GITHUB_SHA", "")
     if not sha:
         try:
             sha = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True,
@@ -655,13 +655,17 @@ def pagina_ano(ano, selos, anos, css, js):
 
 def ultimos_adicionados(selos, n=4):
     """Os n selos do acervo que entraram por último: data do commit que trouxe a 1ª foto
-    (public/img/m/<slug>.*.webp). Foto refeita (girada, trocada) não conta como nova."""
+    (public/img/m/<slug>.*.webp). Foto refeita (girada, trocada) não conta como nova.
+    As datas ficam em data/entradas.json (o Vercel clona só os últimos 10 commits); o git completo,
+    quando existe, completa o que faltar."""
+    arq = RAIZ / "data" / "entradas.json"
+    quando = json.loads(arq.read_text(encoding="utf-8")) if arq.exists() else {}
     try:
         log = subprocess.run(["git", "log", "--reverse", "--diff-filter=A", "--name-only", "--format=@%ct",
                               "--", "public/img/m"], capture_output=True, text=True, cwd=RAIZ, timeout=60).stdout
     except Exception:
-        return []
-    quando, ts = {}, 0
+        log = ""
+    ts = 0
     for linha in log.splitlines():
         if linha.startswith("@"):
             ts = int(linha[1:])
