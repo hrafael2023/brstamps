@@ -372,7 +372,8 @@ def og_imagem(chave, selos, fundo="#f3f4f1", marca=False):
             fotos.append((RAIZ / "public" / src[str(max(int(w) for w in src))], s["mm"][0], s["mm"][1]))
     if not fotos and not marca:
         return ""
-    assinatura = repr((fotos, fundo, marca)) + (RAIZ / "tools" / "og.py").read_text(encoding="utf-8")
+    assinatura = (repr(([(str(p.relative_to(RAIZ)), w, h) for p, w, h in fotos], fundo, marca))
+                  + (RAIZ / "tools" / "og.py").read_text(encoding="utf-8"))
     nome = f"{chave}.{hashlib.md5(assinatura.encode()).hexdigest()[:8]}.jpg"
     if nome not in OG_IMAGENS:
         arq = DIST / "og" / nome
