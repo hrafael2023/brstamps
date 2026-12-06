@@ -2,7 +2,11 @@
 // Página de ano = Arquivo com o filtro Ano fixo (vem em .filtros[data-ano]). Mudar o Ano navega:
 // um ano -> /ano/AAAA/ ; "Todos" (ou ×) -> /arquivo/, levando os outros filtros. Sem dependências.
 (() => {
-  const BASE = document.body.dataset.base || "";
+  const BASE = document.body.dataset.base || "";   // já com /en no site em inglês
+  const EN = document.documentElement.lang === "en", LOC = EN ? "en-US" : "pt-BR";
+  // nomes das seções no endereço: /ano/ e /arquivo/ (português) ou /year/ e /archive/ (inglês)
+  const R_ANO = document.body.dataset.rAno || "ano", R_ARQ = document.body.dataset.rArquivo || "arquivo";
+  const TODOS = EN ? "All" : "Todos", TODAS = EN ? "All" : "Todas";
   const $ = (id) => document.getElementById(id);
   const ANO_FIXO = (document.querySelector(".filtros") || {}).dataset?.ano || "";
   // link antigo do Arquivo com ?ano=AAAA: vai para a página do ano, com os outros filtros
@@ -10,7 +14,7 @@
     const p0 = new URLSearchParams(location.search);
     if (p0.get("ano")) {
       const a = p0.get("ano"); p0.delete("ano"); p0.delete("p");
-      location.replace(`${BASE}/ano/${a}/${p0.toString() ? "?" + p0 : ""}${location.hash}`);
+      location.replace(`${BASE}/${R_ANO}/${a}/${p0.toString() ? "?" + p0 : ""}${location.hash}`);
       return;
     }
   }
@@ -23,7 +27,8 @@
   const soColecao = $("chave-colecao");
   const colecaoLigada = () => !!soColecao && soColecao.getAttribute("aria-checked") === "true";
   const POR_PAGINA = 100;
-  const EMISSOES = ["Comemorativos", "Aéreos", "Semipostais", "Taxa postal"];   // opções do filtro Emissão (mesma ordem)
+  const EMISSOES = EN ? ["Commemoratives", "Airmail", "Semi-postals", "Postal tax"]
+    : ["Comemorativos", "Aéreos", "Semipostais", "Taxa postal"];   // opções do filtro Emissão (mesma ordem)
 
   // sem acento, minúsculo
   const norm = (t) => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -44,9 +49,9 @@
   };
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-  let selos = [], resultado = [], pagina = 1, REF = 55, OCUPA = 0.84;
+  let selos = [], resultado = [], pagina = 1, REF = 55, OCUPA = 0.84, FORMATOS = ["Selos", "Blocos"];
 
-  fetch(BASE + "/arquivo/indice.json")
+  fetch(`${BASE}/${R_ARQ}/indice.json`)
     .then((r) => r.json())
     .then((ix) => {
       REF = ix.ref; OCUPA = ix.ocupa;
@@ -64,16 +69,17 @@
       });
       // opções completas antes de ler o endereço (o valor da URL precisa existir no <select>)
       poeOpcoes(campos.tema, ix.temas);
-      poeOpcoes(campos.impressao, ix.impressoes, "Todas");
+      poeOpcoes(campos.impressao, ix.impressoes, TODAS);
+      FORMATOS = ix.formatos;
       poeOpcoes(campos.formato, ix.formatos);
-      if (campos.emissao) poeOpcoes(campos.emissao, EMISSOES, "Todas");
+      if (campos.emissao) poeOpcoes(campos.emissao, EMISSOES, TODAS);
       poeOpcoes(campos.designer, ix.desenhistas);
       lerEndereco();
       aplica("inicio");
       if (window.brstampsAbreFicha) window.brstampsAbreFicha();   // link com #selo: abre a ficha
       if (location.search) rolaParaBusca();   // chegou com busca/filtro (ex.: busca da home)
     })
-    .catch(() => { if ($("titulo-busca")) $("titulo-busca").textContent = "Não foi possível carregar a busca."; });
+    .catch(() => { if ($("titulo-busca")) $("titulo-busca").textContent = EN ? "The search could not be loaded." : "Não foi possível carregar a busca."; });
 
   // ---- estado no endereço (?q=&ordem=&ano=&cor=&tema=&impressao=&designer=&formato=&emissao=)
   function lerEndereco() {
@@ -117,7 +123,7 @@
   function irParaAno(ano) {
     if (ano === ANO_FIXO) return;
     const f = consulta().toString();
-    location.href = (ano ? `${BASE}/ano/${ano}/` : `${BASE}/arquivo/`) + (f ? "?" + f : "");
+    location.href = (ano ? `${BASE}/${R_ANO}/${ano}/` : `${BASE}/${R_ARQ}/`) + (f ? "?" + f : "");
   }
 
   // ---- filtro e ordem
@@ -158,13 +164,36 @@
   const temFiltro = () => ["formato", "emissao", "cor", "impressao", "tema", "designer", "q"].some((k) => campos[k] && campos[k].value.trim())
     || colecaoLigada();
   // n = nº de resultados, que abre a frase: "20 blocos azuis impressos em offset na coleção"
-  function frase(n) {
+  // inglês: "20 blue commemorative stamps printed in offset from 1973 on the theme Football, by Ziraldo, in the collection"
+  const ADJ_EN = { Commemoratives: "commemorative", Airmail: "airmail", "Semi-postals": "semi-postal", "Postal tax": "postal tax" };
+  function fraseEn(n) {
     const v = (k) => (campos[k] ? campos[k].value.trim() : "");
     const formato = v("formato"), emissao = v("emissao"), cor = v("cor"), imp = v("impressao"), tema = v("tema"), des = v("designer");
     const q = v("q"), ano = ANO_FIXO, colecao = colecaoLigada();
-    const nTxt = n.toLocaleString("pt-BR");
+    const nTxt = n.toLocaleString(LOC);
+    if (!temFiltro()) return ANO_FIXO ? `${nTxt} ${n === 1 ? "stamp issued" : "stamps issued"} in ${ANO_FIXO}` : `All ${nTxt} stamps`;
+    const bloco = formato === FORMATOS[1], plural = n !== 1;
+    const nome = bloco ? (plural ? "souvenir sheets" : "souvenir sheet") : (plural ? "stamps" : "stamp");
+    const adj = [cor && cor.toLowerCase(), emissao && ADJ_EN[emissao]].filter(Boolean).join(" ");
+    let t = (n === 0 ? "No" : nTxt) + (adj ? " " + adj : "") + " " + nome;
+    if (imp) t += /emboss|relief/i.test(imp) ? ` with ${imp.toLowerCase()}` : ` printed in ${imp.toLowerCase()}`;
+    if (ano) t += ` from ${ano}`;
+    if (tema) t += ` on the theme ${tema}`;
+    const virgula = !!(des && (ano || tema));
+    if (des) t += `${virgula ? "," : ""} by ${des}`;
+    if (colecao) t += (tema || virgula ? ", in the collection" : " in the collection");
+    const qt = q && q.trim().replace(/^["“”]([^"“”]*)["“”]$/, "$1");
+    if (q) t += `${tema || des || colecao ? "," : ""} matching “${qt}”`;
+    return t;
+  }
+  function frase(n) {
+    if (EN) return fraseEn(n);
+    const v = (k) => (campos[k] ? campos[k].value.trim() : "");
+    const formato = v("formato"), emissao = v("emissao"), cor = v("cor"), imp = v("impressao"), tema = v("tema"), des = v("designer");
+    const q = v("q"), ano = ANO_FIXO, colecao = colecaoLigada();
+    const nTxt = n.toLocaleString(LOC);
     if (!temFiltro()) return ANO_FIXO ? `${nTxt} ${n === 1 ? "selo emitido" : "selos emitidos"} em ${ANO_FIXO}` : `Todos os ${nTxt} selos`;
-    const fem = false, bloco = formato === "Blocos", plural = n > 1;   // selo e bloco: masculinos
+    const fem = false, bloco = formato === FORMATOS[1], plural = n > 1;   // selo e bloco: masculinos
     const forma = (f) => f[(plural ? 2 : 0) + (fem ? 1 : 0)];
     let t = n === 0 ? (bloco ? "Nenhum bloco" : "Nenhum selo")
       : `${nTxt} ${bloco ? (plural ? "blocos" : "bloco") : (plural ? "selos" : "selo")}`;
@@ -195,7 +224,7 @@
   // preenche um <select> de filtro mantendo o valor escolhido (mesmo que ele não esteja mais na lista)
   // anos com todos os selos na coleção (selo "Ano completo"): vêm do build no <select id="f-ano">
   const COMPLETOS = new Set(((campos.ano && campos.ano.dataset.completos) || "").split(",").filter(Boolean));
-  function poeOpcoes(sel, valores, rotuloVazio = "Todos", texto = (v) => v) {
+  function poeOpcoes(sel, valores, rotuloVazio = TODOS, texto = (v) => v) {
     const atual = sel.value;
     const lista = [...valores];
     if (atual && !lista.includes(atual)) lista.unshift(atual);
@@ -216,18 +245,18 @@
       if (passa(s, "formato")) fmts.add(s.formato);
       if (passa(s, "emissao")) emis.add(EMISSOES[s.tipo]);
     }
-    poeOpcoes(campos.ano, [...anos].sort((a, b) => a - b).map(String), "Todos", (v) => (COMPLETOS.has(v) ? v + " ✓" : v));
+    poeOpcoes(campos.ano, [...anos].sort((a, b) => a - b).map(String), TODOS, (v) => (COMPLETOS.has(v) ? v + " ✓" : v));
     if (campos.cor) {
       const atualCor = campos.cor.value;
       for (const o of campos.cor.options) if (o.value) o.disabled = !cores.has(o.value) && o.value !== atualCor;
       campos.cor.dispatchEvent(new Event("opcoes"));   // o combo de círculos se redesenha
     }
-    const ordena = (xs) => [...xs].sort((a, b) => a.localeCompare(b, "pt"));
+    const ordena = (xs) => [...xs].sort((a, b) => a.localeCompare(b, EN ? "en" : "pt"));
     poeOpcoes(campos.tema, ordena(temas));
-    poeOpcoes(campos.impressao, ordena(imps), "Todas");
+    poeOpcoes(campos.impressao, ordena(imps), TODAS);
     poeOpcoes(campos.designer, ordena(des));
-    poeOpcoes(campos.formato, ["Selos", "Blocos"].filter((x) => fmts.has(x)));
-    if (campos.emissao) poeOpcoes(campos.emissao, EMISSOES.filter((x) => emis.has(x)), "Todas");
+    poeOpcoes(campos.formato, FORMATOS.filter((x) => fmts.has(x)));
+    if (campos.emissao) poeOpcoes(campos.emissao, EMISSOES.filter((x) => emis.has(x)), TODAS);
   }
 
   // um trecho entre aspas vira um teste exato: código RHM inteiro ou palavra/frase inteira
@@ -302,7 +331,7 @@
     atualizaOpcoes(passa);
 
     const ordem = campos.ordem.value;
-    if (ordem === "alfa") resultado.sort((a, b) => a.titulo.localeCompare(b.titulo, "pt"));
+    if (ordem === "alfa") resultado.sort((a, b) => a.titulo.localeCompare(b.titulo, EN ? "en" : "pt"));
     else {
       resultado.sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : a.rhm.localeCompare(b.rhm, "pt", { numeric: true })));
       if (ordem === "recente") resultado.reverse();
@@ -319,7 +348,7 @@
     const rw = (s.mm[0] * k * 100).toFixed(2), rh = (s.mm[1] * k * 100).toFixed(2);
     const srcset = s.srcset ? ` srcset="${s.srcset}" sizes="(min-width: 1100px) 240px, (min-width: 800px) 24vw, 36vw"` : "";
     const autor = s.desenhistas.join(", ");
-    return `<li><a class="selo ${s.meu ? "tem" : "falta"}" href="${BASE}/ano/${s.ano}/#${s.slug}" data-slug="${s.slug}" aria-haspopup="dialog">
+    return `<li><a class="selo ${s.meu ? "tem" : "falta"}" href="${BASE}/${R_ANO}/${s.ano}/#${s.slug}" data-slug="${s.slug}" aria-haspopup="dialog">
   <span class="selo-img" style="--rw:${rw}%;--rh:${rh}%"><img src="${s.img}"${srcset} width="${s.w}" height="${s.h}" alt="${esc(s.titulo)}" loading="lazy" decoding="async"></span>
   <span class="selo-info">
     <span class="selo-meta"><span class="selo-rhm">${s.rhm ? "RHM " + esc(s.rhm) : "—"}</span><span class="selo-tipo">${s.ano}</span></span>
@@ -341,12 +370,12 @@
       const raio = innerWidth <= 560 ? 1 : 2;   // no celular, menos números para caber numa linha
       for (let i = pagina - raio; i <= pagina + raio; i++) if (i > 1 && i < nPag) nums.add(i);
       const ordem = [...nums].sort((a, b) => a - b);
-      let html = `<button type="button" data-p="${pagina - 1}"${pagina === 1 ? " disabled" : ""} aria-label="Página anterior">←<span class="pag-txt"> anterior</span></button>`;
+      let html = `<button type="button" data-p="${pagina - 1}"${pagina === 1 ? " disabled" : ""} aria-label="${EN ? "Previous page" : "Página anterior"}">←<span class="pag-txt"> ${EN ? "previous" : "anterior"}</span></button>`;
       ordem.forEach((n, i) => {
         if (i && n - ordem[i - 1] > 1) html += `<span class="paginas-reticencias">…</span>`;
         html += `<button type="button" data-p="${n}"${n === pagina ? ' aria-current="page"' : ""}>${n}</button>`;
       });
-      html += `<button type="button" data-p="${pagina + 1}"${pagina === nPag ? " disabled" : ""} aria-label="Próxima página"><span class="pag-txt">próxima </span>→</button>`;
+      html += `<button type="button" data-p="${pagina + 1}"${pagina === nPag ? " disabled" : ""} aria-label="${EN ? "Next page" : "Próxima página"}"><span class="pag-txt">${EN ? "next" : "próxima"} </span>→</button>`;
       paginas.innerHTML = html;
     }
     gravaEndereco();
@@ -373,7 +402,7 @@
   });
   limpar.addEventListener("click", () => {
     // página de ano: limpar tudo inclusive o ano = ir para o Arquivo sem filtros
-    if (ANO_FIXO) { location.href = `${BASE}/arquivo/`; return; }
+    if (ANO_FIXO) { location.href = `${BASE}/${R_ARQ}/`; return; }
     for (const [k, el] of Object.entries(campos)) if (k !== "ano") el.value = k === "ordem" ? "antigo" : "";
     if (soColecao) soColecao.setAttribute("aria-checked", "false");
     aplica();
@@ -385,7 +414,7 @@
     ev.preventDefault();
     const termo = topo.q.value.trim();
     if (ANO_FIXO) {   // página de ano: o ano também é filtro -> vai para o Arquivo
-      location.href = `${BASE}/arquivo/${termo ? "?q=" + encodeURIComponent(termo) : ""}`;
+      location.href = `${BASE}/${R_ARQ}/${termo ? "?q=" + encodeURIComponent(termo) : ""}`;
       return;
     }
     for (const [k, el] of Object.entries(campos)) if (k !== "ordem" && k !== "ano") el.value = "";

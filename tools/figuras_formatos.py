@@ -1,9 +1,12 @@
 """Gera os gráficos e esquemas (SVG) do texto "Os formatos dos selos brasileiros"
 a partir de data/selos.json. Rodar depois do importar.py, quando os dados mudarem:
 
-    python3 tools/figuras_formatos.py
+    python3 tools/figuras_formatos.py          # português e inglês
+    python3 tools/figuras_formatos.py --pt     # só português
+    python3 tools/figuras_formatos.py --en     # só inglês
 
-Saída: conteudo/textos/figuras/formatos-*.svg (entram no texto com {{figura nome}}).
+Saída: conteudo/textos/figuras/formatos-*.svg (entram no texto com {{figura nome}});
+a versão em inglês vai para conteudo/textos/figuras/en/ (usada nas páginas /en/).
 Base: selos individuais publicados, sem variantes; tamanho do catálogo (sem as pontas
 do picote) ou, sem ele, a medida do scan menos 1,7 mm; selos sem medida ficam de fora.
 """
@@ -15,6 +18,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
+ARGS = sys.argv[1:]
 sys.argv = sys.argv[:1]
 import build as B  # noqa: E402
 
@@ -25,10 +29,25 @@ CORES = {(41, 29): "#0e6b4f", (44, 26): "#c58b2c", (40, 30): "#3d6fa6", (38, 38)
 COR_ORI = {"Horizontal": "#0e6b4f", "Vertical": "#3d6fa6", "Quadrado": "#c58b2c"}
 INK, MUTED, LINE = "var(--ink)", "var(--muted)", "var(--line)"
 FONTE = 0.85          # tamanho das letras dos gráficos (1 = o definido em cada figura)
+EN = False            # True enquanto gera a versão em inglês
+
+
+def L(pt, en):
+    """Texto no idioma da figura sendo gerada."""
+    return en if EN else pt
+
+
+def dec(t):
+    """Vírgula decimal em português, ponto em inglês."""
+    return t if EN else t.replace(".", ",")
+
+
+def num(v):
+    return f"{v:,}" if EN else str(v)
 
 
 def cm(x):
-    return f"{x / 10:.1f}".replace(".", ",")
+    return dec(f"{x / 10:.1f}")
 
 
 def nome(f):
@@ -95,10 +114,11 @@ def fig_principais(sel, cont):
         p.append(selo(x, base_y - h, w, h, CORES[f]))
         cx = x + w / 2
         p.append(txt(cx, base_y + 34, nome(f), 18, INK, "middle", 700))
-        p.append(txt(cx, base_y + 58, f"{cont[f]} selos", 15, MUTED, "middle"))
-        p.append(txt(cx, base_y + 80, f"{cont[f] / total:.0%}".replace(".", ","), 15, MUTED, "middle"))
+        p.append(txt(cx, base_y + 58, f"{num(cont[f])} {L('selos', 'stamps')}", 15, MUTED, "middle"))
+        p.append(txt(cx, base_y + 80, dec(f"{cont[f] / total:.0%}"), 15, MUTED, "middle"))
         x += lw + gap
-    return svg(W, H, "".join(p), "Os quatro formatos mais comuns, na mesma escala")
+    return svg(W, H, "".join(p), L("Os quatro formatos mais comuns, na mesma escala",
+                                         "The four most common formats, at the same scale"))
 
 
 def fig_ranking(sel, cont):
@@ -112,13 +132,13 @@ def fig_ranking(sel, cont):
     p = []
     for i, (f, v) in enumerate(top + [("outros", resto)]):
         y = 10 + i * lh
-        rot = nome(f) if f != "outros" else f"outros {n_resto}"
+        rot = nome(f) if f != "outros" else L(f"outros {n_resto}", f"{n_resto} others")
         cor = CORES.get(f, CORES[None]) if f != "outros" else CORES[None]
         p.append(txt(x0 - 12, y + 21, rot, 15, INK if f != "outros" else MUTED, "end"))
         w = (xmax - x0) * v / mx if f != "outros" else (xmax - x0) * min(v, mx) / mx
         p.append(f'<rect x="{x0}" y="{y + 6}" width="{max(w, 2):.1f}" height="{lh - 12}" fill="{cor}"/>')
-        p.append(txt(x0 + w + 8, y + 21, str(v), 15, INK, "start", 700 if i < 4 else 400))
-    return svg(W, H, "".join(p), "Os 12 formatos com mais selos")
+        p.append(txt(x0 + w + 8, y + 21, num(v), 15, INK, "start", 700 if i < 4 else 400))
+    return svg(W, H, "".join(p), L("Os 12 formatos com mais selos", "The 12 formats with the most stamps"))
 
 
 def fig_por_ano(sel):
@@ -153,10 +173,10 @@ def fig_por_ano(sel):
     lx = x0
     for f in ordem:
         p.append(f'<rect x="{lx}" y="12" width="14" height="14" fill="{CORES[f]}"/>')
-        rot = nome(f)[:-3] if f else "outros"
+        rot = nome(f)[:-3] if f else L("outros", "other")
         p.append(txt(lx + 20, 24, rot, 13))
         lx += 20 + len(rot) * 8.6 + 16
-    return svg(W, H, "".join(p), "Selos por ano, separados pelo formato")
+    return svg(W, H, "".join(p), L("Selos por ano, separados pelo formato", "Stamps per year, by format"))
 
 
 def fig_decadas(sel):
@@ -180,8 +200,8 @@ def fig_decadas(sel):
         p.append(selo(cx - w / 2, 110 - h, w, h, CORES.get(f, CORES[None]), 1.3))
         p.append(txt(cx, 136, f"{d}" if d < 2000 else "2000", 14, INK, "middle", 700))
         p.append(txt(cx, 156, f"{cm(f[0])}×{cm(f[1])}", 12, MUTED, "middle"))
-        p.append(txt(cx, 174, f"{v / len(xs):.0%}".replace(".", ","), 12, MUTED, "middle"))
-    return svg(W, H, "".join(p), "O formato mais comum de cada década")
+        p.append(txt(cx, 174, dec(f"{v / len(xs):.0%}"), 12, MUTED, "middle"))
+    return svg(W, H, "".join(p), L("O formato mais comum de cada década", "The most common format of each decade"))
 
 
 def fig_orientacao(sel):
@@ -193,7 +213,8 @@ def fig_orientacao(sel):
     lx = x0
     for o in ("Horizontal", "Vertical", "Quadrado"):
         p.append(f'<rect x="{lx}" y="8" width="14" height="14" fill="{COR_ORI[o]}"/>')
-        p.append(txt(lx + 20, 20, o if o != "Quadrado" else "Quadrado e losango", 13))
+        rot = {"Horizontal": "Horizontal", "Vertical": "Vertical", "Quadrado": L("Quadrado e losango", "Square and diamond")}[o]
+        p.append(txt(lx + 20, 20, rot, 13))
         lx += 175
     for i, d in enumerate(decs):
         xs = [x for x in sel if d <= x["ano"] < d + 10]
@@ -205,20 +226,21 @@ def fig_orientacao(sel):
             w = (x1 - x0) * c[o] / len(xs)
             p.append(f'<rect x="{x:.1f}" y="{y + 6}" width="{w:.1f}" height="{lh - 10}" fill="{COR_ORI[o]}"/>')
             if w > 44:
-                p.append(txt(x + w / 2, y + 24, f"{c[o] / len(xs):.0%}".replace(".", ","), 13, "#fff", "middle", 700))
+                p.append(txt(x + w / 2, y + 24, dec(f"{c[o] / len(xs):.0%}"), 13, "#fff", "middle", 700))
             x += w
-    return svg(W, H, "".join(p), "Selos horizontais, verticais e quadrados por década")
+    return svg(W, H, "".join(p), L("Selos horizontais, verticais e quadrados por década",
+                                         "Horizontal, vertical and square stamps by decade"))
 
 
 def fig_extremos():
     k = 1.95
     itens = [  # (medida, rótulo, ano, w, h, cor, losango)
-        ("1,8 × 1,8", "menor", "taxa postal", 18, 18, "#b0514a", False),
-        ("4,1 × 2,9", "mais comum", "", 41, 29, "#0e6b4f", False),
-        ("3,0 de lado", "losango", "anos 1940", 30, 30, "#c58b2c", True),
-        ("7,0 × 3,5", "mais largo", "1947", 70, 35, "#3d6fa6", False),
-        ("5,6 × 4,8", "maior área", "1974", 56, 48, "#3d6fa6", False),
-        ("2,9 × 9,4", "mais comprido", "1960", 29, 94, "#3d6fa6", False),
+        (dec("1.8 × 1.8"), L("menor", "smallest"), L("taxa postal", "postal tax"), 18, 18, "#b0514a", False),
+        (dec("4.1 × 2.9"), L("mais comum", "most common"), "", 41, 29, "#0e6b4f", False),
+        (L("3,0 de lado", "3.0 per side"), L("losango", "diamond"), L("anos 1940", "1940s"), 30, 30, "#c58b2c", True),
+        (dec("7.0 × 3.5"), L("mais largo", "widest"), "1947", 70, 35, "#3d6fa6", False),
+        (dec("5.6 × 4.8"), L("maior área", "largest area"), "1974", 56, 48, "#3d6fa6", False),
+        (dec("2.9 × 9.4"), L("mais comprido", "longest"), "1960", 29, 94, "#3d6fa6", False),
     ]
     W, H = 720, 290
     base_y = 200
@@ -238,11 +260,13 @@ def fig_extremos():
         if ano:
             p.append(txt(cx, base_y + 68, ano, 13, MUTED, "middle"))
         x += lw + gap
-    return svg(W, H, "".join(p), "Os extremos: o menor, o maior e o mais comprido")
+    return svg(W, H, "".join(p), L("Os extremos: o menor, o maior e o mais comprido",
+                                         "The extremes: the smallest, the largest and the longest"))
 
 
 def fig_proporcoes(sel):
-    grupos = [("1 : 1", 1.0, "quadrado"), ("1 : 1,3", 4 / 3, "4,0 × 3,0"), ("1 : 1,4", 41 / 29, "4,1 × 2,9"), ("1 : 1,7", 44 / 26, "4,4 × 2,6")]
+    grupos = [("1 : 1", 1.0, L("quadrado", "square")), (dec("1 : 1.3"), 4 / 3, dec("4.0 × 3.0")),
+              (dec("1 : 1.4"), 41 / 29, dec("4.1 × 2.9")), (dec("1 : 1.7"), 44 / 26, dec("4.4 × 2.6"))]
     c = collections.Counter(round(x["f"][0] / x["f"][1], 1) for x in sel)
     alvo = {1.0: c[1.0], 4 / 3: c[1.3], 41 / 29: c[1.4], 44 / 26: c[1.7]}
     W, H, hh = 720, 210, 80
@@ -253,16 +277,13 @@ def fig_proporcoes(sel):
         cx = col * i + col / 2
         p.append(f'<rect x="{cx - w / 2:.1f}" y="20" width="{w:.1f}" height="{hh}" fill="none" stroke="{INK}" stroke-width="2"/>')
         p.append(txt(cx, 130, rot, 18, INK, "middle", 700))
-        p.append(txt(cx, 152, f"ex.: {ex}", 13, MUTED, "middle"))
-        p.append(txt(cx, 172, f"{alvo[r]} selos", 13, MUTED, "middle"))
-    return svg(W, H, "".join(p), "As proporções mais usadas")
+        p.append(txt(cx, 152, f"{L('ex.:', 'e.g.')} {ex}", 13, MUTED, "middle"))
+        p.append(txt(cx, 172, f"{num(alvo[r])} {L('selos', 'stamps')}", 13, MUTED, "middle"))
+    return svg(W, H, "".join(p), L("As proporções mais usadas", "The most used proportions"))
 
 
-def main():
-    sel = base()
-    cont = collections.Counter(x["f"] for x in sel)
-    SAIDA.mkdir(parents=True, exist_ok=True)
-    figs = {
+def figuras(sel, cont):
+    return {
         "formatos-principais": fig_principais(sel, cont),
         "formatos-ranking": fig_ranking(sel, cont),
         "formatos-por-ano": fig_por_ano(sel),
@@ -271,10 +292,24 @@ def main():
         "formatos-extremos": fig_extremos(),
         "formatos-proporcoes": fig_proporcoes(sel),
     }
-    for n, s in figs.items():
-        (SAIDA / f"{n}.svg").write_text(s, encoding="utf-8")
+
+
+def main():
+    global EN
+    sel = base()
+    cont = collections.Counter(x["f"] for x in sel)
+    idiomas = [i for i in ("pt", "en") if f"--{i}" in ARGS] or ["pt", "en"]
+    for idioma in idiomas:
+        EN = idioma == "en"
+        pasta = SAIDA / "en" if EN else SAIDA
+        pasta.mkdir(parents=True, exist_ok=True)
+        figs = figuras(sel, cont)
+        for n, s in figs.items():
+            (pasta / f"{n}.svg").write_text(s, encoding="utf-8")
+        print(f"{len(figs)} figuras em {pasta.relative_to(RAIZ)}")
+    EN = False
     total = len(sel)
-    print(f"{total} selos, {len(cont)} formatos; {len(figs)} figuras em {SAIDA.relative_to(RAIZ)}")
+    print(f"{total} selos, {len(cont)} formatos")
     for f, v in cont.most_common(4):
         print(f"  {nome(f)}: {v} ({v / total:.1%})")
     print("  1 selo só:", sum(v == 1 for v in cont.values()), "formatos")

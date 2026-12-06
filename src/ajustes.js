@@ -4,11 +4,17 @@
 // Selos destacados: os selos recortados de um bloco (C-848, do bloco B-36).
 // Desligados (padrão): o site mostra só os principais e as faixas. A escolha fica salva neste navegador.
 // Celular: o placeholder longo das buscas ("Título, ano, RHM, tema ou designer") vira só "Buscar"
+var EN = document.documentElement.lang === "en";   // var: app.js declara o mesmo
+// combo PT / EN do topo: vai para a mesma página no outro idioma (mantém a ficha aberta, #slug)
+(() => {
+  const sel = document.getElementById("idioma");
+  if (sel) sel.addEventListener("change", () => { location.href = sel.value + location.hash; });
+})();
 (() => {
   const mq = matchMedia("(max-width: 560px)");
   const campos = [...document.querySelectorAll(".busca-grande input, #f-q")];
   campos.forEach((c) => { c.dataset.ph = c.placeholder; });
-  const poe = () => campos.forEach((c) => { c.placeholder = mq.matches ? "Buscar" : c.dataset.ph; });
+  const poe = () => campos.forEach((c) => { c.placeholder = mq.matches ? (EN ? "Search" : "Buscar") : c.dataset.ph; });
   poe();
   mq.addEventListener("change", poe);
 })();
@@ -28,7 +34,7 @@
   const real = () => !html.classList.contains("ajustado");
   function mostraEscala() {
     escala.setAttribute("aria-checked", String(real()));
-    escalaTxt.textContent = real() ? "Selos na proporção real entre eles" : "Cada selo ocupa o quadro todo";
+    escalaTxt.textContent = real() ? (EN ? "Stamps in true proportion to each other" : "Selos na proporção real entre eles") : (EN ? "Each stamp fills its frame" : "Cada selo ocupa o quadro todo");
   }
   escala.addEventListener("click", () => {
     const on = !real();
@@ -42,7 +48,7 @@
   if (avisoBtn) {
     const mostraAviso = () => {
       avisoBtn.disabled = real();
-      avisoBtn.textContent = real() ? "Proporção real ativada ✓" : "Ativar Proporção real";
+      avisoBtn.textContent = real() ? (EN ? "True proportion is on ✓" : "Proporção real ativada ✓") : (EN ? "Turn on True proportion" : "Ativar Proporção real");
     };
     avisoBtn.addEventListener("click", () => { if (!real()) escala.click(); });
     document.addEventListener("escala", mostraAviso);
@@ -63,13 +69,13 @@
   function mostra() {
     const on = ligado();
     chave.setAttribute("aria-checked", String(on));
-    txt.textContent = on ? "Com as variações (ex.: C-996A)" : "Só o selo principal (ex.: C-996)";
+    txt.textContent = on ? (EN ? "With the variations (e.g. C-996A)" : "Com as variações (ex.: C-996A)") : (EN ? "Main stamp only (e.g. C-996)" : "Só o selo principal (ex.: C-996)");
     const av = ligadoAv();
     chaveAv.setAttribute("aria-checked", String(av));
-    txtAv.textContent = av ? "Também os avulsos da faixa (ex.: C-939)" : "Só o selo em faixa (ex.: C-939-944)";
+    txtAv.textContent = av ? (EN ? "Also the singles of the strip (e.g. C-939)" : "Também os avulsos da faixa (ex.: C-939)") : (EN ? "Se-tenant strip only (e.g. C-939-944)" : "Só o selo em faixa (ex.: C-939-944)");
     const de = ligadoDe();
     chaveDe.setAttribute("aria-checked", String(de));
-    txtDe.textContent = de ? "Também os selos recortados do bloco (ex.: C-848)" : "Só o bloco (ex.: B-36)";
+    txtDe.textContent = de ? (EN ? "Also the stamps cut from the sheet (e.g. C-848)" : "Também os selos recortados do bloco (ex.: C-848)") : (EN ? "Souvenir sheet only (e.g. B-36)" : "Só o bloco (ex.: B-36)");
   }
   chave.addEventListener("click", () => {
     const on = !ligado();

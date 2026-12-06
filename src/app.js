@@ -1,3 +1,5 @@
+// idioma da página (o site em inglês fica em /en/)
+var EN = document.documentElement.lang === "en", LOC = EN ? "en-US" : "pt-BR";
 // brstamps — ficha completa do selo (modal). A escala (Proporção real) fica nas Configurações (ajustes.js).
 (() => {
   // ---------- ficha do selo (modal)
@@ -83,7 +85,7 @@
     $(".ficha-topo h2").textContent = s.titulo;
     $(".ficha-dados").innerHTML = s.ficha.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
     const o = ordem(), pos = o.indexOf(slug);
-    $(".ficha-contador").textContent = pos < 0 ? "" : `${(pos + 1).toLocaleString("pt-BR")} de ${o.length.toLocaleString("pt-BR")}`;
+    $(".ficha-contador").textContent = pos < 0 ? "" : `${(pos + 1).toLocaleString(LOC)} ${EN ? "of" : "de"} ${o.length.toLocaleString(LOC)}`;
     $(".ficha-ant").disabled = pos <= 0;
     $(".ficha-prox").disabled = pos < 0 || pos >= o.length - 1;
     // ao trocar de selo, volta o conteúdo para o topo
@@ -223,7 +225,7 @@
     caixa.className = "combo";
     caixa.innerHTML = `<button type="button" class="combo-botao" aria-haspopup="listbox" aria-expanded="false"></button>
       <div class="combo-painel" hidden>
-        <input type="search" class="combo-filtro" placeholder="Filtrar…" aria-label="Filtrar opções" autocomplete="off" hidden>
+        <input type="search" class="combo-filtro" placeholder="${EN ? "Filter…" : "Filtrar…"}" aria-label="${EN ? "Filter options" : "Filtrar opções"}" autocomplete="off" hidden>
         <div class="combo-lista" role="listbox"></div>
       </div>`;
     sel.hidden = true;
@@ -233,7 +235,7 @@
     // Ano: anos completos ganham o selo verde (o texto nativo traz " ✓", que aqui vira o ícone)
     const completos = new Set((sel.dataset.completos || "").split(",").filter(Boolean));
     const rotulo = (o) => completos.has(o.value)
-      ? `${esc(o.textContent.replace(/ ✓$/, ""))}<svg class="icone-completo" viewBox="0 0 24 24" aria-label="Ano completo"><use href="#icone-completo"/></svg>`
+      ? `${esc(o.textContent.replace(/ ✓$/, ""))}<svg class="icone-completo" viewBox="0 0 24 24" aria-label="${EN ? "Complete year" : "Ano completo"}"><use href="#icone-completo"/></svg>`
       : esc(o.textContent);
 
     mostra = () => {
@@ -305,7 +307,7 @@
       const o = opcoes.find((x) => x.value === b.dataset.valor);
       const off = !!(o && o.disabled);
       b.disabled = off;
-      b.title = o ? (off ? `${o.value} — indisponível nesta página` : o.value) : b.title;
+      b.title = o ? (off ? `${o.value} — ${EN ? "not available on this page" : "indisponível nesta página"}` : o.value) : b.title;
       b.setAttribute("aria-disabled", String(off));
     });
     itens = todosItens.filter((b) => !b.disabled);
@@ -316,7 +318,7 @@
     const embrulho = sel.closest(".campo-lista");
     if (embrulho) embrulho.classList.toggle("tem-valor", !!sel.value);   // × no lugar da seta
     const o = opcoes.find((x) => x.value === sel.value);
-    botao.innerHTML = o ? `<i style="--c:${o.dataset.hex}"></i><span class="vh">${o.value}</span>` : "Todas";
+    botao.innerHTML = o ? `<i style="--c:${o.dataset.hex}"></i><span class="vh">${o.value}</span>` : (EN ? "All" : "Todas");
     botao.title = o ? o.value : "";
     itens.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.valor === sel.value)));
   }
@@ -355,7 +357,7 @@
   const ordena = () => {
     const v = sel.value;
     const lista = itens.slice().sort((a, b) => (v === "alfa"
-      ? a.dataset.titulo.localeCompare(b.dataset.titulo, "pt")
+      ? a.dataset.titulo.localeCompare(b.dataset.titulo, EN ? "en" : "pt")
       : a.dataset.data.localeCompare(b.dataset.data)));
     if (v === "recente") lista.reverse();
     lista.forEach((li) => grade.appendChild(li));
@@ -368,8 +370,8 @@
 (() => {
   const links = document.querySelectorAll(".capa .passos a.passo[href]");
   if (!links.length) return;
-  const ant = [...links].find((a) => /^Ano anterior/.test(a.getAttribute("aria-label") || ""));
-  const prox = [...links].find((a) => /^Próximo ano/.test(a.getAttribute("aria-label") || ""));
+  const ant = [...links].find((a) => /^(Ano anterior|Previous year)/.test(a.getAttribute("aria-label") || ""));
+  const prox = [...links].find((a) => /^(Próximo ano|Next year)/.test(a.getAttribute("aria-label") || ""));
   document.addEventListener("keydown", (e) => {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;

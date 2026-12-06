@@ -55,6 +55,17 @@ button { font: inherit; color: inherit; }
 .topo nav a::after { content: attr(data-t); font-weight: 700; height: 0; overflow: hidden; visibility: hidden; }
 .topo nav a[aria-current] { color: var(--ink); font-weight: 700; }
 .busca-topo { margin-left: auto; }
+/* combo de idioma (PT / EN), entre a busca e a engrenagem: mesma altura e fio da engrenagem */
+.idioma { display: block; margin: 0 -20px; flex: 0 0 auto; }
+.idioma select {
+  height: 40px; padding: 0 26px 0 11px; border: 1px solid var(--line); border-radius: 0; cursor: pointer;
+  font: inherit; font-size: 13px; font-weight: 600; letter-spacing: .04em; color: var(--ink);
+  background: var(--paper) no-repeat right 9px center / 9px
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%23141c19' stroke-width='1.6'%3E%3Cpath d='m1 1 4 4 4-4'/%3E%3C/svg%3E");
+  -webkit-appearance: none; appearance: none;
+}
+.idioma select:hover, .idioma select:focus { outline: none; border-color: var(--ink); }
+@media (max-width: 900px) { .idioma { margin: 0; } }
 /* menu do celular */
 .menu-movel { display: none; }
 .menu-movel summary {

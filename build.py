@@ -129,6 +129,45 @@ OCUPA = 0.84          # fração do quadro usada pelo maior selo que cabe inteir
 e = html.escape
 
 
+# ------------------------------------------------------------------ idiomas
+# O site sai duas vezes: em português na raiz e em inglês em /en/ (usa_idioma() troca os textos).
+# T(pt, en) escolhe o texto do idioma da vez; L(caminho) dá o endereço de uma página no idioma.
+# Os caminhos no código ficam sempre no formato português: /ano/1950/ vira /en/year/1950/.
+LANG = "pt"
+IDIOMAS = ("pt", "en")
+ROTAS_EN = {"arquivo": "archive", "ano": "year", "colecoes": "collections", "textos": "articles",
+            "sobre": "about", "contato": "contact", "variantes": "variants", "avulsos": "singles",
+            "destacados": "detached", "busca": "search"}
+SLUGS_EN = {}   # (seção, slug em português) -> slug em inglês (campo "url:" do .md em inglês)
+
+
+def T(pt, en):
+    return en if LANG == "en" else pt
+
+
+def L(caminho, lang=None):
+    """Endereço de uma página no idioma (caminho no formato português, com BASE)."""
+    if (lang or LANG) == "pt":
+        return BASE + caminho
+    partes = caminho.split("/")
+    if len(partes) > 2 and partes[1] in ROTAS_EN:
+        if len(partes) > 3 and (partes[1], partes[2]) in SLUGS_EN:
+            partes[2] = SLUGS_EN[(partes[1], partes[2])]
+        partes[1] = ROTAS_EN[partes[1]]
+    return BASE + "/en" + "/".join(partes)
+
+
+def destino(caminho):
+    """Arquivo em dist/ da página (ou do .json) do caminho, no idioma da vez."""
+    rel = L(caminho)[len(BASE):].split("?")[0].lstrip("/")
+    return DIST / rel if re.search(r"\.\w+$", rel) else DIST / rel / "index.html"
+
+
+def fmt_n(n):
+    """2547 -> '2.547' (pt) / '2,547' (en)"""
+    return f"{n:,}" if LANG == "en" else f"{n:,}".replace(",", ".")
+
+
 # ------------------------------------------------------------------ util
 def grava(caminho, texto):
     caminho.parent.mkdir(parents=True, exist_ok=True)
@@ -148,16 +187,17 @@ def asset(nome):
 
 def num(x):
     """29.0 -> '29'; 29.4 -> '29,4'"""
-    return (f"{x:.1f}".rstrip("0").rstrip(".")).replace(".", ",")
+    t = f"{x:.1f}".rstrip("0").rstrip(".")
+    return t if LANG == "en" else t.replace(".", ",")
 
 
 def texto_mm(s):
     if s.get("mm_lado"):
-        return f"{num(s['mm_lado'])} × {num(s['mm_lado'])} mm (losango)"
+        return f"{num(s['mm_lado'])} × {num(s['mm_lado'])} mm ({T('losango', 'diamond')})"
     w, h = s["mm"]
     base = f"{num(w)} × {num(h)} mm"
-    return {"estimado": f"≈ {base} (estimado)",
-            "scan": f"{base} (medido no scan)"}.get(s["mm_fonte"], base)
+    return {"estimado": f"≈ {base} ({T('estimado', 'estimated')})",
+            "scan": f"{base} ({T('medido no scan', 'measured on the scan')})"}.get(s["mm_fonte"], base)
 
 
 def escala(s):
@@ -168,7 +208,7 @@ def escala(s):
 
 
 def plural(n, um, varios):
-    return f"{n} {um if n == 1 else varios}"
+    return f"{fmt_n(n)} {um if n == 1 else varios}"
 
 
 def slug_filtro(v):
@@ -180,25 +220,85 @@ def slug_filtro(v):
 
 EMISSAO_FILTRO = {"comemorativo": "Comemorativos", "aereo": "Aéreos", "semipostal": "Semipostais", "taxa": "Taxa postal"}
 
+# textos de cada idioma que o resto do código lê como globais (usa_idioma troca)
+TEXTOS_IDIOMA = {
+    "pt": dict(TIPOS=TIPOS, TIPOS_SINGULAR=TIPOS_SINGULAR, TIPOS_PLURAL=TIPOS_PLURAL, DESC_TIPOS=DESC_TIPOS,
+               EMISSAO_FILTRO=EMISSAO_FILTRO, FORMATOS=["Selos", "Blocos"],
+               MENU=[("arquivo", "Arquivo", "/arquivo/"), ("colecoes", "Coleções", "/colecoes/"),
+                     ("textos", "Textos", "/textos/"), ("sobre", "Sobre", "/sobre/")]),
+    "en": dict(TIPOS={"comemorativo": "Commemorative", "aereo": "Airmail", "semipostal": "Semi-postal", "taxa": "Postal tax"},
+               TIPOS_SINGULAR={"comemorativo": "commemorative", "aereo": "airmail", "semipostal": "semi-postal", "taxa": "postal tax"},
+               TIPOS_PLURAL={"comemorativo": "commemoratives", "aereo": "airmail", "semipostal": "semi-postals", "taxa": "postal tax"},
+               DESC_TIPOS="commemorative, airmail, semi-postal and postal tax",
+               EMISSAO_FILTRO={"comemorativo": "Commemoratives", "aereo": "Airmail", "semipostal": "Semi-postals", "taxa": "Postal tax"},
+               FORMATOS=["Stamps", "Souvenir sheets"],
+               MENU=[("arquivo", "Archive", "/arquivo/"), ("colecoes", "Collections", "/colecoes/"),
+                     ("textos", "Articles", "/textos/"), ("sobre", "About", "/sobre/")]),
+}
+
+
+def usa_idioma(lang):
+    global LANG
+    LANG = lang
+    globals().update(TEXTOS_IDIOMA[lang])
+
+
+COR_EN = {"Vermelho": "Red", "Laranja": "Orange", "Amarelo": "Yellow", "Verde": "Green", "Azul": "Blue",
+          "Roxo": "Purple", "Marrom": "Brown", "Preto": "Black", "Branco": "White", "Cinza": "Gray"}
+
+
+def nome_cor(c):
+    return COR_EN.get(c, c) if LANG == "en" else c
+
+
+# rótulos da ficha (Colnect em português -> em inglês)
+FICHA_EN = {"Série": "Series", "Código de Catálogo": "Catalog codes", "Temas": "Themes", "Cunhada em": "Issued on",
+            "Prazo de validade": "Expiry date", "Tamanho": "Size", "Cores": "Colors", "Filigrana": "Watermark",
+            "Desenhistas": "Designers", "Tiragens": "Printers", "Formato": "Format", "Emissão": "Emission",
+            "Picote": "Perforation", "Impressão": "Printing", "Valor de Face": "Face value",
+            "Quantidade Emitida": "Print run", "Descrição": "Description", "Papel": "Paper", "Goma": "Gum",
+            "Itens relacionados": "Related items", "Sobreimpressos": "Overprints"}
+
+
+def selos_em_ingles(selos):
+    """Cópia dos selos com título, temas, cor e ficha em inglês (data/en.json, gerado por
+    tools/dados_en.py a partir do Colnect em inglês). O que faltar fica em português."""
+    arq = RAIZ / "data" / "en.json"
+    en = json.loads(arq.read_text(encoding="utf-8")) if arq.exists() else {}
+    saida = []
+    for s in selos:
+        x, d = dict(s), en.get(s["slug"], {})
+        x["_fmt"], x["_impr"] = formato(s), d.get("impressoes") or impressoes(s)
+        x["titulo"] = d.get("titulo") or s["titulo"]
+        x["temas"] = d.get("temas") or s["temas"]
+        if s.get("cor"):
+            x["cor"] = COR_EN.get(s["cor"], s["cor"])
+        valores = dict(d.get("ficha", []))
+        # nomes de pessoas (designers) ficam com a grafia do português, que tem os acentos
+        x["ficha"] = [[FICHA_EN.get(c, c), v if c == "Desenhistas" else valores.get(FICHA_EN.get(c, c), v)]
+                      for c, v in s["ficha"]]
+        saida.append(x)
+    return saida
+
 
 def numeros(selos, rotulo_total, links=False, fixo=False):
     """Faixa de números: total, todos os tipos (0 quando não há) e quantos na coleção.
     rotulo_total = (singular, plural); com 1 o rótulo vai no singular.
     links=True (home): cada número vira link para o Arquivo já filtrado, com seta →.
     fixo=True: números fixos, sem trocar com as Configurações (páginas de variantes, avulsos e destacados)."""
-    fmt = lambda n: f"{n:,}".replace(",", ".")
+    fmt = fmt_n
 
     def itens(ss):
         conta = lambda n, um, varios: (n, um if n == 1 else varios)
         xs = [conta(len(ss), *rotulo_total)]
         xs += [conta(sum(s["tipo"] == t for s in ss), TIPOS_SINGULAR[t], TIPOS_PLURAL[t]) for t in ORDEM_TIPOS]
-        xs.append((sum("meu" in s for s in ss), "na coleção"))
+        xs.append((sum("meu" in s for s in ss), T("na coleção", "in the collection")))
         return xs
     # padrão = sem variantes nem desmembrados; ajustes.js troca pelo valor do recorte ligado (data-n)
     cols = [itens(selos)] if fixo else [itens(v) for v in visoes(selos)]
-    destinos = ([f"{BASE}/arquivo/"]
-                + [f"{BASE}/arquivo/?emissao={slug_filtro(EMISSAO_FILTRO[t])}" for t in ORDEM_TIPOS]
-                + [f"{BASE}/arquivo/?colecao=1"])
+    destinos = ([L("/arquivo/")]
+                + [L("/arquivo/?emissao=" + slug_filtro(EMISSAO_FILTRO[t])) for t in ORDEM_TIPOS]
+                + [L("/arquivo/?colecao=1")])
     def item(i, xs):
         ns, rs = [fmt(n) for n, _ in xs], [r for _, r in xs]
         miolo = f"<b{troca_n(ns)}>{ns[0]}</b><span{troca_n(rs)}>{rs[0]}</span>"
@@ -216,17 +316,30 @@ MENU = [("arquivo", "Arquivo", "/arquivo/"), ("colecoes", "Coleções", "/coleco
 
 def menu(secao):
     atual = ' aria-current="page"'
-    return "".join(f'<a href="{BASE}{url}" data-t="{nome}"{atual if chave == secao else ""}>{nome}</a>'
+    return "".join(f'<a href="{L(url)}" data-t="{nome}"{atual if chave == secao else ""}>{nome}</a>'
                    for chave, nome, url in MENU)
 
 
-def pagina(titulo, descricao, caminho, corpo, css, js=None, secao=""):
-    canon = f'<link rel="canonical" href="{SITE_URL}{caminho}">' if SITE_URL else ""
-    og = (f'<meta property="og:url" content="{SITE_URL}{caminho}">' if SITE_URL else "")
+def combo_idioma(caminho, so_pt=False):
+    """Combo PT / EN do topo: cada opção leva à mesma página no outro idioma."""
+    ops = "".join(f'<option value="{L(caminho, l) if not so_pt else L("/", l)}"{" selected" if l == LANG else ""} lang="{l}">{l.upper()}</option>'
+                  for l in IDIOMAS)
+    return (f'<label class="idioma"><span class="vh">{T("Idioma", "Language")}</span>'
+            f'<select id="idioma" aria-label="{T("Idioma", "Language")}">{ops}</select></label>')
+
+
+def pagina(titulo, descricao, caminho, corpo, css, js=None, secao="", so_pt=False):
+    """caminho: endereço da página no formato português (/ano/1950/); so_pt: sem versão em inglês."""
+    url = lambda l: SITE_URL + L(caminho, l)[len(BASE):]
+    canon = f'<link rel="canonical" href="{url(LANG)}">' if SITE_URL else ""
+    if SITE_URL and not so_pt:
+        canon += "".join(f'<link rel="alternate" hreflang="{"pt-BR" if l == "pt" else "en"}" href="{url(l)}">' for l in IDIOMAS)
+        canon += f'<link rel="alternate" hreflang="x-default" href="{url("pt")}">'
+    og = (f'<meta property="og:url" content="{url(LANG)}">' if SITE_URL else "")
     scripts = [AJUSTES_JS] + ([js] if isinstance(js, str) else (js or []))
     script = "".join(f'<script src="{j}" defer></script>' for j in scripts)
     return f"""<!doctype html>
-<html lang="pt-BR">
+<html lang="{T("pt-BR", "en")}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -246,50 +359,51 @@ def pagina(titulo, descricao, caminho, corpo, css, js=None, secao=""):
 <script>(function(){{var r=false;try{{r=localStorage.getItem("brstamps-tamanho-real")==="1"}}catch(e){{}}if(!r)document.documentElement.classList.add("ajustado");try{{if(localStorage.getItem("brstamps-variantes")==="1")document.documentElement.classList.add("com-variantes")}}catch(e){{}}try{{if(localStorage.getItem("brstamps-avulsos")==="1")document.documentElement.classList.add("com-avulsos")}}catch(e){{}}try{{if(localStorage.getItem("brstamps-destacados")==="1")document.documentElement.classList.add("com-destacados")}}catch(e){{}}}})()</script>
 {script}
 </head>
-<body data-base="{BASE}">
+<body data-base="{L("")}" data-r-ano="{L("/ano/")[len(L("")):].strip("/")}" data-r-arquivo="{L("/arquivo/")[len(L("")):].strip("/")}">
 <header class="topo"><div class="wrap">
-  <a class="marca" href="{BASE}/"><svg class="marca-icone" viewBox="17 10.5 80 80" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M30.0 20.1 L30.0 22.2 L30.9 23.6 L32.4 24.8 L35.6 24.8 L38.6 22.2 L41.0 21.3 L42.2 21.3 L44.6 22.1 L48.2 25.7 L51.2 27.7 L52.8 28.1 L54.0 28.7 L55.8 28.9 L59.8 28.8 L61.5 28.1 L62.8 27.8 L65.6 25.9 L68.4 23.1 L69.6 22.1 L71.9 21.3 L73.1 21.3 L75.5 22.1 L77.1 23.7 L79.0 24.9 L81.5 24.9 L82.1 24.7 L83.8 23.2 L84.1 21.9 L84.1 20.2 L83.9 19.2 L80.8 15.9 L77.5 14.1 L73.8 13.2 L71.4 13.2 L67.9 13.9 L64.4 15.9 L60.6 19.7 L58.4 20.8 L55.9 20.8 L53.6 19.7 L50.0 16.1 L48.6 15.1 L47.5 14.7 L46.4 13.9 L42.9 13.2 L40.5 13.2 L37.1 13.9 L35.6 14.8 L35.0 14.9 L33.5 15.9 L31.0 18.3ZM30.0 39.5 L30.0 41.5 L31.1 43.2 L32.1 44.0 L33.8 44.5 L35.9 44.0 L38.1 42.0 L39.6 41.0 L41.4 40.7 L43.8 41.0 L45.4 42.0 L48.2 45.0 L50.9 46.8 L51.6 47.0 L53.2 47.8 L56.2 48.2 L61.0 47.8 L62.2 47.1 L63.4 46.8 L66.0 45.0 L68.6 42.2 L70.5 41.0 L72.2 40.7 L74.6 41.0 L76.2 42.0 L78.1 43.8 L80.1 44.5 L82.5 43.8 L83.9 42.3 L84.1 41.3 L84.0 38.8 L82.9 37.2 L81.8 36.1 L78.4 33.8 L76.2 33.0 L74.2 32.7 L69.6 32.8 L66.4 34.0 L63.4 36.1 L60.8 38.8 L59.8 39.6 L57.8 40.1 L55.6 40.0 L54.5 39.6 L53.4 38.8 L51.8 37.0 L49.5 35.0 L48.8 34.7 L47.9 34.0 L47.1 33.8 L45.8 33.1 L43.4 32.7 L38.8 32.8 L35.9 33.8 L34.0 35.0 L31.0 37.7ZM30.0 59.1 L30.0 61.1 L30.2 61.7 L31.4 63.2 L33.0 64.1 L34.4 64.2 L35.5 63.8 L36.8 63.1 L38.2 61.4 L40.1 60.4 L42.8 60.3 L45.1 61.4 L47.8 64.2 L50.1 66.1 L51.2 66.4 L52.4 67.2 L56.8 68.1 L58.8 67.9 L61.9 67.2 L62.8 66.6 L64.1 66.1 L66.4 64.3 L69.1 61.4 L71.0 60.4 L74.1 60.4 L76.1 61.6 L77.8 63.2 L79.8 64.2 L81.4 64.1 L82.6 63.3 L83.6 62.3 L84.1 61.1 L84.0 58.6 L82.9 56.9 L81.5 55.6 L78.1 53.3 L75.0 52.3 L73.4 52.2 L70.1 52.3 L67.1 53.3 L64.1 55.2 L61.4 58.1 L60.2 58.9 L58.0 59.8 L56.2 59.8 L54.4 59.2 L53.1 58.2 L50.5 55.4 L47.2 53.3 L45.9 53.1 L44.0 52.3 L39.4 52.3 L36.2 53.3 L34.4 54.3 L31.9 56.4 L30.9 57.6ZM30.0 78.7 L30.1 81.1 L30.9 82.2 L32.4 83.5 L35.5 83.5 L38.8 80.7 L40.8 80.0 L42.1 79.8 L44.6 80.7 L48.5 84.5 L51.4 86.3 L53.0 86.7 L54.2 87.3 L56.5 87.6 L59.4 87.5 L62.9 86.3 L65.8 84.5 L69.4 80.8 L71.6 80.0 L73.0 79.8 L75.2 80.6 L78.5 83.3 L79.2 83.6 L81.4 83.6 L82.0 83.3 L83.8 81.7 L84.1 80.6 L84.1 78.7 L83.9 77.8 L80.8 74.6 L79.4 73.6 L78.5 73.3 L77.4 72.6 L73.4 71.7 L70.9 71.8 L68.2 72.5 L65.8 73.6 L63.0 75.7 L60.4 78.5 L58.1 79.5 L55.6 79.3 L53.8 78.3 L50.8 75.3 L48.5 73.6 L47.6 73.3 L46.5 72.6 L42.5 71.7 L40.0 71.8 L36.9 72.6 L36.0 73.2 L34.9 73.6 L32.0 75.8 L30.9 77.1Z"/></svg><span class="marca-nome">{NOME}</span></a>
+  <a class="marca" href="{L("/")}"><svg class="marca-icone" viewBox="17 10.5 80 80" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M30.0 20.1 L30.0 22.2 L30.9 23.6 L32.4 24.8 L35.6 24.8 L38.6 22.2 L41.0 21.3 L42.2 21.3 L44.6 22.1 L48.2 25.7 L51.2 27.7 L52.8 28.1 L54.0 28.7 L55.8 28.9 L59.8 28.8 L61.5 28.1 L62.8 27.8 L65.6 25.9 L68.4 23.1 L69.6 22.1 L71.9 21.3 L73.1 21.3 L75.5 22.1 L77.1 23.7 L79.0 24.9 L81.5 24.9 L82.1 24.7 L83.8 23.2 L84.1 21.9 L84.1 20.2 L83.9 19.2 L80.8 15.9 L77.5 14.1 L73.8 13.2 L71.4 13.2 L67.9 13.9 L64.4 15.9 L60.6 19.7 L58.4 20.8 L55.9 20.8 L53.6 19.7 L50.0 16.1 L48.6 15.1 L47.5 14.7 L46.4 13.9 L42.9 13.2 L40.5 13.2 L37.1 13.9 L35.6 14.8 L35.0 14.9 L33.5 15.9 L31.0 18.3ZM30.0 39.5 L30.0 41.5 L31.1 43.2 L32.1 44.0 L33.8 44.5 L35.9 44.0 L38.1 42.0 L39.6 41.0 L41.4 40.7 L43.8 41.0 L45.4 42.0 L48.2 45.0 L50.9 46.8 L51.6 47.0 L53.2 47.8 L56.2 48.2 L61.0 47.8 L62.2 47.1 L63.4 46.8 L66.0 45.0 L68.6 42.2 L70.5 41.0 L72.2 40.7 L74.6 41.0 L76.2 42.0 L78.1 43.8 L80.1 44.5 L82.5 43.8 L83.9 42.3 L84.1 41.3 L84.0 38.8 L82.9 37.2 L81.8 36.1 L78.4 33.8 L76.2 33.0 L74.2 32.7 L69.6 32.8 L66.4 34.0 L63.4 36.1 L60.8 38.8 L59.8 39.6 L57.8 40.1 L55.6 40.0 L54.5 39.6 L53.4 38.8 L51.8 37.0 L49.5 35.0 L48.8 34.7 L47.9 34.0 L47.1 33.8 L45.8 33.1 L43.4 32.7 L38.8 32.8 L35.9 33.8 L34.0 35.0 L31.0 37.7ZM30.0 59.1 L30.0 61.1 L30.2 61.7 L31.4 63.2 L33.0 64.1 L34.4 64.2 L35.5 63.8 L36.8 63.1 L38.2 61.4 L40.1 60.4 L42.8 60.3 L45.1 61.4 L47.8 64.2 L50.1 66.1 L51.2 66.4 L52.4 67.2 L56.8 68.1 L58.8 67.9 L61.9 67.2 L62.8 66.6 L64.1 66.1 L66.4 64.3 L69.1 61.4 L71.0 60.4 L74.1 60.4 L76.1 61.6 L77.8 63.2 L79.8 64.2 L81.4 64.1 L82.6 63.3 L83.6 62.3 L84.1 61.1 L84.0 58.6 L82.9 56.9 L81.5 55.6 L78.1 53.3 L75.0 52.3 L73.4 52.2 L70.1 52.3 L67.1 53.3 L64.1 55.2 L61.4 58.1 L60.2 58.9 L58.0 59.8 L56.2 59.8 L54.4 59.2 L53.1 58.2 L50.5 55.4 L47.2 53.3 L45.9 53.1 L44.0 52.3 L39.4 52.3 L36.2 53.3 L34.4 54.3 L31.9 56.4 L30.9 57.6ZM30.0 78.7 L30.1 81.1 L30.9 82.2 L32.4 83.5 L35.5 83.5 L38.8 80.7 L40.8 80.0 L42.1 79.8 L44.6 80.7 L48.5 84.5 L51.4 86.3 L53.0 86.7 L54.2 87.3 L56.5 87.6 L59.4 87.5 L62.9 86.3 L65.8 84.5 L69.4 80.8 L71.6 80.0 L73.0 79.8 L75.2 80.6 L78.5 83.3 L79.2 83.6 L81.4 83.6 L82.0 83.3 L83.8 81.7 L84.1 80.6 L84.1 78.7 L83.9 77.8 L80.8 74.6 L79.4 73.6 L78.5 73.3 L77.4 72.6 L73.4 71.7 L70.9 71.8 L68.2 72.5 L65.8 73.6 L63.0 75.7 L60.4 78.5 L58.1 79.5 L55.6 79.3 L53.8 78.3 L50.8 75.3 L48.5 73.6 L47.6 73.3 L46.5 72.6 L42.5 71.7 L40.0 71.8 L36.9 72.6 L36.0 73.2 L34.9 73.6 L32.0 75.8 L30.9 77.1Z"/></svg><span class="marca-nome">{NOME}</span></a>
   <nav class="menu" aria-label="Principal">{menu(secao)}</nav>
-  <form class="busca-topo" action="{BASE}/arquivo/" role="search">
-    <input type="search" name="q" placeholder="Buscar" aria-label="Buscar por título, ano, RHM, tema ou designer" autocomplete="off">
+  <form class="busca-topo" action="{L("/arquivo/")}" role="search">
+    <input type="search" name="q" placeholder="{T("Buscar", "Search")}" aria-label="{T("Buscar por título, ano, RHM, tema ou designer", "Search by title, year, RHM, theme or designer")}" autocomplete="off">
   </form>
+  {combo_idioma(caminho, so_pt)}
   <details class="menu-movel">
-    <summary aria-label="Abrir menu"><span></span><span></span><span></span></summary>
+    <summary aria-label="{T("Abrir menu", "Open menu")}"><span></span><span></span><span></span></summary>
     <nav aria-label="Principal">{menu(secao)}</nav>
   </details>
-  <button type="button" class="ajustes-btn" id="ajustes-abre" aria-label="Configurações" aria-haspopup="dialog" aria-expanded="false" title="Configurações"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+  <button type="button" class="ajustes-btn" id="ajustes-abre" aria-label="{T("Configurações", "Settings")}" aria-haspopup="dialog" aria-expanded="false" title="{T("Configurações", "Settings")}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
 </div></header>
 <main class="wrap">
 {corpo}
 </main>
 <dialog class="gaveta" id="ajustes" aria-labelledby="ajustes-titulo">
   <div class="gaveta-topo">
-    <b id="ajustes-titulo">Configurações</b>
-    <button type="button" class="ajustes-btn" id="ajustes-x" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <b id="ajustes-titulo">{T("Configurações", "Settings")}</b>
+    <button type="button" class="ajustes-btn" id="ajustes-x" aria-label="{T("Fechar", "Close")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
   <div class="gaveta-itens">
     <div class="gv-item" id="aj-variantes" role="switch" tabindex="0" aria-checked="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="11" height="11"/><rect x="10" y="10" width="11" height="11"/></svg>
-      <span><b>Variantes<a class="gv-info" href="{BASE}/variantes/" aria-label="Ver todos os selos variantes" title="Ver todos os selos variantes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></a></b><small id="aj-variantes-txt">Só o selo principal (ex.: C-996)</small></span>
+      <span><b>{T("Variantes", "Variants")}<a class="gv-info" href="{L("/variantes/")}" aria-label="{T("Ver todos os selos variantes", "See all variant stamps")}" title="{T("Ver todos os selos variantes", "See all variant stamps")}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></a></b><small id="aj-variantes-txt">{T("Só o selo principal (ex.: C-996)", "Main stamp only (e.g. C-996)")}</small></span>
       <i class="liga" aria-hidden="true"></i>
     </div>
     <div class="gv-item" id="aj-avulsos" role="switch" tabindex="0" aria-checked="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="8" height="10"/><rect x="13.5" y="7" width="8" height="10"/><path d="M12 5v14" stroke-dasharray="1.5 2"/></svg>
-      <span><b>Avulsos<a class="gv-info" href="{BASE}/avulsos/" aria-label="Ver todos os selos avulsos" title="Ver todos os selos avulsos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></a></b><small id="aj-avulsos-txt">Só o selo em faixa (ex.: C-939-944)</small></span>
+      <span><b>{T("Avulsos", "Singles")}<a class="gv-info" href="{L("/avulsos/")}" aria-label="{T("Ver todos os selos avulsos", "See all single stamps")}" title="{T("Ver todos os selos avulsos", "See all single stamps")}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></a></b><small id="aj-avulsos-txt">{T("Só o selo em faixa (ex.: C-939-944)", "Se-tenant strip only (e.g. C-939-944)")}</small></span>
       <i class="liga" aria-hidden="true"></i>
     </div>
     <div class="gv-item" id="aj-destacados" role="switch" tabindex="0" aria-checked="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16"/><rect x="7" y="8" width="7" height="8" stroke-dasharray="1.5 2"/></svg>
-      <span><b>Selos destacados<a class="gv-info" href="{BASE}/destacados/" aria-label="Ver todos os selos destacados" title="Ver todos os selos destacados"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></a></b><small id="aj-destacados-txt">Só o bloco (ex.: B-36)</small></span>
+      <span><b>{T("Selos destacados", "Detached stamps")}<a class="gv-info" href="{L("/destacados/")}" aria-label="{T("Ver todos os selos destacados", "See all detached stamps")}" title="{T("Ver todos os selos destacados", "See all detached stamps")}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></a></b><small id="aj-destacados-txt">{T("Só o bloco (ex.: B-36)", "Souvenir sheet only (e.g. B-36)")}</small></span>
       <i class="liga" aria-hidden="true"></i>
     </div>
     <button type="button" class="gv-item" id="aj-escala" role="switch" aria-checked="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6M21 15v6h-6M3 3l7 7M21 21l-7-7"/></svg>
-      <span><b>Proporção real</b><small id="aj-escala-txt">Cada selo ocupa o quadro todo</small></span>
+      <span><b>{T("Proporção real", "True proportion")}</b><small id="aj-escala-txt">{T("Cada selo ocupa o quadro todo", "Each stamp fills its frame")}</small></span>
       <i class="liga" aria-hidden="true"></i>
     </button>
   </div>
-  <p class="gaveta-pe" title="Versão publicada (commit {VERSAO_COMPLETA})">Versão <b>{VERSAO.split(" · ")[0]}</b>{" · " + VERSAO.split(" · ")[1] if " · " in VERSAO else ""}</p>
+  <p class="gaveta-pe" title="{T("Versão publicada", "Published version")} (commit {VERSAO_COMPLETA})">{T("Versão", "Version")} <b>{VERSAO.split(" · ")[0]}</b>{" · " + VERSAO.split(" · ")[1] if " · " in VERSAO else ""}</p>
 </dialog>
 </body>
 </html>
@@ -338,15 +452,16 @@ def dados_modal(s):
     # tamanho na ficha: medida usada na escala (com a origem dela)
     ficha = [list(c) for c in s["ficha"]]
     campos = [c for c, _ in ficha]
-    if "Tamanho" in campos:
-        ficha[campos.index("Tamanho")][1] = texto_mm(s)
+    tam, cores = T("Tamanho", "Size"), T("Cores", "Colors")
+    if tam in campos:
+        ficha[campos.index(tam)][1] = texto_mm(s)
     else:
-        pos = campos.index("Cores") if "Cores" in campos else len(ficha)
-        ficha.insert(pos, ["Tamanho", texto_mm(s)])
+        pos = campos.index(cores) if cores in campos else len(ficha)
+        ficha.insert(pos, [tam, texto_mm(s)])
     if s.get("cor"):
         campos = [c for c, _ in ficha]
-        pos = campos.index("Cores") if "Cores" in campos else len(ficha)
-        ficha.insert(pos, ["Cor predominante", s["cor"]])
+        pos = campos.index(cores) if cores in campos else len(ficha)
+        ficha.insert(pos, [T("Cor predominante", "Dominant color"), s["cor"]])
     ficha = [["Designers" if c == "Desenhistas" else c, v] for c, v in ficha]
     d["ficha"] = ficha
     if "cat" in s:
@@ -361,42 +476,47 @@ def dados_modal(s):
     return d
 
 
-FICHA = f"""<dialog class="ficha" aria-labelledby="ficha-titulo" data-ref="{REF_MM}" data-ocupa="{OCUPA}">
+def ficha_html():
+    return f"""<dialog class="ficha" aria-labelledby="ficha-titulo" data-ref="{REF_MM}" data-ocupa="{OCUPA}">
   <div class="ficha-topo">
     <div>
       <p class="rotulo ficha-rotulo"></p>
       <h2 id="ficha-titulo"></h2>
     </div>
-    <button class="ficha-fechar" type="button" aria-label="Fechar">×</button>
+    <button class="ficha-fechar" type="button" aria-label="{T("Fechar", "Close")}">×</button>
   </div>
   <div class="ficha-conteudo">
-    <div class="ficha-img"><img alt="" decoding="async"><p class="ficha-aviso">Imagem de referência — ainda não está na coleção</p>
-      <button class="ficha-tela" type="button" aria-label="Ver só o selo, em tela cheia" title="Tela cheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
+    <div class="ficha-img"><img alt="" decoding="async"><p class="ficha-aviso">{T("Imagem de referência — ainda não está na coleção", "Reference image — not in the collection yet")}</p>
+      <button class="ficha-tela" type="button" aria-label="{T("Ver só o selo, em tela cheia", "See the stamp alone, full screen")}" title="{T("Tela cheia", "Full screen")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
     <div class="ficha-corpo">
       <dl class="ficha-dados"></dl>
     </div>
   </div>
   <div class="ficha-rodape">
-    <button class="ficha-ant" type="button" aria-label="Selo anterior"><span aria-hidden="true">←</span> Anterior</button>
+    <button class="ficha-ant" type="button" aria-label="{T("Selo anterior", "Previous stamp")}"><span aria-hidden="true">←</span> {T("Anterior", "Previous")}</button>
     <span class="ficha-contador" aria-live="polite"></span>
-    <button class="ficha-prox" type="button" aria-label="Próximo selo">Próximo <span aria-hidden="true">→</span></button>
+    <button class="ficha-prox" type="button" aria-label="{T("Próximo selo", "Next stamp")}">{T("Próximo", "Next")} <span aria-hidden="true">→</span></button>
   </div>
 </dialog>
-<dialog class="tela-selo" aria-label="Selo em tela cheia">
+<dialog class="tela-selo" aria-label="{T("Selo em tela cheia", "Stamp in full screen")}">
   <img alt="" decoding="async">
-  <button class="tela-fechar ficha-fechar" type="button" aria-label="Fechar tela cheia">×</button>
+  <button class="tela-fechar ficha-fechar" type="button" aria-label="{T("Fechar tela cheia", "Close full screen")}">×</button>
 </dialog>"""
 
 
 # ------------------------------------------------------------------ páginas
+def limpa():
+    return f'<button type="button" class="limpa-campo" aria-label="{T("Limpar filtro", "Clear filter")}" title="{T("Limpar", "Clear")}">×</button>'
+
+
 def filtro_cor(selos):
     """Select de cor predominante (vira o combo de círculos). Sempre as 10 cores;
     as que não existem entre os selos da coleção desta página vêm desabilitadas."""
     tem = {s.get("cor") for s in selos if "meu" in s}
-    opc = "".join(f'<option value="{c}" data-hex="{HEX_COR[c]}"{"" if c in tem else " disabled"}>{c}</option>'
+    opc = "".join(f'<option value="{nome_cor(c)}" data-hex="{HEX_COR[c]}"{"" if nome_cor(c) in tem else " disabled"}>{nome_cor(c)}</option>'
                   for c in CORES)
-    return f"""    <label><span>Cor</span>
-      <span class="campo-lista"><select id="f-cor"><option value="">Todas</option>{opc}</select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
+    return f"""    <label><span>{T("Cor", "Color")}</span>
+      <span class="campo-lista"><select id="f-cor"><option value="">{T("Todas", "All")}</option>{opc}</select>{limpa()}</span></label>
 """
 
 
@@ -406,43 +526,43 @@ def bloco_busca(selos, anos, ano=None, cartoes=""):
     grade já vem com os selos do ano (para quem chega sem JavaScript e para o Google)."""
     # anos completos: " ✓" no texto (lista nativa do celular); no computador o combo desenha o selo
     opc_anos = "".join(f'<option value="{a}"{" selected" if a == ano else ""}>{a}{" ✓" if a in ANOS_COMPLETOS else ""}</option>' for a in anos)
-    return SIMBOLO_COMPLETO + f"""<section class="filtros" aria-label="Busca e filtros"{f' data-ano="{ano}"' if ano else ''}>
+    return SIMBOLO_COMPLETO + f"""<section class="filtros" aria-label="{T("Busca e filtros", "Search and filters")}"{f' data-ano="{ano}"' if ano else ''}>
   <div class="filtros-campos filtros-ano">
-    <label><span>Ano</span>
-      <span class="campo-lista"><select id="f-ano" data-completos="{",".join(map(str, sorted(ANOS_COMPLETOS)))}"><option value="">Todos</option>{opc_anos}</select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
+    <label><span>{T("Ano", "Year")}</span>
+      <span class="campo-lista"><select id="f-ano" data-completos="{",".join(map(str, sorted(ANOS_COMPLETOS)))}"><option value="">{T("Todos", "All")}</option>{opc_anos}</select>{limpa()}</span></label>
   </div>
   <form class="filtros-busca" role="search" onsubmit="return false">
-    <input type="search" id="f-q" placeholder="Busque por título, RHM, tema, ano ou designer" aria-label="Buscar" autocomplete="off">
+    <input type="search" id="f-q" placeholder="{T("Busque por título, RHM, tema, ano ou designer", "Search by title, RHM, theme, year or designer")}" aria-label="{T("Buscar", "Search")}" autocomplete="off">
   </form>
   <div class="filtros-campos filtros-seis">
-    <label><span>Formato</span>
-      <span class="campo-lista"><select id="f-formato"><option value="">Todos</option></select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
-    <label><span>Emissão</span>
-      <span class="campo-lista"><select id="f-emissao"><option value="">Todas</option></select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
-{filtro_cor(selos)}    <label><span>Tema</span>
-      <span class="campo-lista"><select id="f-tema"><option value="">Todos</option></select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
-    <label><span>Impressão</span>
-      <span class="campo-lista"><select id="f-impressao"><option value="">Todas</option></select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
-    <label><span>Designer</span>
-      <span class="campo-lista"><select id="f-desenhista"><option value="">Todos</option></select><button type="button" class="limpa-campo" aria-label="Limpar filtro" title="Limpar">×</button></span></label>
+    <label><span>{T("Formato", "Format")}</span>
+      <span class="campo-lista"><select id="f-formato"><option value="">{T("Todos", "All")}</option></select>{limpa()}</span></label>
+    <label><span>{T("Emissão", "Issue")}</span>
+      <span class="campo-lista"><select id="f-emissao"><option value="">{T("Todas", "All")}</option></select>{limpa()}</span></label>
+{filtro_cor(selos)}    <label><span>{T("Tema", "Theme")}</span>
+      <span class="campo-lista"><select id="f-tema"><option value="">{T("Todos", "All")}</option></select>{limpa()}</span></label>
+    <label><span>{T("Impressão", "Printing")}</span>
+      <span class="campo-lista"><select id="f-impressao"><option value="">{T("Todas", "All")}</option></select>{limpa()}</span></label>
+    <label><span>{T("Designer", "Designer")}</span>
+      <span class="campo-lista"><select id="f-desenhista"><option value="">{T("Todos", "All")}</option></select>{limpa()}</span></label>
   </div>
 </section>
 <div class="vista">
-  <label class="ordenar"><span>Ordenar</span>
-    <select id="f-ordem" aria-label="Ordenar">
-      <option value="antigo">Mais antigo</option>
-      <option value="recente">Mais recente</option>
-      <option value="alfa">Ordem alfabética</option>
+  <label class="ordenar"><span>{T("Ordenar", "Sort")}</span>
+    <select id="f-ordem" aria-label="{T("Ordenar", "Sort")}">
+      <option value="antigo">{T("Mais antigo", "Oldest first")}</option>
+      <option value="recente">{T("Mais recente", "Newest first")}</option>
+      <option value="alfa">{T("Ordem alfabética", "Alphabetical")}</option>
     </select></label>
   <span class="chaves">
   <button type="button" class="chave" role="switch" aria-checked="false" id="chave-colecao">
     <span class="chave-trilho" aria-hidden="true"><span class="chave-botao"></span></span>
-    <span class="chave-rotulo">Coleção</span>
+    <span class="chave-rotulo">{T("Coleção", "Collection")}</span>
   </button>
   </span>
 </div>
 <ul class="grade" id="resultados">{cartoes}</ul>
-<nav class="paginas" id="paginas" aria-label="Páginas" hidden></nav>"""
+<nav class="paginas" id="paginas" aria-label="{T("Páginas", "Pages")}" hidden></nav>"""
 
 
 def ano_completo(selos):
@@ -453,11 +573,17 @@ def ano_completo(selos):
 
 
 # selo "Ano completo": roseta (borda de selo) com um visto, ao lado do ano como um *
-ICONE_COMPLETO = ('<svg class="icone-completo" viewBox="0 0 24 24" role="img" aria-label="Ano completo">'
-                  '<title>Ano completo: todos os selos do ano estão na coleção</title>'
+ICONE_COMPLETO = ('<svg class="icone-completo" viewBox="0 0 24 24" role="img" aria-label="ROT_COMPLETO">'
+                  '<title>TIT_COMPLETO</title>'
                   '<path fill="url(#grad-completo)" d="M12.00 0.00 L14.69 1.95 L18.00 1.61 L19.35 4.65 L22.39 6.00 L22.05 9.31 L24.00 12.00 L22.05 14.69 L22.39 18.00 L19.35 19.35 L18.00 22.39 L14.69 22.05 L12.00 24.00 L9.31 22.05 L6.00 22.39 L4.65 19.35 L1.61 18.00 L1.95 14.69 L0.00 12.00 L1.95 9.31 L1.61 6.00 L4.65 4.65 L6.00 1.61 L9.31 1.95Z"/>'
                   '<path d="m7.6 12.3 3 3 5.8-6.2" fill="none" stroke="#fff" stroke-width="2.2" '
                   'stroke-linecap="round" stroke-linejoin="round"/></svg>')
+
+
+def icone_completo():
+    return (ICONE_COMPLETO.replace("ROT_COMPLETO", T("Ano completo", "Complete year"))
+            .replace("TIT_COMPLETO", T("Ano completo: todos os selos do ano estão na coleção",
+                                       "Complete year: every stamp of the year is in the collection")))
 
 
 # o mesmo desenho como <symbol>, para o combo do filtro Ano (app.js usa <use href="#icone-completo">)
@@ -475,31 +601,32 @@ def pagina_ano(ano, selos, anos, css, js):
     ant = anos[i - 1] if i > 0 else None
     prox = anos[i + 1] if i < len(anos) - 1 else None
     n_meu = sum("meu" in s for s in selos)
-    passo = lambda a, txt, rot: (f'<a class="passo" href="{BASE}/ano/{a}/" aria-label="{rot} {a}">{txt}</a>' if a
+    passo = lambda a, txt, rot: (f'<a class="passo" href="{L("/ano/%s/" % a)}" aria-label="{rot} {a}">{txt}</a>' if a
                                  else f'<a class="passo" aria-disabled="true">{txt}</a>')
-    passos = (f'<div class="passos">{passo(ant, "← " + str(ant) if ant else "←", "Ano anterior")}'
-              f'{passo(prox, (str(prox) + " →") if prox else "→", "Próximo ano")}</div>')
+    passos = (f'<div class="passos">{passo(ant, "← " + str(ant) if ant else "←", T("Ano anterior", "Previous year"))}'
+              f'{passo(prox, (str(prox) + " →") if prox else "→", T("Próximo ano", "Next year"))}</div>')
     dados = json.dumps([dados_modal(s) for s in selos], ensure_ascii=False,
                        separators=(",", ":")).replace("</", "<\\/")
     corpo = f"""
-<a class="voltar" href="{BASE}/arquivo/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Voltar</a>
+<a class="voltar" href="{L("/arquivo/")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>{T("Voltar", "Back")}</a>
 <section class="capa">
   <div>
-    <p class="rotulo">Brasil · selos de</p>
-    <h1 class="h1-ano">{ano}{ICONE_COMPLETO if ano_completo(selos) else ""}</h1>
-    <p class="sub" id="titulo-busca" aria-live="polite">{plural(sum(padrao(s) for s in selos), 'selo emitido', 'selos emitidos')} em {ano}.</p>
-    <div class="capa-acoes"><button type="button" class="passo" id="limpar">× Limpar filtros</button></div>
+    <p class="rotulo">{T("Brasil · selos de", "Brazil · stamps of")}</p>
+    <h1 class="h1-ano">{ano}{icone_completo() if ano_completo(selos) else ""}</h1>
+    <p class="sub" id="titulo-busca" aria-live="polite">{plural(sum(padrao(s) for s in selos), T('selo emitido', 'stamp issued'), T('selos emitidos', 'stamps issued'))} {T("em", "in")} {ano}.</p>
+    <div class="capa-acoes"><button type="button" class="passo" id="limpar">× {T("Limpar filtros", "Clear filters")}</button></div>
   </div>
   {passos}
 </section>
-{numeros(selos, ('selo', 'selos'))}
+{numeros(selos, (T('selo', 'stamp'), T('selos', 'stamps')))}
 {bloco_busca(selos, anos, ano, "".join(cartao(s, i) for i, s in enumerate(x for x in selos if padrao(x))))}
-<nav class="passos-fim" aria-label="Outros anos">{passos}</nav>
-{FICHA}
+<nav class="passos-fim" aria-label="{T("Outros anos", "Other years")}">{passos}</nav>
+{ficha_html()}
 <script id="dados" type="application/json">{dados}</script>
 """
-    desc = f"Selos {DESC_TIPOS} do Brasil de {ano}: {plural(len(selos), 'emissão', 'emissões')} com código RHM, temas e designers."
-    return pagina(f"{ano} · Selos do Brasil · {NOME}", desc, f"/ano/{ano}/", corpo, css, js,
+    desc = T(f"Selos {DESC_TIPOS} do Brasil de {ano}: {plural(len(selos), 'emissão', 'emissões')} com código RHM, temas e designers.",
+             f"{DESC_TIPOS.capitalize()} stamps of Brazil from {ano}: {plural(len(selos), 'issue', 'issues')} with RHM number, themes and designers.")
+    return pagina(f"{ano} · {T('Selos do Brasil', 'Stamps of Brazil')} · {NOME}", desc, f"/ano/{ano}/", corpo, css, js,
                   secao="arquivo")
 
 
@@ -523,13 +650,11 @@ def ultimos_adicionados(selos, n=4):
 
 
 def pagina_inicio(selos, colecoes, textos, por_rhm, css, js):
-    n_meu = sum("meu" in s for s in selos)
-    fmt = lambda n: f"{n:,}".replace(",", ".")
     ultimos = ultimos_adicionados(selos)
     dados = json.dumps([dados_modal(s) for s in ultimos], ensure_ascii=False,
                        separators=(",", ":")).replace("</", "<\\/")
     bloco_ultimos = (f"""<section class="bloco-home">
-  <header class="bloco-topo"><h2>Últimos selos</h2><a href="{BASE}/arquivo/?colecao=1">Ver a coleção →</a></header>
+  <header class="bloco-topo"><h2>{T("Últimos selos", "Latest stamps")}</h2><a href="{L("/arquivo/?colecao=1")}">{T("Ver a coleção", "See the collection")} →</a></header>
   <ul class="grade grade-ultimos">
 {''.join(cartao(s, i, mostra_ano=True) for i, s in enumerate(ultimos))}
   </ul>
@@ -538,33 +663,36 @@ def pagina_inicio(selos, colecoes, textos, por_rhm, css, js):
     corpo = f"""
 <section class="capa">
   <div>
-    <h1 class="h1-medio h1-gradiente">100 Anos de<br>Filatelia Brasileira</h1>
-    <p class="sub">Um arquivo visual da história, da arte gráfica e da memória postal do Brasil entre 1900 e 2000.</p>
-    <form class="busca-grande" action="{BASE}/arquivo/" role="search">
-      <input type="search" name="q" placeholder="Busque por título, RHM, tema, ano ou designer" aria-label="Buscar selos" autocomplete="off">
-      <button type="submit">Buscar</button>
+    <h1 class="h1-medio h1-gradiente">{T("100 Anos de<br>Filatelia Brasileira", "100 Years of<br>Brazilian Philately")}</h1>
+    <p class="sub">{T("Um arquivo visual da história, da arte gráfica e da memória postal do Brasil entre 1900 e 2000.", "A visual archive of the history, graphic art and postal memory of Brazil from 1900 to 2000.")}</p>
+    <form class="busca-grande" action="{L("/arquivo/")}" role="search">
+      <input type="search" name="q" placeholder="{T("Busque por título, RHM, tema, ano ou designer", "Search by title, RHM, theme, year or designer")}" aria-label="{T("Buscar selos", "Search stamps")}" autocomplete="off">
+      <button type="submit">{T("Buscar", "Search")}</button>
     </form>
   </div>
 </section>
-{numeros(selos, ('selo', 'selos'), links=True)}
+{numeros(selos, (T('selo', 'stamp'), T('selos', 'stamps')), links=True)}
 {bloco_ultimos}<section class="bloco-home">
-  <header class="bloco-topo"><h2>Coleções</h2><a href="{BASE}/colecoes/">Ver todas →</a></header>
+  <header class="bloco-topo"><h2>{T("Coleções", "Collections")}</h2><a href="{L("/colecoes/")}">{T("Ver todas", "See all")} →</a></header>
   {cartoes_colecoes(colecoes[:3])}
 </section>
 <section class="bloco-home">
-  <header class="bloco-topo"><h2>Textos</h2><a href="{BASE}/textos/">Ver todos →</a></header>
+  <header class="bloco-topo"><h2>{T("Textos", "Articles")}</h2><a href="{L("/textos/")}">{T("Ver todos", "See all")} →</a></header>
   {itens_textos(textos[:3], por_rhm)}
 </section>
-""" + (f"""{FICHA}
+""" + (f"""{ficha_html()}
 <script id="dados" type="application/json">{dados}</script>
 """ if ultimos else "")
-    return pagina(f"{NOME} · Selos {DESC_TIPOS} do Brasil",
-                  f"Arquivo visual dos selos {DESC_TIPOS} do Brasil de 1900 a 2000: busca, coleções e textos.",
+    return pagina(T(f"{NOME} · Selos {DESC_TIPOS} do Brasil", f"{NOME} · {DESC_TIPOS.capitalize()} stamps of Brazil"),
+                  T(f"Arquivo visual dos selos {DESC_TIPOS} do Brasil de 1900 a 2000: busca, coleções e textos.",
+                    f"Visual archive of the {DESC_TIPOS} stamps of Brazil from 1900 to 2000: search, collections and articles."),
                   "/", corpo, css, js if ultimos else None)
 
 
 def impressoes(s):
     """Técnicas de impressão do selo ("Offset e Baixo-relevo" -> ["Offset", "Baixo-relevo"])."""
+    if "_impr" in s:   # versão em inglês: as técnicas já vêm prontas
+        return s["_impr"]
     v = dict(map(tuple, s.get("ficha", []))).get("Impressão", "")
     return [x.strip() for x in re.split(r"\s+e\s+|,", v) if x.strip()]
 
@@ -573,6 +701,8 @@ FORMATOS = ["Selos", "Blocos"]   # filtro Formato: só "Folha de lembrança" vir
 
 
 def formato(s):
+    if "_fmt" in s:
+        return s["_fmt"]
     return 1 if dict(map(tuple, s.get("ficha", []))).get("Formato") == "Folha de lembrança" else 0
 
 
@@ -606,50 +736,52 @@ def indice_busca(selos):
 
 
 def pagina_arquivo(selos, anos, css, js):
-    fmt = lambda n: f"{n:,}".replace(",", ".")
+    fmt = fmt_n
     vs = visoes(selos)
     principais = vs[0]
     n_meus = [fmt(sum("meu" in s for s in v)) for v in vs]
     corpo = f"""
 <section class="capa">
   <div>
-    <p class="rotulo">Arquivo · 1900–2000</p>
-    <h1 class="h1-frase" id="titulo-busca" aria-live="polite">Todos os {fmt(len(principais))} selos</h1>
-    <p class="sub" id="sub-busca">Selos {DESC_TIPOS}, <span{troca_n(n_meus)}>{n_meus[0]}</span> deles na coleção.</p>
-    <div class="capa-acoes"><button type="button" class="passo" id="limpar" hidden>× Limpar filtros</button></div>
+    <p class="rotulo">{T("Arquivo", "Archive")} · 1900–2000</p>
+    <h1 class="h1-frase" id="titulo-busca" aria-live="polite">{T("Todos os", "All")} {fmt(len(principais))} {T("selos", "stamps")}</h1>
+    <p class="sub" id="sub-busca">{T(f"Selos {DESC_TIPOS}", DESC_TIPOS.capitalize() + " stamps")}, <span{troca_n(n_meus)}>{n_meus[0]}</span> {T("deles na coleção", "of them in the collection")}.</p>
+    <div class="capa-acoes"><button type="button" class="passo" id="limpar" hidden>× {T("Limpar filtros", "Clear filters")}</button></div>
     <script>if (/[?&](q|ano|cor|tema|impressao|designer|formato|emissao)=[^&]/.test(location.search)) document.getElementById("limpar").hidden = false;</script>
   </div>
 </section>
 {bloco_busca(selos, anos)}
-{FICHA.replace('<dialog class="ficha"', f'<dialog class="ficha" data-fichas="{BASE}/arquivo/fichas.json"', 1)}
+{ficha_html().replace('<dialog class="ficha"', f'<dialog class="ficha" data-fichas="{L("/arquivo/fichas.json")}"', 1)}
 """
-    return pagina(f"Arquivo · {NOME}", f"Todos os selos {DESC_TIPOS} do Brasil, 1900–2000: busca por título, ano, RHM, tema ou designer.",
+    return pagina(f"{T('Arquivo', 'Archive')} · {NOME}", T(f"Todos os selos {DESC_TIPOS} do Brasil, 1900–2000: busca por título, ano, RHM, tema ou designer.",
+                  f"All {DESC_TIPOS} stamps of Brazil, 1900–2000: search by title, year, RHM, theme or designer."),
                   "/arquivo/", corpo, css, js, secao="arquivo")
 
 
 def redireciona(destino):
     """Página que leva para outro endereço (mantém ?filtros e #ficha)."""
-    return f"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+    return f"""<!doctype html><html lang="{T("pt-BR", "en")}"><head><meta charset="utf-8">
 <title>{NOME}</title><meta name="robots" content="noindex">
-<meta http-equiv="refresh" content="0; url={BASE}{destino}">
-<script>location.replace("{BASE}{destino}" + location.search + location.hash)</script>
-</head><body><a href="{BASE}{destino}">Continuar</a></body></html>"""
+<meta http-equiv="refresh" content="0; url={L(destino)}">
+<script>location.replace("{L(destino)}" + location.search + location.hash)</script>
+</head><body><a href="{L(destino)}">{T("Continuar", "Continue")}</a></body></html>"""
 
 
 def pagina_404(css):
-    corpo = """
+    corpo = f"""
 <section class="capa"><div>
-  <p class="rotulo">Erro 404</p>
-  <h1>Ops.</h1>
-  <p class="sub">Esta página não existe. <a href="BASE/arquivo/">Ir para o arquivo</a>.</p>
+  <p class="rotulo">{T("Erro 404", "Error 404")}</p>
+  <h1>{T("Ops.", "Oops.")}</h1>
+  <p class="sub">{T("Esta página não existe.", "This page does not exist.")} <a href="{L("/arquivo/")}">{T("Ir para o arquivo", "Go to the archive")}</a>.</p>
 </div></section>
 """
-    corpo = corpo.replace('href="BASE/', f'href="{BASE}/')
-    return pagina(f"Página não encontrada · {NOME}", "Página não encontrada.", "/404.html", corpo, css)
+    return pagina(f"{T('Página não encontrada', 'Page not found')} · {NOME}", T("Página não encontrada.", "Page not found."), "/404.html", corpo, css)
 
 
 # ------------------------------------------------------------------ conteúdo (Markdown)
 CONTEUDO = RAIZ / "conteudo"
+MESES_EN = ["January", "February", "March", "April", "May", "June", "July",
+            "August", "September", "October", "November", "December"]
 MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho",
          "agosto", "setembro", "outubro", "novembro", "dezembro"]
 
@@ -691,7 +823,7 @@ def lista_rhm(valor):
 def data_extenso(iso):
     try:
         a, m, d = (int(x) for x in iso.split("-"))
-        return f"{d} de {MESES[m - 1]} de {a}"
+        return f"{MESES_EN[m - 1]} {d}, {a}" if LANG == "en" else f"{d} de {MESES[m - 1]} de {a}"
     except Exception:
         return iso
 
@@ -700,7 +832,7 @@ def inline(t):
     t = e(t, quote=False)
     t = re.sub(r"!\[([^\]]*)\]\(([^)\s]+)\)", lambda m: f'<img src="{m.group(2)}" alt="{m.group(1)}" loading="lazy">', t)
     t = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)",
-               lambda m: f'<a href="{(BASE + m.group(2)) if m.group(2).startswith("/") else m.group(2)}">{m.group(1)}</a>', t)
+               lambda m: f'<a href="{L(m.group(2)) if m.group(2).startswith("/") else m.group(2)}">{m.group(1)}</a>', t)
     t = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
     t = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"<em>\1</em>", t)
     t = re.sub(r"`([^`]+)`", r"<code>\1</code>", t)
@@ -710,7 +842,7 @@ def inline(t):
 def cartao_link(s):
     """Cartão que leva à página do ano com a ficha aberta (textos)."""
     rw, rh, _ = escala(s)
-    return f"""<a class="selo {'tem' if 'meu' in s else 'falta'}" data-slug="{e(s['slug'])}" href="{BASE}/ano/{s['ano']}/#{s['slug']}">
+    return f"""<a class="selo {'tem' if 'meu' in s else 'falta'}" data-slug="{e(s['slug'])}" href="{L("/ano/%s/" % s['ano'])}#{s['slug']}">
   <span class="selo-img" style="--rw:{rw:.2f}%;--rh:{rh:.2f}%">{img_tag(s)}</span>
   <span class="selo-info">
     <span class="selo-meta"><span class="selo-rhm">{e('RHM ' + s['rhm']) if s['rhm'] else '—'}</span><span class="selo-tipo">{s['ano']}</span></span>
@@ -746,6 +878,9 @@ def md(texto, por_rhm, avisos, origem):
         fg = re.fullmatch(r"\s*\{\{\s*figura\s+([\w-]+)\s*(?:\|\s*(.+?))?\s*\}\}\s*", b, re.S)
         if fg:                                   # {{figura nome | legenda}}: SVG de conteudo/textos/figuras
             arq = CONTEUDO / "textos" / "figuras" / f"{fg.group(1)}.svg"
+            arq_en = CONTEUDO / "textos" / "figuras" / "en" / f"{fg.group(1)}.svg"
+            if LANG == "en" and arq_en.exists():
+                arq = arq_en
             if arq.exists():
                 leg = f"<figcaption>{inline(' '.join(fg.group(2).split()))}</figcaption>" if fg.group(2) else ""
                 saida.append(f'<figure class="figura">{arq.read_text(encoding="utf-8").strip()}{leg}</figure>')
@@ -814,6 +949,19 @@ def le_pasta(nome):
     return itens
 
 
+def le_en(secao, meta, corpo):
+    """Versão em inglês de um .md (conteudo/en/<seção>/<mesmo nome>.md): o cabeçalho em inglês
+    vence o português (título, resumo, descrição, chamada); o resto (selos, capa, data) vem do
+    português. Sem o arquivo em inglês, fica o texto em português."""
+    arq = CONTEUDO / "en" / secao / f"{meta['slug']}.md"
+    if not arq.exists():
+        return meta, corpo, False
+    m_en, c_en = le_md(arq)
+    novo = dict(meta)
+    novo.update({k: v for k, v in m_en.items() if k != "slug"})
+    return novo, c_en, True
+
+
 def capa_img(meta, selos_lista, por_rhm):
     s = por_rhm.get(compacto(meta.get("capa", ""))) if meta.get("capa") else None
     if not s:
@@ -834,72 +982,76 @@ def cartoes_colecoes(colecoes):
     (campo "fundo: #rrggbb" no .md força outra cor), selo no alto à direita, título embaixo à esquerda."""
     cards = []
     for meta, selos_c, capa in colecoes:
-        n_meu = sum("meu" in s for s in selos_c)
         fundo = str(meta.get("fundo") or (capa or {}).get("tom") or "#e9ece9").strip()
         img = f'<span class="cartao-colecao-selo">{img_tag(capa)}</span>' if capa else ""
-        cards.append(f"""<li><a class="cartao-colecao {'tem' if capa and 'meu' in capa else 'falta'}" href="{BASE}/colecoes/{meta['slug']}/">
+        cards.append(f"""<li><a class="cartao-colecao {'tem' if capa and 'meu' in capa else 'falta'}" href="{L("/colecoes/%s/" % meta['slug'])}">
   <span class="cartao-colecao-capa" style="--fundo:{e(fundo)};--tinta:{tinta(fundo)}">
     {img}
     <span class="cartao-colecao-titulo">{e(meta.get('titulo', meta['slug']))}</span>
   </span>
   <span class="cartao-colecao-info">
-    <span class="rotulo">{plural(len(selos_c), 'selo', 'selos')} · {n_meu} na coleção</span>
+    <span class="rotulo">{plural(len(selos_c), T('selo', 'stamp'), T('selos', 'stamps'))}</span>
     {f'<span class="cartao-colecao-desc">{e(meta["descricao"])}</span>' if meta.get('descricao') else ''}
   </span>
 </a></li>""")
     if not cards:
-        return '<p class="vazio-msg">Nenhuma coleção publicada ainda.</p>'
+        return f'<p class="vazio-msg">{T("Nenhuma coleção publicada ainda.", "No collections published yet.")}</p>'
     return f'<ul class="colecoes">{"".join(cards)}</ul>'
 
 
 def pagina_colecoes(colecoes, css):
     corpo = f"""
 <section class="capa"><div>
-  <p class="rotulo">Coleções</p>
-  <h1 class="h1-medio">Coleções temáticas</h1>
-  <p class="sub">Recortes do arquivo por tema, época ou história.</p>
+  <p class="rotulo">{T("Coleções", "Collections")}</p>
+  <h1 class="h1-medio">{T("Coleções temáticas", "Thematic Collections")}</h1>
+  <p class="sub">{T("Recortes do arquivo por tema, época ou história.", "Selections from the archive by theme, period or story.")}</p>
 </div></section>
 {cartoes_colecoes(colecoes)}
 """
-    return pagina(f"Coleções · {NOME}", f"Coleções temáticas de selos {DESC_TIPOS} do Brasil.",
+    return pagina(f"{T('Coleções', 'Collections')} · {NOME}", T(f"Coleções temáticas de selos {DESC_TIPOS} do Brasil.",
+                  f"Thematic collections of {DESC_TIPOS} stamps of Brazil."),
                   "/colecoes/", corpo, css, secao="colecoes")
 
 
 def pagina_colecao(meta, corpo_md, selos_c, por_rhm, avisos, css, js):
     titulo = meta.get("titulo", meta["slug"])
-    n_meu = sum("meu" in s for s in selos_c)
     texto = md(corpo_md, por_rhm, avisos, f"colecoes/{meta['slug']}.md") if corpo_md else ""
     dados = json.dumps([dados_modal(s) for s in selos_c], ensure_ascii=False,
                        separators=(",", ":")).replace("</", "<\\/")
     corpo = f"""
-<a class="voltar" href="{BASE}/colecoes/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Voltar</a>
+<a class="voltar" href="{L("/colecoes/")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>{T("Voltar", "Back")}</a>
 <section class="capa"><div>
-  <p class="rotulo">Coleção</p>
+  <p class="rotulo">{T("Coleção", "Collection")}</p>
   <h1 class="h1-medio">{e(titulo)}</h1>
   {f'<p class="sub">{e(meta["descricao"])}</p>' if meta.get('descricao') else ''}
 </div></section>
-{numeros(selos_c, ('selo', 'selos'))}
+{numeros(selos_c, (T('selo', 'stamp'), T('selos', 'stamps')))}
 {f'<div class="texto texto-colecao">{texto}</div>' if texto else ''}
 <div class="vista">
-  <label class="ordenar"><span>Ordenar</span>
-    <select id="f-ordem" aria-label="Ordenar" data-ordena-grade>
-      <option value="antigo">Mais antigo</option>
-      <option value="recente">Mais recente</option>
-      <option value="alfa">Ordem alfabética</option>
+  <label class="ordenar"><span>{T("Ordenar", "Sort")}</span>
+    <select id="f-ordem" aria-label="{T("Ordenar", "Sort")}" data-ordena-grade>
+      <option value="antigo">{T("Mais antigo", "Oldest first")}</option>
+      <option value="recente">{T("Mais recente", "Newest first")}</option>
+      <option value="alfa">{T("Ordem alfabética", "Alphabetical")}</option>
     </select></label>
-  <p class="resultado-total">{plural(len(selos_c), 'selo', 'selos')}</p>
+  <p class="resultado-total">{plural(len(selos_c), T('selo', 'stamp'), T('selos', 'stamps'))}</p>
 </div>
 <ul class="grade">
 {''.join(cartao(s, i, mostra_ano=True) for i, s in enumerate(sorted(selos_c, key=lambda s: s["data"] or f"{s['ano']}-99")))}
 </ul>
-{FICHA}
+{ficha_html()}
 <script id="dados" type="application/json">{dados}</script>
 """
-    return pagina(f"{titulo} · Coleções · {NOME}", meta.get("descricao") or f"Coleção {titulo}: {plural(len(selos_c), 'selo', 'selos')}.",
+    return pagina(f"{titulo} · {T('Coleções', 'Collections')} · {NOME}", meta.get("descricao") or f"{T('Coleção', 'Collection')} {titulo}: {plural(len(selos_c), T('selo', 'stamp'), T('selos', 'stamps'))}.",
                   f"/colecoes/{meta['slug']}/", corpo, css, js, secao="colecoes")
 
 
 # páginas de conferência dos selos que as Configurações escondem (ícone ⓘ em cada item)
+LISTAS_AJUSTES_EN = {
+    "variantes": ("Variants", "Stamps with a letter after the number (C-996A): paper, perforation or color variations of a main stamp."),
+    "avulsos": ("Singles", "Stamps separated from a se-tenant strip (C-939, C-940…), which by default appear only as the strip (C-939-944)."),
+    "destacados": ("Detached Stamps", "Stamps cut from a souvenir sheet (C-848, from B-36), which by default appear only as the sheet."),
+}
 LISTAS_AJUSTES = {
     "variantes": ("Variantes", "variante",
                   "Selos com letra depois do código (C-996A): variações de papel, picote ou cor de um selo principal."),
@@ -912,31 +1064,33 @@ LISTAS_AJUSTES = {
 
 def pagina_lista_ajuste(chave, selos, css, js):
     titulo, campo, desc = LISTAS_AJUSTES[chave]
+    if LANG == "en":
+        titulo, desc = LISTAS_AJUSTES_EN[chave]
     lista = sorted((s for s in selos if s.get(campo)),
                    key=lambda s: (s["data"] or f"{s['ano']}-99", s["rhm"]))
     dados = json.dumps([dados_modal(s) for s in lista], ensure_ascii=False,
                        separators=(",", ":")).replace("</", "<\\/")
     corpo = f"""
-<a class="voltar" href="{BASE}/arquivo/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Voltar</a>
+<a class="voltar" href="{L("/arquivo/")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>{T("Voltar", "Back")}</a>
 <section class="capa"><div>
-  <p class="rotulo">Configurações</p>
+  <p class="rotulo">{T("Configurações", "Settings")}</p>
   <h1 class="h1-medio">{e(titulo)}</h1>
   <p class="sub">{e(desc)}</p>
 </div></section>
-{numeros(lista, ('selo', 'selos'), fixo=True)}
+{numeros(lista, (T('selo', 'stamp'), T('selos', 'stamps')), fixo=True)}
 <div class="vista">
-  <label class="ordenar"><span>Ordenar</span>
-    <select id="f-ordem" aria-label="Ordenar" data-ordena-grade>
-      <option value="antigo">Mais antigo</option>
-      <option value="recente">Mais recente</option>
-      <option value="alfa">Ordem alfabética</option>
+  <label class="ordenar"><span>{T("Ordenar", "Sort")}</span>
+    <select id="f-ordem" aria-label="{T("Ordenar", "Sort")}" data-ordena-grade>
+      <option value="antigo">{T("Mais antigo", "Oldest first")}</option>
+      <option value="recente">{T("Mais recente", "Newest first")}</option>
+      <option value="alfa">{T("Ordem alfabética", "Alphabetical")}</option>
     </select></label>
-  <p class="resultado-total">{plural(len(lista), 'selo', 'selos')}</p>
+  <p class="resultado-total">{plural(len(lista), T('selo', 'stamp'), T('selos', 'stamps'))}</p>
 </div>
 <ul class="grade">
 {''.join(cartao(s, i, mostra_ano=True) for i, s in enumerate(lista))}
 </ul>
-{FICHA}
+{ficha_html()}
 <script id="dados" type="application/json">{dados}</script>
 """
     return pagina(f"{titulo} · {NOME}", desc, f"/{chave}/", corpo, css, js, secao="arquivo")
@@ -951,7 +1105,7 @@ def itens_textos(textos, por_rhm):
         if capa:
             rw, rh, _ = escala(capa)
             img = f'<span class="selo-img {"tem" if "meu" in capa else "falta"}" style="--rw:{rw:.2f}%;--rh:{rh:.2f}%">{img_tag(capa)}</span>'
-        itens.append(f"""<li><a class="item-texto" href="{BASE}/textos/{meta['slug']}/">
+        itens.append(f"""<li><a class="item-texto" href="{L("/textos/%s/" % meta['slug'])}">
   {img}
   <span class="item-texto-info">
     <span class="rotulo">{e(data_extenso(meta.get('data', '')))}</span>
@@ -960,24 +1114,31 @@ def itens_textos(textos, por_rhm):
   </span>
 </a></li>""")
     if not itens:
-        return '<p class="vazio-msg">Nenhum texto publicado ainda.</p>'
+        return f'<p class="vazio-msg">{T("Nenhum texto publicado ainda.", "No articles published yet.")}</p>'
     return f'<ul class="lista-textos">{"".join(itens)}</ul>'
 
 
 def pagina_textos(textos, por_rhm, css):
     corpo = f"""
 <section class="capa"><div>
-  <p class="rotulo">Textos</p>
-  <h1 class="h1-medio">Artigos sobre Selos e Filatelia</h1>
-  <p class="sub">Análises que atravessam o arquivo para entender o selo brasileiro como peça de design: formatos, técnicas de impressão, tipos de emissão, cores e lettering, contados com os números e as imagens da coleção.</p>
+  <p class="rotulo">{T("Textos", "Articles")}</p>
+  <h1 class="h1-medio">{T("Artigos sobre Selos e Filatelia", "Articles on Stamps and Philately")}</h1>
+  <p class="sub">{T("Análises que atravessam o arquivo para entender o selo brasileiro como peça de design: formatos, técnicas de impressão, tipos de emissão, cores e lettering, contados com os números e as imagens da coleção.",
+                    "Studies that cut across the archive to read the Brazilian stamp as a piece of design: formats, printing techniques, issue types, color and lettering, told through the numbers and images of the collection.")}</p>
 </div></section>
 {itens_textos(textos, por_rhm)}
 """
-    return pagina(f"Artigos sobre Selos e Filatelia · {NOME}", f"Artigos sobre selos {DESC_TIPOS} do Brasil e filatelia: formatos, impressão, tipos de emissão e design.",
+    return pagina(f"{T('Artigos sobre Selos e Filatelia', 'Articles on Stamps and Philately')} · {NOME}",
+                  T(f"Artigos sobre selos {DESC_TIPOS} do Brasil e filatelia: formatos, impressão, tipos de emissão e design.",
+                    f"Articles on Brazilian {DESC_TIPOS} stamps and philately: formats, printing, issue types and design."),
                   "/textos/", corpo, css, secao="textos")
 
 
 # "proporcao: sim" no cabeçalho de um texto: box pedindo para ligar a Proporção real
+AVISO_PROPORCAO_EN = """<div class="aviso-proporcao" id="aviso-proporcao">
+    <p>To see the stamps in this article at their ideal reading size, turn on <b>True proportion</b> in the settings (the gear at the top of the page). Each stamp then appears at the right size relative to the others.</p>
+    <button type="button" class="btn-proporcao" id="aviso-proporcao-btn">Turn on True proportion</button>
+  </div>"""
 AVISO_PROPORCAO = """<div class="aviso-proporcao" id="aviso-proporcao">
     <p>Para ver os selos deste texto no tamanho ideal de leitura, ative a <b>Proporção real</b> nas configurações (a engrenagem no alto da página). Assim cada selo aparece no tamanho certo em relação aos outros.</p>
     <button type="button" class="btn-proporcao" id="aviso-proporcao-btn">Ativar Proporção real</button>
@@ -992,22 +1153,22 @@ def pagina_texto(meta, corpo_md, por_rhm, avisos, css, js):
     slugs = list(dict.fromkeys(re.findall(r'class="selo [^"]*" data-slug="([^"]+)"', texto)))
     dados = json.dumps([dados_modal(por_slug[x]) for x in slugs if x in por_slug], ensure_ascii=False,
                        separators=(",", ":")).replace("</", "<\\/")
-    modal = f'{FICHA}\n<script id="dados" type="application/json">{dados}</script>' if slugs else ""
+    modal = f'{ficha_html()}\n<script id="dados" type="application/json">{dados}</script>' if slugs else ""
     corpo = f"""
-<a class="voltar" href="{BASE}/textos/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Voltar</a>
+<a class="voltar" href="{L("/textos/")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>{T("Voltar", "Back")}</a>
 <article class="artigo">
   <header class="artigo-topo">
     <p class="rotulo">{e(data_extenso(meta.get('data', '')))}</p>
     <h1>{e(titulo)}</h1>
     {f'<p class="artigo-resumo">{e(meta["resumo"])}</p>' if meta.get('resumo') else ''}
   </header>
-  {AVISO_PROPORCAO if meta.get('proporcao') else ''}
+  {T(AVISO_PROPORCAO, AVISO_PROPORCAO_EN) if meta.get('proporcao') else ''}
   <div class="texto">{texto}</div>
-  <p class="artigo-volta"><a href="{BASE}/textos/">← Todos os textos</a></p>
+  <p class="artigo-volta"><a href="{L("/textos/")}">← {T("Todos os textos", "All articles")}</a></p>
 </article>
 {modal}
 """
-    return pagina(f"{titulo} · Textos · {NOME}", meta.get("resumo") or titulo,
+    return pagina(f"{titulo} · {T('Textos', 'Articles')} · {NOME}", meta.get("resumo") or titulo,
                   f"/textos/{meta['slug']}/", corpo, css, js if slugs else None, secao="textos")
 
 
@@ -1253,51 +1414,19 @@ def main():
     AJUSTES_JS = asset("ajustes.js")
     ADMIN_COFRE_JS = asset("admin-cofre.js")
 
-    for a in anos:
-        grava(DIST / "ano" / str(a) / "index.html", pagina_ano(a, por_ano[a], anos, css, [js, js_busca]))
-    grava(DIST / "404.html", pagina_404(css))
-    grava(DIST / "arquivo" / "indice.json", indice_busca(selos))
-    # fichas completas para o detalhe no Arquivo (carregado só quando abre a 1ª ficha)
-    grava(DIST / "arquivo" / "fichas.json", json.dumps([dados_modal(s) for s in selos], ensure_ascii=False, separators=(",", ":")))
-    grava(DIST / "arquivo" / "index.html", pagina_arquivo(selos, anos, css, [js, js_busca]))
-    grava(DIST / "busca" / "index.html", redireciona("/arquivo/"))
-    for chave in LISTAS_AJUSTES:
-        grava(DIST / chave / "index.html", pagina_lista_ajuste(chave, selos, css, js))
+    # endereço em inglês de coleções e textos: campo "url:" do .md em inglês (senão, o mesmo slug)
+    for secao in ("colecoes", "textos"):
+        for arq in sorted((CONTEUDO / "en" / secao).glob("*.md")):
+            url = le_md(arq)[0].get("url")
+            if url:
+                SLUGS_EN[(secao, arq.stem)] = url
+    sem_dados = []
+    for lang in IDIOMAS:
+        usa_idioma(lang)
+        gera_idioma(selos if lang == "pt" else selos_em_ingles(selos), por_ano, anos, css, js, js_busca, sem_dados)
+    usa_idioma("pt")
 
-    # ---- conteúdo: coleções, textos e páginas
-    por_rhm = {compacto(s["rhm"]): s for s in selos if s["rhm"]}
-    avisos = []
-    colecoes = []
-    for meta, corpo_md in le_pasta("colecoes"):
-        selos_c = []
-        for cod in lista_rhm(meta.get("selos", "")):
-            s = por_rhm.get(compacto(cod))
-            if s:
-                selos_c.append(s)
-            else:
-                avisos.append(f"colecoes/{meta['slug']}.md: RHM {cod} não encontrado")
-        colecoes.append((meta, selos_c, capa_img(meta, selos_c, por_rhm)))
-        if not meta.get("data"):
-            avisos.append(f"colecoes/{meta['slug']}.md: sem 'data' (usada para ordenar)")
-        grava(DIST / "colecoes" / meta["slug"] / "index.html",
-              pagina_colecao(meta, corpo_md, selos_c, por_rhm, avisos, css, js))
-    # mais recentes primeiro (campo data: AAAA-MM-DD)
-    colecoes.sort(key=lambda c: c[0].get("data", ""), reverse=True)
-    grava(DIST / "colecoes" / "index.html", pagina_colecoes(colecoes, css))
-
-    # "rascunho: sim" no cabeçalho: o texto só entra com RASCUNHOS=1 (prévia local, nunca no site)
-    textos = sorted((t for t in le_pasta("textos")
-                     if not t[0].get("rascunho") or os.environ.get("RASCUNHOS")),
-                    key=lambda t: t[0].get("data", ""), reverse=True)
-    for meta, corpo_md in textos:
-        grava(DIST / "textos" / meta["slug"] / "index.html", pagina_texto(meta, corpo_md, por_rhm, avisos, css, js))
-    grava(DIST / "textos" / "index.html", pagina_textos(textos, por_rhm, css))
-
-    for secao in ("sobre", "contato"):
-        arq = CONTEUDO / "paginas" / f"{secao}.md"
-        meta, corpo_md = le_md(arq) if arq.exists() else ({"slug": secao}, "Em breve.")
-        grava(DIST / secao / "index.html", pagina_simples(secao, meta, corpo_md, por_rhm, avisos, css))
-    grava(DIST / "index.html", pagina_inicio(selos, colecoes, textos, por_rhm, css, js))
+    # admin: só em português
     grava(DIST / "admin" / "index.html", pagina_admin(asset("admin.css"), asset("admin.js")))
     grava(DIST / "admin" / "cores" / "index.html", pagina_admin_cores(asset("admin.css"), asset("admin-cores.js")))
     grava(DIST / "admin" / "faltam" / "index.html", pagina_admin_faltam(asset("admin.css"), asset("admin-faltam.js")))
@@ -1305,22 +1434,88 @@ def main():
     dados_cores = {s["slug"]: [s["meu"].get("adicionado", 0), s["meu"].get("px", {})] for s in selos if "meu" in s}
     grava(DIST / "admin" / "cores" / "dados.json", json.dumps(dados_cores, ensure_ascii=False, separators=(",", ":")))
     print(f"  {len(sem_rhm)} selos sem RHM escondidos (repetem selos com código)")
-    for a in avisos:
+    for a in sem_dados:
         print("  aviso:", a)
+    print(f"Site gerado em {DIST}: {len(anos)} anos, {len(selos)} selos, "
+          f"{sum('meu' in s for s in selos)} na coleção, em {len(IDIOMAS)} idiomas.")
+
+
+def gera_idioma(selos, por_ano_pt, anos, css, js, js_busca, avisos):
+    """Todas as páginas públicas no idioma da vez (LANG)."""
+    por_slug = {s["slug"]: s for s in selos}
+    por_ano = {a: [por_slug[s["slug"]] for s in ss] for a, ss in por_ano_pt.items()}
+    en = LANG == "en"
+    for a in anos:
+        grava(destino(f"/ano/{a}/"), pagina_ano(a, por_ano[a], anos, css, [js, js_busca]))
+    grava(destino("/404.html"), pagina_404(css))
+    grava(destino("/arquivo/indice.json"), indice_busca(selos))
+    # fichas completas para o detalhe no Arquivo (carregado só quando abre a 1ª ficha)
+    grava(destino("/arquivo/fichas.json"), json.dumps([dados_modal(s) for s in selos], ensure_ascii=False, separators=(",", ":")))
+    grava(destino("/arquivo/"), pagina_arquivo(selos, anos, css, [js, js_busca]))
+    grava(destino("/busca/"), redireciona("/arquivo/"))
+    for chave in LISTAS_AJUSTES:
+        grava(destino(f"/{chave}/"), pagina_lista_ajuste(chave, selos, css, js))
+
+    # ---- conteúdo: coleções, textos e páginas
+    por_rhm = {compacto(s["rhm"]): s for s in selos if s["rhm"]}
+    aviso = lambda txt: avisos.append(f"[{LANG}] {txt}")
+    sem_en = []
+    colecoes = []
+    for meta, corpo_md in le_pasta("colecoes"):
+        if en:
+            meta, corpo_md, ok = le_en("colecoes", meta, corpo_md)
+            ok or sem_en.append(f"colecoes/{meta['slug']}")
+        selos_c = []
+        for cod in lista_rhm(meta.get("selos", "")):
+            s = por_rhm.get(compacto(cod))
+            if s:
+                selos_c.append(s)
+            elif not en:
+                aviso(f"colecoes/{meta['slug']}.md: RHM {cod} não encontrado")
+        colecoes.append((meta, selos_c, capa_img(meta, selos_c, por_rhm)))
+        if not meta.get("data") and not en:
+            aviso(f"colecoes/{meta['slug']}.md: sem 'data' (usada para ordenar)")
+        grava(destino(f"/colecoes/{meta['slug']}/"),
+              pagina_colecao(meta, corpo_md, selos_c, por_rhm, [] if en else avisos, css, js))
+    # mais recentes primeiro (campo data: AAAA-MM-DD)
+    colecoes.sort(key=lambda c: c[0].get("data", ""), reverse=True)
+    grava(destino("/colecoes/"), pagina_colecoes(colecoes, css))
+
+    # "rascunho: sim" no cabeçalho: o texto só entra com RASCUNHOS=1 (prévia local, nunca no site)
+    textos = []
+    for meta, corpo_md in le_pasta("textos"):
+        if meta.get("rascunho") and not os.environ.get("RASCUNHOS"):
+            continue
+        if en:
+            meta, corpo_md, ok = le_en("textos", meta, corpo_md)
+            ok or sem_en.append(f"textos/{meta['slug']}")
+        textos.append((meta, corpo_md))
+    textos.sort(key=lambda t: t[0].get("data", ""), reverse=True)
+    for meta, corpo_md in textos:
+        grava(destino(f"/textos/{meta['slug']}/"), pagina_texto(meta, corpo_md, por_rhm, avisos, css, js))
+    grava(destino("/textos/"), pagina_textos(textos, por_rhm, css))
+
+    for secao in ("sobre", "contato"):
+        arq = CONTEUDO / "paginas" / f"{secao}.md"
+        meta, corpo_md = le_md(arq) if arq.exists() else ({"slug": secao}, "Em breve.")
+        if en:
+            meta, corpo_md, ok = le_en("paginas", meta, corpo_md)
+            ok or secao != "sobre" or sem_en.append(f"paginas/{secao}")
+        grava(destino(f"/{secao}/"), pagina_simples(secao, meta, corpo_md, por_rhm, avisos, css))
+    grava(destino("/"), pagina_inicio(selos, colecoes, textos, por_rhm, css, js))
+    for x in sem_en:
+        aviso(f"{x}: sem versão em inglês (ficou o texto em português)")
 
     if SITE_URL:
-        urls = ([f"{SITE_URL}/", f"{SITE_URL}/arquivo/", f"{SITE_URL}/colecoes/", f"{SITE_URL}/textos/",
-                 f"{SITE_URL}/sobre/"]
-                + [f"{SITE_URL}/ano/{a}/" for a in anos]
-                + [f"{SITE_URL}/colecoes/{m['slug']}/" for m, _, _ in colecoes]
-                + [f"{SITE_URL}/textos/{m['slug']}/" for m, _ in textos])
-        grava(DIST / "sitemap.xml",
+        caminhos = (["/", "/arquivo/", "/colecoes/", "/textos/", "/sobre/"]
+                    + [f"/ano/{a}/" for a in anos]
+                    + [f"/colecoes/{m['slug']}/" for m, _, _ in colecoes]
+                    + [f"/textos/{m['slug']}/" for m, _ in textos])
+        grava(destino("/sitemap.xml"),
               '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-              + "".join(f"<url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n")
-        grava(DIST / "robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n")
-    print(f"Site gerado em {DIST}: {len(anos)} anos, {len(selos)} selos, "
-          f"{sum('meu' in s for s in selos)} na coleção, {len(colecoes)} coleções, {len(textos)} textos.")
-
+              + "".join(f"<url><loc>{SITE_URL}{L(c)[len(BASE):]}</loc></url>\n" for c in caminhos) + "</urlset>\n")
+        if not en:
+            grava(DIST / "robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\nSitemap: {SITE_URL}/en/sitemap.xml\n")
 
 if __name__ == "__main__":
     main()
