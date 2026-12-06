@@ -78,6 +78,7 @@ var EN = document.documentElement.lang === "en", LOC = EN ? "en-US" : "pt-BR";
     const s = selos.get(slug);
     if (!s) return;
     atual = slug;
+    $(".compartilha-painel").hidden = true; $(".ficha-compartilhar").setAttribute("aria-expanded", "false");
     dlg.classList.toggle("tem", !!s.meu);
     dlg.classList.toggle("falta", !s.meu);
     // a imagem só troca depois de carregada: antes, o navegador mostrava a foto anterior já com
@@ -150,6 +151,46 @@ var EN = document.documentElement.lang === "en", LOC = EN ? "en-US" : "pt-BR";
     abre(b.dataset.slug, b);
   });
   $(".ficha-fechar").addEventListener("click", fecha);
+  // compartilhar: o link aponta para a página do ano com o selo aberto (#slug)
+  const comp = $(".compartilha"), botaoComp = $(".ficha-compartilhar"), painelComp = $(".compartilha-painel");
+  const abreComp = (sim) => { painelComp.hidden = !sim; botaoComp.setAttribute("aria-expanded", String(sim)); };
+  const dadosComp = () => {
+    const s = selos.get(atual);
+    const url = new URL(comp.dataset.ano.replace("0000", s.ano) + "#" + s.slug, location.href).href;
+    const titulo = `${s.titulo} (${s.ano})`;
+    const img = $(".ficha-img img").currentSrc || "";
+    return { s, url, titulo, texto: `${titulo} · brstamps`, img };
+  };
+  botaoComp.addEventListener("click", async () => {
+    if (!atual || !selos.get(atual)) return;
+    const d = dadosComp();
+    if (navigator.share) {   // celular e navegadores com o painel do sistema
+      try { await navigator.share({ title: d.texto, url: d.url }); } catch (e) {}
+      return;
+    }
+    const u = encodeURIComponent(d.url), t = encodeURIComponent(d.texto);
+    const links = {
+      whatsapp: `https://wa.me/?text=${t}%20${u}`,
+      facebook: `https://www.facebook.com/sharer/sharer.php?u=${u}`,
+      x: `https://x.com/intent/post?text=${t}&url=${u}`,
+      linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${u}`,
+      pinterest: `https://www.pinterest.com/pin/create/button/?url=${u}&media=${encodeURIComponent(d.img)}&description=${t}`,
+      email: `mailto:?subject=${t}&body=${u}`,
+    };
+    painelComp.querySelectorAll("a[data-rede]").forEach((a) => { a.href = links[a.dataset.rede]; });
+    abreComp(painelComp.hidden);
+  });
+  $(".compartilha-copiar").addEventListener("click", async () => {
+    const b = $(".compartilha-copiar"), rotulo = EN ? "Copy link" : "Copiar link";
+    try { await navigator.clipboard.writeText(dadosComp().url); b.textContent = EN ? "Link copied" : "Link copiado"; }
+    catch (e) { b.textContent = rotulo; }
+    setTimeout(() => { b.textContent = rotulo; abreComp(false); }, 1200);
+  });
+  painelComp.addEventListener("click", (e) => { if (e.target.closest("a")) abreComp(false); });
+  dlg.addEventListener("click", (e) => { if (!painelComp.hidden && !comp.contains(e.target)) abreComp(false); });
+  dlg.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !painelComp.hidden) { e.preventDefault(); e.stopPropagation(); abreComp(false); botaoComp.focus(); }
+  });
   // tela cheia: só o selo (na maior resolução) e o botão de fechar
   const tela = document.querySelector("dialog.tela-selo");
   $(".ficha-tela").addEventListener("click", () => {

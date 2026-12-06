@@ -459,6 +459,31 @@ dialog.ficha[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto
   border: 1px solid var(--line); background: var(--paper);
 }
 .ficha-fechar:hover { border-color: var(--ink); }
+/* compartilhar: ao lado do fechar; abre o painel do sistema (celular) ou a lista de redes */
+.ficha-acoes { flex: none; display: flex; gap: 8px; }
+.compartilha { position: relative; }
+.ficha-compartilhar {
+  height: 40px; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--paper); color: var(--ink); font-size: 14px; font-weight: 600;
+}
+.ficha-compartilhar:hover, .ficha-compartilhar[aria-expanded="true"] { border-color: var(--ink); }
+.ficha-compartilhar svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: square; }
+.compartilha-painel {
+  position: absolute; z-index: 20; top: calc(100% + 8px); right: 0; width: 200px; padding: 6px;
+  background: var(--paper); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.08);
+  display: grid;
+}
+.compartilha-painel[hidden] { display: none; }
+.compartilha-painel a, .compartilha-painel button {
+  display: block; padding: 9px 12px; text-align: left; font: inherit; font-size: 14px; color: var(--ink);
+  text-decoration: none; background: none; border: 0; cursor: pointer;
+}
+.compartilha-painel a:hover, .compartilha-painel button:hover { background: var(--tile); }
+.compartilha-copiar { border-bottom: 1px solid var(--line) !important; margin-bottom: 4px; }
+@media (max-width: 640px) {
+  .ficha-compartilhar { width: 40px; padding: 0; justify-content: center; }
+  .ficha-compartilhar span { display: none; }
+}
 /* botão de tela cheia: canto inferior direito da área do selo */
 .ficha-tela {
   position: absolute; right: 12px; bottom: 12px; z-index: 1; width: 40px; height: 40px;

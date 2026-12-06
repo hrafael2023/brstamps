@@ -559,7 +559,21 @@ def ficha_html():
       <p class="rotulo ficha-rotulo"></p>
       <h2 id="ficha-titulo"></h2>
     </div>
-    <button class="ficha-fechar" type="button" aria-label="{T("Fechar", "Close")}">×</button>
+    <div class="ficha-acoes">
+      <div class="compartilha" data-ano="{L("/ano/0000/")}">
+        <button class="ficha-compartilhar" type="button" aria-haspopup="true" aria-expanded="false" title="{T("Compartilhar", "Share")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v8h14v-8"/></svg><span>{T("Compartilhar", "Share")}</span></button>
+        <div class="compartilha-painel" hidden>
+          <button type="button" class="compartilha-copiar">{T("Copiar link", "Copy link")}</button>
+          <a data-rede="whatsapp" target="_blank" rel="noopener">WhatsApp</a>
+          <a data-rede="facebook" target="_blank" rel="noopener">Facebook</a>
+          <a data-rede="x" target="_blank" rel="noopener">X</a>
+          <a data-rede="linkedin" target="_blank" rel="noopener">LinkedIn</a>
+          <a data-rede="pinterest" target="_blank" rel="noopener">Pinterest</a>
+          <a data-rede="email">E-mail</a>
+        </div>
+      </div>
+      <button class="ficha-fechar" type="button" aria-label="{T("Fechar", "Close")}">×</button>
+    </div>
   </div>
   <div class="ficha-conteudo">
     <div class="ficha-img"><img alt="" decoding="async"><p class="ficha-aviso">{T("Imagem de referência — ainda não está no acervo", "Reference image — not in the holdings yet")}</p>
