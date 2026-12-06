@@ -1,4 +1,4 @@
-// brstamps — /admin/faltam/ (Faltantes): os selos que ainda faltam na coleção, filtrados por anos
+// brstamps — /admin/faltam/ (Faltantes): os selos que ainda faltam no acervo, filtrados por anos
 // (seleção múltipla) e por emissão.
 // Usa o índice público do arquivo (arquivo/indice.json). Fica atrás do login do admin (admin-cofre.js).
 (() => {
@@ -8,7 +8,7 @@
   const fmt = (n) => n.toLocaleString("pt-BR");
   const CHAVE = "brstamps-faltam-anos";
 
-  let faltam = [];                 // selos sem foto na coleção
+  let faltam = [];                 // selos sem foto no acervo
   const anos = new Set();          // anos selecionados (vazio = todos)
   let ultimo = null;               // último ano clicado (para Shift+clique = intervalo)
 

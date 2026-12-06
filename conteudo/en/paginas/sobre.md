@@ -7,17 +7,17 @@ descricao: What brstamps is, why look at stamps as design and how to use the arc
 and postal tax stamps of Brazil, from 1900 to 2000, organized year by year.
 It brings together in one place, with good images, a century of Brazilian
 stamps, so that they can be seen, compared and studied as pieces of graphic
-design. The archive grows with the collection: every newly scanned stamp
+design. The archive grows with the holdings: every newly scanned stamp
 goes into the site.
 
 Each stamp comes with its number in the RHM catalog (the reference catalog
 of Brazilian stamps), its themes, its designers and the full technical
-record. The color images are of stamps in the collection, scanned at high
+record. The color images are of stamps in the holdings, scanned at high
 resolution.
 
 The project was born on Instagram, on the
 [@brazilianstamps](https://www.instagram.com/brazilianstamps) profile, where
-the stamps of the collection started being posted, one by one. The site is
+the stamps of the holdings started being posted, one by one. The site is
 the next step: bringing them all together in an archive that can be
 filtered, compared and searched.
 
@@ -54,7 +54,7 @@ On the **Archive** page, the filters combine with each other. Choose a year
 and a color, for example, and only the stamps from that year in that color
 will show.
 
-- **Year**: a specific year. Years marked with ✓ are complete in the collection.
+- **Year**: a specific year. Years marked with ✓ are complete in the holdings.
 - **Search**: looks in the title, the RHM number, the themes, the year and the designer's name.
 - **Format**: stamps or souvenir sheets.
 - **Issue**: commemorative, airmail, semi-postal or postal tax.
@@ -65,7 +65,7 @@ will show.
 
 The × next to each filter clears only that filter. In **Sort**, the stamps
 appear from oldest to newest, the other way around or in alphabetical order.
-The **Collection** switch shows only the stamps that are in the collection.
+The **Holdings** switch shows only the stamps that are in the holdings.
 
 Clicking a stamp opens its full record: RHM number, date, face value, print
 run, measurements, perforation, paper, watermark, printing, themes and

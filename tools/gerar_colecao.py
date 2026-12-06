@@ -70,7 +70,7 @@ def resumo_catalogo(selos):
 
     decadas = Counter(f"{s['ano'] // 10 * 10}s" for s in selos)
     return f"""Catálogo: {len(selos)} selos comemorativos, aéreos, semipostais e de taxa postal do Brasil, de {min(s['ano'] for s in selos)} a {max(s['ano'] for s in selos)}.
-Na coleção do dono do site: {sum('meu' in s for s in selos)}.
+No acervo do dono do site: {sum('meu' in s for s in selos)}.
 
 Emissão: {', '.join(f"{t} ({n})" for t, n in Counter(s['tipo'] for s in selos).most_common())}
 
@@ -86,8 +86,8 @@ Impressão:
 Cores de impressão do catálogo (um selo pode ter várias):
 {lista(Counter(v for s in selos for v in valores(s, 'Cores')))}
 
-Cor predominante (uma por selo, vista na imagem; só selos da coleção):
-{lista(Counter(s.get('cor') for s in selos if s.get('cor') and 'meu' in s)) or '- (nenhum selo da coleção classificado)'}
+Cor predominante (uma por selo, vista na imagem; só selos do acervo):
+{lista(Counter(s.get('cor') for s in selos if s.get('cor') and 'meu' in s)) or '- (nenhum selo do acervo classificado)'}
 
 Desenhistas:
 {lista(Counter(x for s in selos for x in s['desenhistas']))}
@@ -116,14 +116,15 @@ Use radicais curtos quando ajudar ("futebol", "copa").
 Use só se o pedido falar de quem desenhou.
 - impressao: o selo precisa ter um desses tipos de impressão (nomes da lista). Só se pedido.
 - cor_predominante: o selo precisa ter uma dessas cores predominantes (Vermelho, Laranja, \
-Amarelo, Verde, Azul, Roxo, Marrom, Preto, Branco, Cinza). Só vale para selos da \
-coleção do dono: com esse filtro, entram apenas os que ele tem. Use quando o pedido falar da cor \
+Amarelo, Verde, Azul, Roxo, Marrom, Preto, Branco, Cinza). Só vale para selos do \
+acervo do dono: com esse filtro, entram apenas os que ele tem. Use quando o pedido falar da cor \
 do selo ("selos azuis", "paleta quente" = Vermelho, Laranja, Amarelo). Agrupe tons: rosa e \
 vinho = Vermelho; dourado = Amarelo; sépia = Marrom; lilás = Roxo.
 - cores: cores de impressão do catálogo (nomes da lista). Use só se o pedido falar de \
 tinta/impressão específica; para "selos azuis", prefira cor_predominante.
 - formato: "todos", "so_selos" (sem blocos/folhinhas) ou "so_blocos".
-- colecao: "todos", "tenho" (só os que estão na coleção) ou "faltam".
+- colecao: "todos", "tenho" (só os que estão no acervo do dono, isto é, os selos que ele tem; \
+"na minha coleção" também quer dizer isso) ou "faltam" (os que ainda não estão no acervo).
 - quantidade: número máximo de selos (em ordem cronológica); 0 = todos.
 
 Também escreva, em português do Brasil e sem inventar fatos:

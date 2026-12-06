@@ -1,4 +1,4 @@
-// brstamps — /admin/cores/: corrige à mão a cor predominante dos selos da coleção.
+// brstamps — /admin/cores/: corrige à mão a cor predominante dos selos do acervo.
 // Grava data/cores-manuais.json ({slug: cor}) na main pela API do GitHub; o build aplica
 // essas cores por cima da análise automática e o site se atualiza em cerca de 1 minuto.
 // O login (senha + token criptografado) é o mesmo do /admin: admin-cofre.js.
@@ -39,7 +39,7 @@
   const mostraConfig = () => window.brstampsCofre.novoToken("O token do GitHub não funciona mais. Cole um token novo e crie a senha de novo.");
 
   // ---------- dados
-  let selos = [];                 // só os da coleção
+  let selos = [];                 // só os do acervo
   let manuais = {};               // slug -> cor (o que está gravado no repositório)
   let aviso = "";                 // última cor salva (fica ao lado da contagem)
   const status = (txt, tipo) => { $("cc-status").innerHTML = txt || ""; $("cc-status").className = "status cc-status" + (tipo ? " " + tipo : ""); };
@@ -99,7 +99,7 @@
     const lista = selos.filter((s) => (!cor || s.cor === cor) && termos.every((t) => s.texto.includes(t)))
       .sort(ORDENS[$("cc-ordem").value] || ORDENS.recentes);
     $("grade").innerHTML = lista.map(cartao).join("");
-    const n = `${lista.length} ${lista.length === 1 ? "selo" : "selos"} da coleção`;
+    const n = `${lista.length} ${lista.length === 1 ? "selo" : "selos"} do acervo`;
     status(aviso ? `${n} · ${aviso}` : n, aviso ? "ok" : "");
   }
   $("cc-busca").addEventListener("input", desenha);

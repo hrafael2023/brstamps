@@ -130,7 +130,7 @@ def data_versao():
 VERSAO, VERSAO_COMPLETA = _versao()
 AJUSTES_JS = ""   # definido em main() (asset com hash)
 ADMIN_COFRE_JS = ""   # login do admin (asset com hash), definido em main()
-ANOS_COMPLETOS = set()   # anos com todos os selos na coleção (definido em main())
+ANOS_COMPLETOS = set()   # anos com todos os selos no acervo (definido em main())
 CORES = ["Vermelho", "Laranja", "Amarelo", "Verde", "Azul", "Roxo", "Marrom", "Preto", "Branco", "Cinza"]
 # amostra de cada cor no filtro (círculos)
 HEX_COR = {"Vermelho": "#c62828", "Laranja": "#ef7d22", "Amarelo": "#f4c430", "Verde": "#2e8b57",
@@ -157,7 +157,7 @@ def T(pt, en):
 
 
 PARAM_EN = {"ordem": "sort", "ano": "year", "cor": "color", "tema": "theme", "impressao": "printing",
-            "formato": "format", "emissao": "issue", "colecao": "collection", "p": "page"}
+            "formato": "format", "emissao": "issue", "acervo": "holdings", "p": "page"}
 
 
 def L(caminho, lang=None):
@@ -304,7 +304,7 @@ def selos_em_ingles(selos):
 
 
 def numeros(selos, rotulo_total, links=False, fixo=False):
-    """Faixa de números: total, todos os tipos (0 quando não há) e quantos na coleção.
+    """Faixa de números: total, todos os tipos (0 quando não há) e quantos no acervo.
     rotulo_total = (singular, plural); com 1 o rótulo vai no singular.
     links=True (home): cada número vira link para o Arquivo já filtrado, com seta →.
     fixo=True: números fixos, sem trocar com as Configurações (páginas de variantes, avulsos e destacados)."""
@@ -314,13 +314,13 @@ def numeros(selos, rotulo_total, links=False, fixo=False):
         conta = lambda n, um, varios: (n, um if n == 1 else varios)
         xs = [conta(len(ss), *rotulo_total)]
         xs += [conta(sum(s["tipo"] == t for s in ss), TIPOS_SINGULAR[t], TIPOS_PLURAL[t]) for t in ORDEM_TIPOS]
-        xs.append((sum("meu" in s for s in ss), T("na coleção", "in the collection")))
+        xs.append((sum("meu" in s for s in ss), T("no acervo", "in the holdings")))
         return xs
     # padrão = sem variantes nem desmembrados; ajustes.js troca pelo valor do recorte ligado (data-n)
     cols = [itens(selos)] if fixo else [itens(v) for v in visoes(selos)]
     destinos = ([L("/arquivo/")]
                 + [L("/arquivo/?emissao=" + slug_filtro(EMISSAO_FILTRO[t])) for t in ORDEM_TIPOS]
-                + [L("/arquivo/?colecao=1")])
+                + [L("/arquivo/?acervo=1")])
     def item(i, xs):
         ns, rs = [fmt(n) for n, _ in xs], [r for _, r in xs]
         miolo = f"<b{troca_n(ns)}>{ns[0]}</b><span{troca_n(rs)}>{rs[0]}</span>"
@@ -344,7 +344,8 @@ def menu(secao):
 
 def combo_idioma(caminho, so_pt=False):
     """Combo PT / EN do topo: cada opção leva à mesma página no outro idioma."""
-    ops = "".join(f'<option value="{L(caminho, l) if not so_pt else L("/", l)}"{" selected" if l == LANG else ""} lang="{l}">{l.upper()}</option>'
+    nomes = {"pt": "Português", "en": "English"}
+    ops = "".join(f'<option value="{L(caminho, l) if not so_pt else L("/", l)}"{" selected" if l == LANG else ""} lang="{l}" data-nome="{nomes[l]}">{l.upper()}</option>'
                   for l in IDIOMAS)
     return (f'<label class="idioma"><span class="vh">{T("Idioma", "Language")}</span>'
             f'<select id="idioma" aria-label="{T("Idioma", "Language")}">{ops}</select></label>')
@@ -508,7 +509,7 @@ def ficha_html():
     <button class="ficha-fechar" type="button" aria-label="{T("Fechar", "Close")}">×</button>
   </div>
   <div class="ficha-conteudo">
-    <div class="ficha-img"><img alt="" decoding="async"><p class="ficha-aviso">{T("Imagem de referência — ainda não está na coleção", "Reference image — not in the collection yet")}</p>
+    <div class="ficha-img"><img alt="" decoding="async"><p class="ficha-aviso">{T("Imagem de referência — ainda não está no acervo", "Reference image — not in the holdings yet")}</p>
       <button class="ficha-tela" type="button" aria-label="{T("Ver só o selo, em tela cheia", "See the stamp alone, full screen")}" title="{T("Tela cheia", "Full screen")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
     <div class="ficha-corpo">
       <dl class="ficha-dados"></dl>
@@ -533,7 +534,7 @@ def limpa():
 
 def filtro_cor(selos):
     """Select de cor predominante (vira o combo de círculos). Sempre as 10 cores;
-    as que não existem entre os selos da coleção desta página vêm desabilitadas."""
+    as que não existem entre os selos do acervo desta página vêm desabilitadas."""
     tem = {s.get("cor") for s in selos if "meu" in s}
     opc = "".join(f'<option value="{nome_cor(c)}" data-hex="{HEX_COR[c]}"{"" if nome_cor(c) in tem else " disabled"}>{nome_cor(c)}</option>'
                   for c in CORES)
@@ -579,7 +580,7 @@ def bloco_busca(selos, anos, ano=None, cartoes=""):
   <span class="chaves">
   <button type="button" class="chave" role="switch" aria-checked="false" id="chave-colecao">
     <span class="chave-trilho" aria-hidden="true"><span class="chave-botao"></span></span>
-    <span class="chave-rotulo">{T("Coleção", "Collection")}</span>
+    <span class="chave-rotulo">{T("Acervo", "Holdings")}</span>
   </button>
   </span>
 </div>
@@ -589,7 +590,7 @@ def bloco_busca(selos, anos, ano=None, cartoes=""):
 
 def ano_completo(selos):
     """Todos os selos do ano (de todas as emissões: comemorativos, aéreos, semipostais, taxa
-    postal) estão na coleção. Conta os selos principais; as variantes (C-996A) não entram."""
+    postal) estão no acervo. Conta os selos principais; as variantes (C-996A) não entram."""
     principais = [s for s in selos if padrao(s)]
     return bool(principais) and all("meu" in s for s in principais)
 
@@ -604,8 +605,8 @@ ICONE_COMPLETO = ('<svg class="icone-completo" viewBox="0 0 24 24" role="img" ar
 
 def icone_completo():
     return (ICONE_COMPLETO.replace("ROT_COMPLETO", T("Ano completo", "Complete year"))
-            .replace("TIT_COMPLETO", T("Ano completo: todos os selos do ano estão na coleção",
-                                       "Complete year: every stamp of the year is in the collection")))
+            .replace("TIT_COMPLETO", T("Ano completo: todos os selos do ano estão no acervo",
+                                       "Complete year: every stamp of the year is in the holdings")))
 
 
 # o mesmo desenho como <symbol>, para o combo do filtro Ano (app.js usa <use href="#icone-completo">)
@@ -653,7 +654,7 @@ def pagina_ano(ano, selos, anos, css, js):
 
 
 def ultimos_adicionados(selos, n=4):
-    """Os n selos da coleção que entraram por último: data do commit que trouxe a 1ª foto
+    """Os n selos do acervo que entraram por último: data do commit que trouxe a 1ª foto
     (public/img/m/<slug>.*.webp). Foto refeita (girada, trocada) não conta como nova."""
     try:
         log = subprocess.run(["git", "log", "--reverse", "--diff-filter=A", "--name-only", "--format=@%ct",
@@ -676,7 +677,7 @@ def pagina_inicio(selos, colecoes, textos, por_rhm, css, js):
     dados = json.dumps([dados_modal(s) for s in ultimos], ensure_ascii=False,
                        separators=(",", ":")).replace("</", "<\\/")
     bloco_ultimos = (f"""<section class="bloco-home">
-  <header class="bloco-topo"><h2>{T("Últimos selos", "Latest stamps")}</h2><a href="{L("/arquivo/?colecao=1")}">{T("Ver a coleção", "See the collection")} →</a></header>
+  <header class="bloco-topo"><h2>{T("Últimos selos", "Latest stamps")}</h2><a href="{L("/arquivo/?acervo=1")}">{T("Ver o acervo", "See the holdings")} →</a></header>
   <ul class="grade grade-ultimos">
 {''.join(cartao(s, i, mostra_ano=True) for i, s in enumerate(ultimos))}
   </ul>
@@ -767,7 +768,7 @@ def pagina_arquivo(selos, anos, css, js):
   <div>
     <p class="rotulo">{T("Arquivo", "Archive")} · 1900–2000</p>
     <h1 class="h1-frase" id="titulo-busca" aria-live="polite">{T("Todos os", "All")} {fmt(len(principais))} {T("selos", "stamps")}</h1>
-    <p class="sub" id="sub-busca">{T(f"Selos {DESC_TIPOS}", DESC_TIPOS.capitalize() + " stamps")}, <span{troca_n(n_meus)}>{n_meus[0]}</span> {T("deles na coleção", "of them in the collection")}.</p>
+    <p class="sub" id="sub-busca">{T(f"Selos {DESC_TIPOS}", DESC_TIPOS.capitalize() + " stamps")}, <span{troca_n(n_meus)}>{n_meus[0]}</span> {T("deles no acervo", "of them in the holdings")}.</p>
     <div class="capa-acoes"><button type="button" class="passo" id="limpar" hidden>× {T("Limpar filtros", "Clear filters")}</button></div>
     <script>if (/[?&](q|ano|cor|tema|impressao|designer|formato|emissao)=[^&]/.test(location.search)) document.getElementById("limpar").hidden = false;</script>
   </div>
@@ -1145,8 +1146,8 @@ def pagina_textos(textos, por_rhm, css):
 <section class="capa"><div>
   <p class="rotulo">{T("Textos", "Articles")}</p>
   <h1 class="h1-medio">{T("Artigos sobre Selos e Filatelia", "Articles on Stamps and Philately")}</h1>
-  <p class="sub">{T("Análises que atravessam o arquivo para entender o selo brasileiro como peça de design: formatos, técnicas de impressão, tipos de emissão, cores e lettering, contados com os números e as imagens da coleção.",
-                    "Studies that cut across the archive to read the Brazilian stamp as a piece of design: formats, printing techniques, issue types, color and lettering, told through the numbers and images of the collection.")}</p>
+  <p class="sub">{T("Análises que atravessam o arquivo para entender o selo brasileiro como peça de design: formatos, técnicas de impressão, tipos de emissão, cores e lettering, contados com os números e as imagens do acervo.",
+                    "Studies that cut across the archive to read the Brazilian stamp as a piece of design: formats, printing techniques, issue types, color and lettering, told through the numbers and images of the holdings.")}</p>
 </div></section>
 {itens_textos(textos, por_rhm)}
 """
@@ -1386,7 +1387,7 @@ def pagina_admin(css, js):
 
 
 def pagina_admin_faltam(css, js):
-    """Selos que ainda faltam na coleção, com filtro de anos de seleção múltipla (só para o admin)."""
+    """Selos que ainda faltam no acervo, com filtro de anos de seleção múltipla (só para o admin)."""
     return cabeca_admin("Selos Faltantes", css, js) + config_admin() + f"""
 <div class="app" id="app" hidden>
   <aside class="painel">
@@ -1438,7 +1439,7 @@ def main():
     cores_manuais.aplica(selos)
     # selos sem código RHM ficam fora do site: são outra forma de um selo que já tem código
     # (tira se-tenant, selo de folhinha avulso, painel completo, variante de papel/picote).
-    # Exceção: se um deles estiver na coleção, aparece (para a foto não sumir sem aviso).
+    # Exceção: se um deles estiver no acervo, aparece (para a foto não sumir sem aviso).
     sem_rhm = [s for s in selos if not s["rhm"] and "meu" not in s]
     selos = [s for s in selos if s["rhm"] or "meu" in s]
     marca_variantes(selos)
@@ -1480,7 +1481,7 @@ def main():
     for a in sem_dados:
         print("  aviso:", a)
     print(f"Site gerado em {DIST}: {len(anos)} anos, {len(selos)} selos, "
-          f"{sum('meu' in s for s in selos)} na coleção, em {len(IDIOMAS)} idiomas.")
+          f"{sum('meu' in s for s in selos)} no acervo, em {len(IDIOMAS)} idiomas.")
 
 
 def gera_idioma(selos, por_ano_pt, anos, css, js, js_busca, avisos):

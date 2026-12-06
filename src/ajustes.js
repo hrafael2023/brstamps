@@ -6,9 +6,37 @@
 // Celular: o placeholder longo das buscas ("Título, ano, RHM, tema ou designer") vira só "Buscar"
 var EN = document.documentElement.lang === "en";   // var: app.js declara o mesmo
 // combo PT / EN do topo: vai para a mesma página no outro idioma (mantém a ficha aberta, #slug)
+// Computador: caixa de opções no estilo dos filtros dos selos (combo-botao / combo-painel);
+// celular: o <select> nativo, como nos filtros.
 (() => {
   const sel = document.getElementById("idioma");
-  if (sel) sel.addEventListener("change", () => { location.href = sel.value + location.hash; });
+  if (!sel) return;
+  sel.addEventListener("change", () => { location.href = sel.value + location.hash; });
+  if (!matchMedia("(min-width: 901px) and (pointer: fine)").matches) return;
+  const caixa = document.createElement("div");
+  caixa.className = "combo";
+  const atual = sel.options[sel.selectedIndex];
+  caixa.innerHTML = `<button type="button" class="combo-botao" aria-haspopup="listbox" aria-expanded="false" aria-label="${sel.getAttribute("aria-label")}">${atual.textContent}</button>
+    <div class="combo-painel" hidden><div class="combo-lista" role="listbox">${[...sel.options].map((o) =>
+      `<a role="option" class="combo-op" lang="${o.lang}" href="${o.value}" aria-selected="${o.selected}">${o.dataset.nome || o.textContent}</a>`).join("")}</div></div>`;
+  sel.hidden = true;
+  sel.after(caixa);
+  const botao = caixa.querySelector(".combo-botao"), painel = caixa.querySelector(".combo-painel");
+  const itens = () => [...painel.querySelectorAll(".combo-op")];
+  const abre = (sim) => {
+    painel.hidden = !sim; botao.setAttribute("aria-expanded", String(sim));
+    if (sim) (painel.querySelector('[aria-selected="true"]') || itens()[0]).focus({ preventScroll: true });
+  };
+  botao.addEventListener("click", () => abre(painel.hidden));
+  // leva a ficha aberta (#slug) para o outro idioma
+  painel.addEventListener("click", (e) => { const a = e.target.closest("a"); if (a) { e.preventDefault(); location.href = a.getAttribute("href") + location.hash; } });
+  painel.addEventListener("keydown", (e) => {
+    const xs = itens(), i = xs.indexOf(document.activeElement);
+    if (e.key === "Escape") { abre(false); botao.focus(); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); xs[Math.min(i + 1, xs.length - 1)].focus(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); xs[Math.max(i - 1, 0)].focus(); }
+  });
+  document.addEventListener("click", (e) => { if (!caixa.contains(e.target)) abre(false); });
 })();
 (() => {
   const mq = matchMedia("(max-width: 560px)");

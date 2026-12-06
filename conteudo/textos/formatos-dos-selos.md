@@ -60,7 +60,7 @@ O gráfico conta a história em camadas de cor:
 
 As barras mais altas são de 1982 a 1985, o auge das emissões, com mais de 60 selos por ano. Os buracos dos anos 1990 e
 de 2000 não são falta de selos, e sim de medidas: muitos selos desses anos
-ainda não têm o tamanho no catálogo nem foto na coleção.
+ainda não têm o tamanho no catálogo nem foto no acervo.
 
 ## O selo típico de cada década
 
@@ -101,4 +101,4 @@ paisagens, animais, máquinas e cenas.
 
 ---
 
-*Nota: esta análise foi feita a partir de 2.065 selos individuais do arquivo, emitidos de 1900 a 2000, sem as variantes de papel e filigrana, incluindo os selos avulsos de se-tenant e os destacados de blocos. A medida é a do catálogo, sem as pontas do picote. Quando o catálogo não traz o tamanho, usei a medida da foto da coleção, escaneada a 600 dpi, descontando 1,7 mm, que é o que as pontas do picote somam em média. Formatos que só diferem na orientação contam como um só. De 1940 a 1989, mais de 95% dos selos têm medida; os anos 1920, 1930 e, principalmente, 1990 e 2000 têm lacunas, que vão diminuir conforme novos selos entrarem na coleção. A análise será atualizada na medida em que novos selos forem cadastrados. Análise feita em 5 de dezembro de 2026, às 13h20.*
+*Nota: esta análise foi feita a partir de 2.065 selos individuais do arquivo, emitidos de 1900 a 2000, sem as variantes de papel e filigrana, incluindo os selos avulsos de se-tenant e os destacados de blocos. A medida é a do catálogo, sem as pontas do picote. Quando o catálogo não traz o tamanho, usei a medida da foto do acervo, escaneada a 600 dpi, descontando 1,7 mm, que é o que as pontas do picote somam em média. Formatos que só diferem na orientação contam como um só. De 1940 a 1989, mais de 95% dos selos têm medida; os anos 1920, 1930 e, principalmente, 1990 e 2000 têm lacunas, que vão diminuir conforme novos selos entrarem no acervo. A análise será atualizada na medida em que novos selos forem cadastrados. Análise feita em 5 de dezembro de 2026, às 13h20.*

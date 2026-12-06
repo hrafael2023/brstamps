@@ -49,7 +49,7 @@ INGLES = {
     "Parte dos selos multicoloridos, por técnica e década": "Share of multicolored stamps, by technique and decade",
     "cinza": "gray", "saturado": "saturated",
     "↕ claro em cima, escuro embaixo": "↕ light at the top, dark at the bottom",
-    "Tom predominante de cada selo da coleção, por técnica": "Dominant tone of each stamp in the collection, by technique",
+    "Tom predominante de cada selo do acervo, por técnica": "Dominant tone of each stamp in the holdings, by technique",
     "Família de cor predominante por técnica": "Dominant color family by technique",
 }
 
@@ -185,7 +185,7 @@ def fig_multicolor(sel):
 
 
 def fig_tons(sel):
-    """Cada ponto é um selo da coleção, na cor predominante medida na foto."""
+    """Cada ponto é um selo do acervo, na cor predominante medida na foto."""
     W, H = 720, 250
     painel = W / 4
     p = []
@@ -204,7 +204,7 @@ def fig_tons(sel):
         p.append(txt(x0, y1 + 16, tr("cinza"), 10.5, MUTED))
         p.append(txt(x0 + w, y1 + 16, tr("saturado"), 10.5, MUTED, "end"))
     p.append(txt(14, H - 10, tr("↕ claro em cima, escuro embaixo"), 11, MUTED))
-    return svg(W, H, "".join(p), tr("Tom predominante de cada selo da coleção, por técnica"))
+    return svg(W, H, "".join(p), tr("Tom predominante de cada selo do acervo, por técnica"))
 
 
 def fig_familias(sel):

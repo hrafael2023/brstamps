@@ -132,7 +132,7 @@
     f.cores.forEach((p) => c.push("cor: " + p));
     (f.cor_predominante || []).forEach((p) => c.push("cor predominante: " + p));
     if (f.formato !== "todos") c.push(f.formato === "so_blocos" ? "só blocos" : "sem blocos");
-    if (f.colecao !== "todos") c.push(f.colecao === "tenho" ? "só os que tenho" : "só os que faltam");
+    if (f.colecao !== "todos") c.push(f.colecao === "tenho" ? "só os do acervo" : "só os que faltam no acervo");
     if (f.quantidade) c.push("até " + f.quantidade);
     return c.map((x) => `<span class="chip">${esc(x)}</span>`).join("");
   }

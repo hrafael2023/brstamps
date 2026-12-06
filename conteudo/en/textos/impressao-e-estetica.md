@@ -8,7 +8,7 @@ one is a single color, full of fine lines and capital letters; the other is a
 small colorful painting. How much of that comes from the **printing
 technique**? Crossing the technique recorded in the catalog with the colors of
 **2,547 stamps** in the archive, and with the color measured in the photos of
-1,659 stamps in the collection, the answer is: a lot, but almost always
+1,659 stamps in the holdings, the answer is: a lot, but almost always
 together with the period.
 
 ## Four Ways of Putting Ink on Paper
@@ -74,11 +74,11 @@ sporadically until the 1960s.
 ## Tone: the Physical Effect of Each Technique
 
 Here the technique shows itself more clearly. Each dot below is a stamp from
-the collection, painted in the dominant color measured in its photo and placed
+the holdings, painted in the dominant color measured in its photo and placed
 by saturation (from gray on the left to intense on the right) and by lightness
 (light at the top, dark at the bottom).
 
-{{figura impressao-tons | Each dot is a stamp from the collection, in its dominant color. In parentheses, how many stamps have photos.}}
+{{figura impressao-tons | Each dot is a stamp from the holdings, in its dominant color. In parentheses, how many stamps have photos.}}
 
 - **Recess** is the **palest** technique: a median saturation of 0.25 and the lightest tone. The fine lines leave a lot of paper showing between them, and the eye blends ink and paper.
 - **Photogravure** is the **densest and darkest**: the deep cells carry a lot of ink, and portraits gain deep shadows.
@@ -105,7 +105,7 @@ animals and landscapes) than with the flat plate.
 ## Lettering: the Period Speaks Louder
 
 The catalog does not record the design of the letters, so this part is a
-visual reading of about 60 stamps from the collection, picked at random within
+visual reading of about 60 stamps from the holdings, picked at random within
 each technique. The pattern is clear:
 
 - **Letterpress and recess** (1920s to 1950s): "BRASIL CORREIO" in capitals, framed, with ornaments, banners and curved text. In recess, the lettering is engraved by the same hand that engraves the image: letter and picture are the same fine line.
@@ -155,4 +155,4 @@ year than about the technique.
 
 ---
 
-*Note: this analysis is based on 2,547 individual stamps in the archive, issued from 1900 to 2000, excluding varieties. The technique is the one in the catalog's Printing field; combinations such as offset and embossing count under the main technique. "Multicolored" comes from the catalog's Colors field. The dominant color, saturation and lightness are measured in the photos of the collection, scanned at 600 dpi; yellowed paper, cancellations and stains are part of the measurement. The analysis will be updated as new stamps are added. Analysis carried out on December 5, 2026, at 1:39 p.m.*
+*Note: this analysis is based on 2,547 individual stamps in the archive, issued from 1900 to 2000, excluding varieties. The technique is the one in the catalog's Printing field; combinations such as offset and embossing count under the main technique. "Multicolored" comes from the catalog's Colors field. The dominant color, saturation and lightness are measured in the photos of the holdings, scanned at 600 dpi; yellowed paper, cancellations and stains are part of the measurement. The analysis will be updated as new stamps are added. Analysis carried out on December 5, 2026, at 1:39 p.m.*

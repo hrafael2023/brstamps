@@ -18,7 +18,7 @@ O **brstamps** não reúne todos esses tipos. Ele se concentra nos selos
 
 ## Comemorativos
 
-É o tipo mais numeroso do arquivo e o coração da coleção. O
+É o tipo mais numeroso do arquivo e o coração do acervo. O
 selo comemorativo celebra uma data, um centenário, uma pessoa, um evento, uma
 campanha. Tem tiragem limitada, fica à venda por um tempo curto e quase nunca é
 reimpresso. Como cada emissão tem um tema próprio, é também onde o design muda

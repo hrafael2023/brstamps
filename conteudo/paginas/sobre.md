@@ -7,16 +7,16 @@ O **brstamps** é um arquivo visual dos selos comemorativos, aéreos, semipostai
 e de taxa postal do Brasil, de 1900 a 2000, organizado ano a ano.
 Ele reúne em um só lugar, e com boas imagens, um século de selos brasileiros,
 para que eles possam ser vistos, comparados e estudados como peças de design
-gráfico. O arquivo cresce junto com a coleção: cada selo novo digitalizado
+gráfico. O arquivo cresce junto com o acervo: cada selo novo digitalizado
 entra no site.
 
 Cada selo traz o seu número no catálogo RHM, os temas, os designers e a
-ficha técnica completa. As imagens coloridas são de exemplares da coleção,
+ficha técnica completa. As imagens coloridas são de exemplares do acervo,
 digitalizados em alta resolução.
 
 O projeto nasceu no Instagram, no perfil
-[@brazilianstamps](https://www.instagram.com/brazilianstamps), onde os selos da
-coleção começaram a ser publicados, um a um. O site é o passo seguinte: reunir
+[@brazilianstamps](https://www.instagram.com/brazilianstamps), onde os selos do
+acervo começaram a ser publicados, um a um. O site é o passo seguinte: reunir
 todos eles num arquivo que se pode filtrar, comparar e pesquisar.
 
 ## Filatelia e design
@@ -50,7 +50,7 @@ professores, ilustradores. Por isso:
 Na página **Arquivo**, os filtros se combinam entre si. Escolha um ano e uma
 cor, por exemplo, e aparecem só os selos daquele ano com aquela cor.
 
-- **Ano**: um ano específico. Os anos marcados com ✓ estão completos na coleção.
+- **Ano**: um ano específico. Os anos marcados com ✓ estão completos no acervo.
 - **Busca**: procura no título, no número RHM, nos temas, no ano e no nome do designer.
 - **Formato**: selos ou blocos.
 - **Emissão**: comemorativo, aéreo, semipostal ou taxa postal.
@@ -61,7 +61,7 @@ cor, por exemplo, e aparecem só os selos daquele ano com aquela cor.
 
 O × ao lado de cada filtro limpa só aquele filtro. Em **Ordenar**, os selos
 aparecem do mais antigo ao mais recente, ao contrário ou em ordem alfabética.
-A chave **Coleção** mostra só os selos que estão na coleção.
+A chave **Acervo** mostra só os selos que estão no acervo.
 
 Clicando num selo, você vai para a página do ano dele, com a ficha completa:
 número RHM, data, valor, tiragem, medidas, picote, papel, filigrana,

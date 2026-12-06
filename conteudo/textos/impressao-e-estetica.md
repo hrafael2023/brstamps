@@ -8,7 +8,7 @@ Um selo de 1935 e um de 1985 parecem objetos de mundos diferentes: um é de uma
 cor só, cheio de linhas finas e letras em caixa-alta; o outro é uma pequena
 pintura colorida. Quanto disso vem da **técnica de impressão**? Cruzando a
 técnica registrada no catálogo com as cores de **2.547 selos** do arquivo, e
-com a cor medida nas fotos de 1.659 selos da coleção, a resposta é: muito, mas
+com a cor medida nas fotos de 1.659 selos do acervo, a resposta é: muito, mas
 quase sempre junto com a época.
 
 Uma nota de vocabulário: no catálogo, **Tipografia** é o nome de uma técnica de
@@ -76,12 +76,12 @@ forma esporádica até os anos 1960.
 
 ## O tom: o efeito físico de cada técnica
 
-Aqui a técnica aparece mais pura. Cada ponto abaixo é um selo da coleção,
+Aqui a técnica aparece mais pura. Cada ponto abaixo é um selo do acervo,
 pintado com a cor predominante medida na foto e posicionado pela saturação
 (da esquerda, cinza, para a direita, intensa) e pela luminosidade (claro em
 cima, escuro embaixo).
 
-{{figura impressao-tons | Cada ponto é um selo da coleção, na sua cor predominante. Entre parênteses, quantos selos com foto.}}
+{{figura impressao-tons | Cada ponto é um selo do acervo, na sua cor predominante. Entre parênteses, quantos selos com foto.}}
 
 - O **recesso** é a técnica mais **pálida**: saturação mediana de 0,25 e o tom mais claro. As linhas finas deixam muito papel aparecer entre elas, e o olho mistura tinta e papel.
 - A **fotogravura** é a mais **densa e escura**: os alvéolos fundos carregam muita tinta, e os retratos ganham sombras profundas.
@@ -108,7 +108,7 @@ com a chapa plana.
 ## O lettering: a época fala mais alto
 
 O catálogo não registra o desenho das letras, então esta parte é uma leitura
-visual de cerca de 60 selos da coleção, escolhidos ao acaso em cada técnica.
+visual de cerca de 60 selos do acervo, escolhidos ao acaso em cada técnica.
 O padrão é nítido:
 
 - **Tipografia e recesso** (anos 1920 a 1950): "BRASIL CORREIO" em caixa-alta, emoldurado, com ornamentos, faixas e texto em curva. No recesso, o lettering é gravado pela mesma mão que grava a imagem: letra e desenho são o mesmo traço fino.
@@ -156,4 +156,4 @@ cores escolhidas dizem mais sobre o ano do selo do que sobre a técnica.
 
 ---
 
-*Nota: esta análise foi feita a partir de 2.547 selos individuais do arquivo, emitidos de 1900 a 2000, sem as variantes. A técnica é a do campo "Impressão" do catálogo; combinações como "Offset e Baixo-relevo" contam pela técnica principal. "Multicolorido" vem do campo "Cores" do catálogo. A cor predominante, a saturação e a luminosidade são medidas nas fotos da coleção, escaneadas a 600 dpi; papel amarelado, carimbos e manchas entram na medida. A análise será atualizada na medida em que novos selos forem cadastrados. Análise feita em 5 de dezembro de 2026, às 13h39.*
+*Nota: esta análise foi feita a partir de 2.547 selos individuais do arquivo, emitidos de 1900 a 2000, sem as variantes. A técnica é a do campo "Impressão" do catálogo; combinações como "Offset e Baixo-relevo" contam pela técnica principal. "Multicolorido" vem do campo "Cores" do catálogo. A cor predominante, a saturação e a luminosidade são medidas nas fotos do acervo, escaneadas a 600 dpi; papel amarelado, carimbos e manchas entram na medida. A análise será atualizada na medida em que novos selos forem cadastrados. Análise feita em 5 de dezembro de 2026, às 13h39.*

@@ -12,7 +12,7 @@
   // nomes dos parâmetros do endereço em inglês (/en/archive/?theme=football&issue=airmail);
   // os nomes em português continuam valendo na leitura
   const PARAM_EN = { q: "q", ordem: "sort", ano: "year", cor: "color", tema: "theme", impressao: "printing",
-    designer: "designer", formato: "format", emissao: "issue", colecao: "collection", p: "page" };
+    designer: "designer", formato: "format", emissao: "issue", acervo: "holdings", p: "page" };
   const ORDEM_EN = { antigo: "oldest", recente: "newest", alfa: "az" };
   const nomeP = (k) => (EN && PARAM_EN[k]) || k;
   const leP = (p, k) => (p.has(nomeP(k)) ? p.get(nomeP(k)) : p.get(k));
@@ -103,7 +103,7 @@
       el.value = o ? o.value : "";
     }
     campos.ano.value = ANO_FIXO;   // o ano vem do endereço da página (/ano/AAAA/), não da consulta
-    if (soColecao) soColecao.setAttribute("aria-checked", String(leP(p, "colecao") === "1"));
+    if (soColecao) soColecao.setAttribute("aria-checked", String(["acervo", "holdings", "colecao", "collection"].some((k) => p.get(k) === "1")));   // colecao/collection: links antigos
     pagina = Math.max(1, parseInt(leP(p, "p"), 10) || 1);
   }
   // filtros (menos o ano, que está no caminho) como ?consulta
@@ -114,7 +114,7 @@
       if (k !== "ano" && v && !(k === "ordem" && v === "antigo"))
         p.set(nomeP(k), COM_SLUG.includes(k) ? slug(v) : (k === "ordem" && EN ? ORDEM_EN[v] || v : v));
     }
-    if (colecaoLigada()) p.set(nomeP("colecao"), "1");
+    if (colecaoLigada()) p.set(nomeP("acervo"), "1");
     return p;
   }
   function gravaEndereco() {
@@ -151,7 +151,7 @@
   }
 
   // ---- título que descreve os filtros ativos
-  // Ex.: "Blocos amarelos impressos em offset de 1973 com o tema Futebol, de Ziraldo, na coleção"
+  // Ex.: "Blocos amarelos impressos em offset de 1973 com o tema Futebol, de Ziraldo, no acervo"
   // O tema entra como "com o tema X": são ~500 temas, quase todos substantivos ("Futebol",
   // "Papai Noel", "UNESCO"), que não viram adjetivo. A cor concorda com Selos / Blocos (masculino).
   // formas: [singular m, singular f, plural m, plural f]
@@ -173,8 +173,8 @@
   const tituloPadrao = tituloBusca ? tituloBusca.textContent : "";
   const temFiltro = () => ["formato", "emissao", "cor", "impressao", "tema", "designer", "q"].some((k) => campos[k] && campos[k].value.trim())
     || colecaoLigada();
-  // n = nº de resultados, que abre a frase: "20 blocos azuis impressos em offset na coleção"
-  // inglês: "20 blue commemorative stamps printed in offset from 1973 on the theme Football, by Ziraldo, in the collection"
+  // n = nº de resultados, que abre a frase: "20 blocos azuis impressos em offset no acervo"
+  // inglês: "20 blue commemorative stamps printed in offset from 1973 on the theme Football, by Ziraldo, in the holdings"
   const ADJ_EN = { Commemoratives: "commemorative", Airmail: "airmail", "Semi-postals": "semi-postal", "Postal tax": "postal tax" };
   function fraseEn(n) {
     const v = (k) => (campos[k] ? campos[k].value.trim() : "");
@@ -191,7 +191,7 @@
     if (tema) t += ` on the theme ${tema}`;
     const virgula = !!(des && (ano || tema));
     if (des) t += `${virgula ? "," : ""} by ${des}`;
-    if (colecao) t += (tema || virgula ? ", in the collection" : " in the collection");
+    if (colecao) t += (tema || virgula ? ", in the holdings" : " in the holdings");
     const qt = q && q.trim().replace(/^["“”]([^"“”]*)["“”]$/, "$1");
     if (q) t += `${tema || des || colecao ? "," : ""} matching “${qt}”`;
     return t;
@@ -215,7 +215,7 @@
     // vírgula antes do designer só depois de ano/tema ("de 1973, de Ziraldo"); senão "12 selos de Ziraldo"
     const virgula = !!(des && (ano || tema));
     if (des) t += `${virgula ? "," : ""} de ${des}`;
-    if (colecao) t += (tema || virgula ? ", na coleção" : " na coleção");
+    if (colecao) t += (tema || virgula ? ", no acervo" : " no acervo");
     const qt = q && q.trim().replace(/^["“”]([^"“”]*)["“”]$/, "$1");   // "C-22" entre aspas: título com “C-22”, sem aspas dobradas
     if (q) t += `${tema || des || colecao ? "," : ""} com “${qt}”`;
     return t;
@@ -227,12 +227,12 @@
     const t = frase(n);
     tituloBusca.textContent = t === null ? tituloPadrao : t + (ANO_FIXO ? "." : "");
     tituloBusca.classList.toggle("com-filtros", filtros);
-    const sub = $("sub-busca");   // Arquivo: "Selos comemorativos… deles na coleção" só sem filtros
+    const sub = $("sub-busca");   // Arquivo: "Selos comemorativos… deles no acervo" só sem filtros
     if (sub) sub.hidden = filtros;
   }
 
   // preenche um <select> de filtro mantendo o valor escolhido (mesmo que ele não esteja mais na lista)
-  // anos com todos os selos na coleção (selo "Ano completo"): vêm do build no <select id="f-ano">
+  // anos com todos os selos no acervo (selo "Ano completo"): vêm do build no <select id="f-ano">
   const COMPLETOS = new Set(((campos.ano && campos.ano.dataset.completos) || "").split(",").filter(Boolean));
   function poeOpcoes(sel, valores, rotuloVazio = TODOS, texto = (v) => v) {
     const atual = sel.value;
@@ -286,7 +286,7 @@
 
   function aplica(origem) {
     if (origem !== "inicio") pagina = 1;   // mudou filtro/busca: volta para a 1ª página
-    // cor só existe nos selos da coleção: com uma cor escolhida, o toggle Coleção fica ligado
+    // cor só existe nos selos do acervo: com uma cor escolhida, o toggle Acervo fica ligado
     if (campos.cor && campos.cor.value && soColecao) soColecao.setAttribute("aria-checked", "true");
     // trechos entre aspas são buscados exatos: "C-22" é só o C-22 (nem C-220, nem C-22A);
     // "rio" é a palavra inteira (não acha "Riograndense"). O resto da busca segue normal.
@@ -333,7 +333,7 @@
       if (exceto !== "impressao" && imp && !s.impressoes.includes(imp)) return false;
       if (exceto !== "formato" && fmt && s.formato !== fmt) return false;
       if (exceto !== "emissao" && emi && EMISSOES[s.tipo] !== emi) return false;
-      if (exceto !== "cor" && cor && (!s.meu || s.cor !== cor)) return false;   // cor: só os da coleção
+      if (exceto !== "cor" && cor && (!s.meu || s.cor !== cor)) return false;   // cor: só os do acervo
       // cada palavra tem que aparecer (no texto ou no RHM sem pontuação: "c92" = "C-92")
       return termos.every((t) => s.texto.includes(t) || (compacto(t) && s.rhmc.includes(compacto(t))));
     };
@@ -406,7 +406,7 @@
   campos.ano.addEventListener("change", () => irParaAno(campos.ano.value));
   if (soColecao) soColecao.addEventListener("click", () => {
     const liga = !colecaoLigada();
-    if (!liga && campos.cor) campos.cor.value = "";   // desligar Coleção tira a cor
+    if (!liga && campos.cor) campos.cor.value = "";   // desligar Acervo tira a cor
     soColecao.setAttribute("aria-checked", String(liga));
     aplica();
   });

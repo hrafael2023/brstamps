@@ -60,7 +60,7 @@ The chart tells the story in layers of color:
 The tallest bars run from 1982 to 1985, the peak of issuing, with more than 60
 stamps a year. The gaps in the 1990s and in 2000 are not a lack of stamps but a
 lack of measurements: many stamps from those years still have no size in the
-catalog and no photo in the collection.
+catalog and no photo in the holdings.
 
 ## The Typical Stamp of Each Decade
 
@@ -101,4 +101,4 @@ on their side**, with more landscapes, animals, machines and scenes.
 
 ---
 
-*Note: this analysis is based on 2,065 individual stamps in the archive, issued from 1900 to 2000, excluding paper and watermark varieties, and including single stamps from se-tenant issues and stamps detached from souvenir sheets. The measurement is the catalog's, without the perforation tips. When the catalog gives no size, I used the measurement from the collection's photo, scanned at 600 dpi, minus 1.7 mm, which is what the perforation tips add on average. Formats that differ only in orientation count as one. From 1940 to 1989, more than 95% of the stamps have a measurement; the 1920s, the 1930s and, above all, the 1990s and 2000 have gaps, which will shrink as new stamps join the collection. The analysis will be updated as new stamps are added. Analysis carried out on December 5, 2026, at 1:20 p.m.*
+*Note: this analysis is based on 2,065 individual stamps in the archive, issued from 1900 to 2000, excluding paper and watermark varieties, and including single stamps from se-tenant issues and stamps detached from souvenir sheets. The measurement is the catalog's, without the perforation tips. When the catalog gives no size, I used the measurement from the photo in the holdings, scanned at 600 dpi, minus 1.7 mm, which is what the perforation tips add on average. Formats that differ only in orientation count as one. From 1940 to 1989, more than 95% of the stamps have a measurement; the 1920s, the 1930s and, above all, the 1990s and 2000 have gaps, which will shrink as new stamps join the holdings. The analysis will be updated as new stamps are added. Analysis carried out on December 5, 2026, at 1:20 p.m.*

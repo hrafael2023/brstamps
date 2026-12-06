@@ -18,7 +18,7 @@ it is in the archive.
 
 ## Commemoratives
 
-This is the largest type in the archive and the heart of the collection. A
+This is the largest type in the archive and the heart of the holdings. A
 commemorative stamp celebrates a date, a centenary, a person, an event, a
 campaign. It has a limited print run, stays on sale for a short time and is
 almost never reprinted. Since each issue has its own subject, it is also
