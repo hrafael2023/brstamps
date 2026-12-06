@@ -528,7 +528,13 @@ dialog.tela-selo.falta img { opacity: .45; mix-blend-mode: multiply; filter: non
   .ficha-img img { inset: 8% 10% 12%; width: 80%; height: 80%; }
   .ficha-corpo { overflow: visible; padding: 20px; }
   .ficha-topo { padding: 14px 12px 12px 20px; }
-  .ficha-topo h2 { font-size: 19px; }
+  /* altura fixa (rótulo em 1 linha, título em 2): o selo não pula de lugar ao navegar */
+  .ficha-topo > div:first-child { min-width: 0; }
+  .ficha-topo .rotulo { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ficha-topo h2 {
+    font-size: 19px; height: 2.4em;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+  }
   .ficha-rodape { padding: 10px 12px; }
   .ficha-rodape button { padding: 0 14px; }
 }
