@@ -429,7 +429,7 @@ dialog.ficha {
 dialog.ficha::backdrop { background: rgba(14, 22, 20, .55); backdrop-filter: blur(3px); }
 /* conteúdo rola; a barra de navegação fica sempre embaixo */
 /* topo e rodapé fixos; só o conteúdo do meio rola */
-dialog.ficha[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; animation: abre .22s ease-out; }
+dialog.ficha[open] { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; animation: abre .22s ease-out; }
 .ficha-topo {
   display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
   padding: 18px 16px 16px 28px; border-bottom: 1px solid var(--line); background: var(--paper);
@@ -531,9 +531,12 @@ dialog.tela-selo.falta img { opacity: .45; mix-blend-mode: multiply; filter: non
   /* altura fixa (rótulo em 1 linha, título em 2): o selo não pula de lugar ao navegar */
   .ficha-topo > div:first-child { min-width: 0; }
   .ficha-topo .rotulo { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ficha-topo h2 {
-    font-size: 19px; height: 2.4em;
-    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+  .ficha-topo h2 { font-size: 19px; height: 2.4em; overflow: hidden; }
+  .ficha-topo h2 > span { display: block; }
+  /* título com mais de 2 linhas: sobe devagar até o fim, espera e volta */
+  .ficha-topo h2.rola > span { animation: rola-titulo 9s ease-in-out 1s infinite; }
+  @media (prefers-reduced-motion: reduce) {
+    .ficha-topo h2.rola > span { animation: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   }
   .ficha-rodape { padding: 10px 12px; }
   .ficha-rodape button { padding: 0 14px; }
@@ -815,3 +818,4 @@ main.wrap { padding-bottom: 48px; }   /* sem rodapé: respiro no fim da página 
   .topo .idioma { display: none; }
   .gv-idioma { display: flex; }
 }
+@keyframes rola-titulo { 0%, 22% { transform: none; } 45%, 72% { transform: translateY(var(--rola)); } 95%, 100% { transform: none; } }

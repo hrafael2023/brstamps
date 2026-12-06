@@ -120,6 +120,18 @@ document.querySelectorAll(".compartilha[data-url]").forEach((c) =>
     mostra(o[n]);
   }
 
+  // celular: o título tem altura fixa de 2 linhas; se passar disso, rola devagar para mostrar o resto
+  function rolaTitulo() {
+    const h2 = $(".ficha-topo h2"), txt = h2.firstElementChild;
+    if (!txt) return;
+    h2.classList.remove("rola");
+    const sobra = txt.offsetHeight - h2.clientHeight;
+    if (sobra > 2 && getComputedStyle(h2).overflow === "hidden") {
+      h2.style.setProperty("--rola", `-${sobra}px`);
+      h2.classList.add("rola");
+    }
+  }
+  addEventListener("resize", () => { if (dlg.open) rolaTitulo(); });
   function mostra(slug) {
     const s = selos.get(slug);
     if (!s) return;
@@ -136,8 +148,9 @@ document.querySelectorAll(".compartilha[data-url]").forEach((c) =>
       escalaFicha();
     });
     $(".ficha-aviso").hidden = !!s.meu;
-    $(".ficha-rotulo").textContent = [s.rhm ? "RHM " + s.rhm : null, s.tipo, s.ano].filter(Boolean).join(" · ");
-    $(".ficha-topo h2").textContent = s.titulo;
+    $(".ficha-rotulo").textContent = [s.rhm ? "RHM " + s.rhm : null, s.ano].filter(Boolean).join(" · ");
+    $(".ficha-topo h2").innerHTML = `<span>${esc(s.titulo)}</span>`;
+    requestAnimationFrame(rolaTitulo);
     $(".ficha-dados").innerHTML = s.ficha.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
     const o = ordem(), pos = o.indexOf(slug);
     $(".ficha-contador").textContent = pos < 0 ? "" : `${(pos + 1).toLocaleString(LOC)} ${EN ? "of" : "de"} ${o.length.toLocaleString(LOC)}`;
