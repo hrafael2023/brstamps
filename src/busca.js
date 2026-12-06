@@ -62,7 +62,12 @@
     .then((r) => r.json())
     .then((ix) => {
       REF = ix.ref; OCUPA = ix.ocupa;
-      selos = ix.selos.map(([slug, ano, data, titulo, rhm, tipo, temas, des, img, w, h, srcset, mmw, mmh, meu, cor, imp, fmt, variante, avulso, faixa, destacado]) => {
+      // imagem compacta no índice: chave + larguras (ver indice_busca no build.py)
+      // (ix.img: pasta das imagens, a mesma nos dois idiomas; BASE no inglês termina em /en)
+      const urlImg = (k, ws) => `${ix.img}${k}${ws.length ? "." + ws[0] : ""}.webp`;
+      const srcsetImg = (k, ws) => ws.map((x) => `${ix.img}${k}.${x}.webp ${x}w`).join(", ");
+      selos = ix.selos.map(([slug, ano, data, titulo, rhm, tipo, temas, des, chaveImg, w, h, larguras, mmw, mmh, meu, cor, imp, fmt, variante, avulso, faixa, destacado]) => {
+        const img = urlImg(chaveImg, larguras), srcset = srcsetImg(chaveImg, larguras);
         const t = temas.map((i) => ix.temas[i]);
         const d = des.map((i) => ix.desenhistas[i]);
         const im = (imp || []).map((i) => ix.impressoes[i]);
@@ -140,6 +145,8 @@
   // leva o campo de busca para o topo da tela (abaixo do cabeçalho fixo), escondendo a capa
   // a ficha (app.js) navega por TODOS os resultados da busca, não só pela página atual
   window.brstampsOrdem = () => resultado.map((s) => s.slug);
+  // ano de um selo: a ficha do Arquivo baixa só o arquivo de fichas desse ano
+  window.brstampsAnoDe = (slug) => { const s = selos.find((x) => x.slug === slug); return s ? s.ano : null; };
 
   function rolaParaBusca() {
     // rola até a frase do título (nº de selos + filtros); no Arquivo, desde o topo da capa

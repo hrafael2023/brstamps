@@ -12,11 +12,11 @@
   const anos = new Set();          // anos selecionados (vazio = todos)
   let ultimo = null;               // último ano clicado (para Shift+clique = intervalo)
 
-  // linha do índice: [slug, ano, data, titulo, rhm, tipo, temas, des, img, w, h, srcset, mm0, mm1, meu, cor, impr, formato, variante, avulso, faixa, destacado]
+  // linha do índice: [slug, ano, data, titulo, rhm, tipo, temas, des, chave da imagem, w, h, larguras, mm0, mm1, meu, cor, impr, formato, variante, avulso, faixa, destacado]
   async function carrega() {
     const ix = await (await fetch(BASE + "/arquivo/indice.json", { cache: "no-store" })).json();
     faltam = ix.selos.filter((l) => !l[14]).map((l) => ({
-      slug: l[0], ano: l[1], data: l[2] || `${l[1]}-99`, titulo: l[3], rhm: l[4], tipo: l[5], img: l[8],
+      slug: l[0], ano: l[1], data: l[2] || `${l[1]}-99`, titulo: l[3], rhm: l[4], tipo: l[5], img: `${ix.img}${l[8]}${l[11].length ? "." + l[11][0] : ""}.webp`,
       variante: !!l[18], avulso: !!l[19], destacado: !!l[21],
     }));
   }

@@ -59,8 +59,8 @@
         fetch(BASE + "/admin/cores/dados.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
       ]);
       manuais = m.dados;
-      selos = ix.selos.filter((x) => x[14]).map(([slug, ano, data, titulo, rhm, , , , img, , , , , , , cor]) =>
-        ({ slug, ano, data: data || `${ano}-99`, titulo, rhm, img, cor: manuais[slug] || cor || "" }))
+      selos = ix.selos.filter((x) => x[14]).map(([slug, ano, data, titulo, rhm, , , , chave, , , larg, , , , cor]) =>
+        ({ slug, ano, data: data || `${ano}-99`, titulo, rhm, img: `${ix.img}${chave}${larg.length ? "." + larg[0] : ""}.webp`, cor: manuais[slug] || cor || "" }))
         .sort((a, b) => a.data.localeCompare(b.data) || a.rhm.localeCompare(b.rhm, "pt", { numeric: true }));
       selos.forEach((s) => {
         s.texto = norm([s.titulo, s.rhm, s.rhm.replace(/-/g, ""), s.ano].join(" "));

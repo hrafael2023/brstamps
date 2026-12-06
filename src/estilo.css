@@ -238,11 +238,7 @@ button { font: inherit; color: inherit; }
 .voltar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .voltar:hover { border-color: var(--ink); color: var(--ink); }
 
-/* ---------- migalhas e cabeçalho da página ---------- */
-.migalhas { font-size: 13px; color: var(--muted); padding: 20px 0 0; }
-.migalhas a { text-decoration: none; }
-.migalhas a:hover { color: var(--ink); }
-.migalhas span { margin: 0 8px; }
+/* ---------- cabeçalho da página ---------- */
 
 .capa {
   border: 1px solid var(--line); margin-top: 16px;
@@ -390,8 +386,7 @@ html:not(.ajustado) .selo:hover .selo-img img { transform: translate(-50%, -50%)
   margin: 0; font-size: 16px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-.selo-temas, .selo-autor { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.4; }
-.selo-temas { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.selo-autor { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.4; }
 .selo-autor b { font-weight: 500; color: var(--ink-2); }
 
 /* ---------- home: grade de anos ---------- */

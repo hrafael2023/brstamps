@@ -3,7 +3,8 @@ var EN = document.documentElement.lang === "en", LOC = EN ? "en-US" : "pt-BR";
 // brstamps — ficha completa do selo (modal). A escala (Proporção real) fica nas Configurações (ajustes.js).
 (() => {
   // ---------- ficha do selo (modal)
-  // Dados: no ano e nas coleções vêm na página (#dados); no Arquivo, de fichas.json (carregado na 1ª abertura).
+  // Dados: no ano e nas coleções vêm na página (#dados); no Arquivo, de /arquivo/fichas/<ano>.json,
+  // baixado só para o ano do selo aberto (e dos vizinhos, ao navegar).
   // Navegação: segue a lista que está na tela (filtros e ordem); no Arquivo, todos os resultados da busca.
   const dlg = document.querySelector("dialog.ficha");
   if (!dlg) return;
@@ -11,11 +12,17 @@ var EN = document.documentElement.lang === "en", LOC = EN ? "en-US" : "pt-BR";
   const urlFichas = dlg.dataset.fichas || "";
   const selos = new Map();
   if (dadosEl) JSON.parse(dadosEl.textContent).forEach((s) => selos.set(s.slug, s));
-  let carregando = null;
-  const carrega = () => {
-    if (!urlFichas) return Promise.resolve();
-    return carregando || (carregando = fetch(urlFichas).then((r) => r.json())
-      .then((lista) => lista.forEach((s) => selos.set(s.slug, s))));
+  const anos = new Map();   // ano -> Promise (fichas do ano baixadas)
+  const carrega = (slug) => {
+    if (!urlFichas || selos.has(slug)) return Promise.resolve();
+    const ano = window.brstampsAnoDe ? window.brstampsAnoDe(slug) : null;
+    if (!ano) return Promise.resolve();
+    if (!anos.has(ano)) {
+      anos.set(ano, fetch(`${urlFichas}${ano}.json`).then((r) => r.json())
+        .then((lista) => lista.forEach((s) => selos.set(s.slug, s)))
+        .catch(() => anos.delete(ano)));   // falhou (rede): tenta de novo na próxima
+    }
+    return anos.get(ano);
   };
   const $ = (sel) => dlg.querySelector(sel);
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -57,12 +64,13 @@ var EN = document.documentElement.lang === "en", LOC = EN ? "en-US" : "pt-BR";
   // deixa prontos o anterior e o próximo, para a troca ser imediata
   function vizinhos(slug) {
     const o = ordem(), p = o.indexOf(slug);
-    [o[p - 1], o[p + 1]].forEach((x) => x && carregaImg(selos.get(x)));
+    [o[p - 1], o[p + 1]].forEach((x) => x && carrega(x).then(() => carregaImg(selos.get(x))));
   }
 
-  function passo(d) {
+  async function passo(d) {
     const o = ordem(), p = o.indexOf(atual), n = p + d;
     if (p < 0 || n < 0 || n >= o.length) return;   // sem loop: para no primeiro e no último
+    await carrega(o[n]);
     mostra(o[n]);
   }
 
@@ -117,7 +125,7 @@ var EN = document.documentElement.lang === "en", LOC = EN ? "en-US" : "pt-BR";
   document.addEventListener("escala", () => dlg.open && escalaFicha());
 
   async function abre(slug, cartao) {
-    await carrega();
+    await carrega(slug);
     if (!selos.has(slug)) return;
     origem = cartao || null;
     mostra(slug);

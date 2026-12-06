@@ -738,14 +738,17 @@ def indice_busca(selos):
     ii = {x: i for i, x in enumerate(impr)}
     linhas = []
     for s in selos:
+        # imagem compacta: chave "m/<slug>.<hash>" + larguras [400, 800, …] (img/m/<chave>.<largura>.webp)
+        # ou "c/<slug>.<hash>" + [] (img/c/<chave>.webp); o JavaScript monta os endereços
         if "meu" in s:
             src = s["meu"]["src"]
             larg = sorted(int(w) for w in src)
-            img = f"{BASE}/{src[str(larg[0])]}"
-            srcset = ", ".join(f"{BASE}/{src[str(w)]} {w}w" for w in larg)
+            chave = re.fullmatch(r"img/(m/.+)\.\d+\.webp", src[str(larg[0])]).group(1)
+            assert all(src[str(x)] == f"img/{chave}.{x}.webp" for x in larg), s["slug"]
+            img, srcset = chave, larg
             w, h = s["meu"]["w"], s["meu"]["h"]
         else:
-            img, srcset = f"{BASE}/{s['cat']['src']}", ""
+            img, srcset = re.fullmatch(r"img/(c/.+)\.webp", s["cat"]["src"]).group(1), []
             w, h = s["cat"]["w"], s["cat"]["h"]
         linhas.append([s["slug"], s["ano"], s["data"], s["titulo"], s["rhm"],
                        ORDEM_TIPOS.index(s["tipo"]),
@@ -753,7 +756,7 @@ def indice_busca(selos):
                        img, w, h, srcset, s["mm"][0], s["mm"][1], 1 if "meu" in s else 0, s.get("cor", ""),
                        [ii[x] for x in impressoes(s)], formato(s), 1 if s.get("variante") else 0,
                        1 if s.get("avulso") else 0, s.get("faixa", ""), 1 if s.get("destacado") else 0])
-    return json.dumps({"ref": REF_MM, "ocupa": OCUPA, "temas": temas, "desenhistas": desenh,
+    return json.dumps({"img": f"{BASE}/img/", "ref": REF_MM, "ocupa": OCUPA, "temas": temas, "desenhistas": desenh,
                        "impressoes": impr, "formatos": FORMATOS,
                        "selos": linhas}, ensure_ascii=False, separators=(",", ":"))
 
@@ -774,7 +777,7 @@ def pagina_arquivo(selos, anos, css, js):
   </div>
 </section>
 {bloco_busca(selos, anos)}
-{ficha_html().replace('<dialog class="ficha"', f'<dialog class="ficha" data-fichas="{L("/arquivo/fichas.json")}"', 1)}
+{ficha_html().replace('<dialog class="ficha"', f'<dialog class="ficha" data-fichas="{L("/arquivo/fichas/")}"', 1)}
 """
     return pagina(f"{T('Arquivo', 'Archive')} · {NOME}", T(f"Todos os selos {DESC_TIPOS} do Brasil, 1900–2000: busca por título, ano, RHM, tema ou designer.",
                   f"All {DESC_TIPOS} stamps of Brazil, 1900–2000: search by title, year, RHM, theme or designer."),
@@ -1493,8 +1496,11 @@ def gera_idioma(selos, por_ano_pt, anos, css, js, js_busca, avisos):
         grava(destino(f"/ano/{a}/"), pagina_ano(a, por_ano[a], anos, css, [js, js_busca]))
     grava(destino("/404.html"), pagina_404(css))
     grava(destino("/arquivo/indice.json"), indice_busca(selos))
-    # fichas completas para o detalhe no Arquivo (carregado só quando abre a 1ª ficha)
-    grava(destino("/arquivo/fichas.json"), json.dumps([dados_modal(s) for s in selos], ensure_ascii=False, separators=(",", ":")))
+    # fichas completas para o detalhe no Arquivo, uma por ano (/arquivo/fichas/1972.json): a ficha
+    # baixa só o ano do selo aberto (o arquivo único tinha 2,7 MB, pesado no celular)
+    for a in anos:
+        grava(destino(f"/arquivo/fichas/{a}.json"),
+              json.dumps([dados_modal(s) for s in selos if s["ano"] == a], ensure_ascii=False, separators=(",", ":")))
     grava(destino("/arquivo/"), pagina_arquivo(selos, anos, css, [js, js_busca]))
     grava(destino("/busca/"), redireciona("/arquivo/"))
     for chave in LISTAS_AJUSTES:
