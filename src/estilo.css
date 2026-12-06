@@ -74,6 +74,12 @@ button { font: inherit; color: inherit; }
 .idioma .combo-botao:hover, .idioma .combo-botao[aria-expanded="true"] { border-color: var(--ink); }
 .idioma .combo-painel { width: 180px; left: auto; right: 0; top: calc(100% + 8px); }
 .idioma .combo-op { text-decoration: none; }
+/* compartilhar no cabeçalho (qualquer página): só o ícone, no quadro de 40px da engrenagem */
+.compartilha-topo { margin-left: -20px; flex: 0 0 auto; }
+.compartilha-topo .ficha-compartilhar { width: 40px; padding: 0; justify-content: center; }
+.compartilha-topo .ficha-compartilhar span { display: none; }
+.compartilha-topo .ficha-compartilhar svg { width: 18px; height: 18px; stroke-width: 1.8; }
+@media (max-width: 900px) { .compartilha-topo { margin-left: 0; } }
 /* menu do celular */
 .menu-movel { display: none; }
 .menu-movel summary {
@@ -101,7 +107,13 @@ button { font: inherit; color: inherit; }
 }
 .busca-topo input:focus { outline: none; border-color: var(--ink); }
 .busca-topo input::placeholder { color: #a3aaa7; opacity: 1; }
-@media (max-width: 640px) { .busca-topo input { width: 140px; } .marca-nome { display: none; } }
+@media (max-width: 640px) {
+  .topo .wrap { gap: 8px; }
+  .busca-topo { flex: 1 1 auto; min-width: 0; }
+  .busca-topo input { width: 100%; padding-left: 30px; background-position: 9px 50%; }
+  .idioma select { padding: 0 22px 0 9px; background-position: right 8px center; }
+  .marca-nome { display: none; }
+}
 .h1-medio { font-size: clamp(44px, 7vw, 96px) !important; letter-spacing: -.045em !important; }
 /* início: título em gradiente verde → amarelo */
 .h1-gradiente { width: fit-content; max-width: 100%; background: linear-gradient(90deg, #009c3b 0%, #6dbb1e 50%, #f2c200 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; padding-bottom: .08em; }

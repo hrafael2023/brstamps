@@ -39,6 +39,10 @@ function brstampsCompartilha(comp, dados) {
     if (e.key === "Escape" && !painel.hidden) { e.preventDefault(); e.stopPropagation(); abre(false); botao.focus(); }
   });
 }
+// cabeçalho: compartilha a página atual (com os filtros), com a imagem de prévia dela
+document.querySelectorAll(".compartilha[data-pagina]").forEach((c) =>
+  brstampsCompartilha(c, () => ({ url: location.href.split("#")[0], texto: document.title,
+    img: (document.querySelector('meta[property="og:image"]') || {}).content || "" })));
 // página do selo: os dados estão no próprio botão
 document.querySelectorAll(".compartilha[data-url]").forEach((c) =>
   brstampsCompartilha(c, () => ({ url: c.dataset.url, texto: c.dataset.texto, img: c.dataset.img })));

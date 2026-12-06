@@ -463,6 +463,7 @@ def pagina(titulo, descricao, caminho, corpo, css, js=None, secao="", so_pt=Fals
   <form class="busca-topo" action="{L("/arquivo/")}" role="search">
     <input type="search" name="q" placeholder="{T("Buscar", "Search")}" aria-label="{T("Buscar por título, ano, RHM, tema ou designer", "Search by title, year, RHM, theme or designer")}" autocomplete="off">
   </form>
+  {compartilha_html('data-pagina="1"', " compartilha-topo")}
   {combo_idioma(caminho, so_pt)}
   <details class="menu-movel">
     <summary aria-label="{T("Abrir menu", "Open menu")}"><span></span><span></span><span></span></summary>
@@ -573,11 +574,11 @@ def dados_modal(s):
     return d
 
 
-def compartilha_html(dados):
+def compartilha_html(dados, classe=""):
     """Botão Compartilhar + lista de redes (o app.js liga; dados: atributos data-* com o link)."""
     redes = "".join(f'<a data-rede="{r}" target="_blank" rel="noopener">{n}</a>' for r, n in
                     (("whatsapp", "WhatsApp"), ("facebook", "Facebook"), ("x", "X"), ("linkedin", "LinkedIn"), ("pinterest", "Pinterest")))
-    return f"""<div class="compartilha" {dados}>
+    return f"""<div class="compartilha{classe}" {dados}>
         <button class="ficha-compartilhar" type="button" aria-haspopup="true" aria-expanded="false" title="{T("Compartilhar", "Share")}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg><span>{T("Compartilhar", "Share")}</span></button>
         <div class="compartilha-painel" hidden>
           <button type="button" class="compartilha-copiar">{T("Copiar link", "Copy link")}</button>
