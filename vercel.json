@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "",
+  "installCommand": "python3 -m pip install --quiet --disable-pip-version-check pillow",
   "buildCommand": "SITE_URL=https://brstamps.org BASE_PATH= python3 build.py",
   "outputDirectory": "dist",
   "trailingSlash": true,

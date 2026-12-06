@@ -24,6 +24,10 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "tools"))
 import cores_manuais   # tools/cores_manuais.py: a cor do /admin/cores/ vence a automática
+try:
+    import og   # tools/og.py: imagens de compartilhamento (precisa do Pillow; sem ele, sai sem og:image)
+except ImportError:
+    og = None
 
 RAIZ = Path(__file__).resolve().parent
 DIST = RAIZ / "dist"
@@ -351,14 +355,61 @@ def combo_idioma(caminho, so_pt=False):
             f'<select id="idioma" aria-label="{T("Idioma", "Language")}">{ops}</select></label>')
 
 
-def pagina(titulo, descricao, caminho, corpo, css, js=None, secao="", so_pt=False):
-    """caminho: endereço da página no formato português (/ano/1950/); so_pt: sem versão em inglês."""
+OG_IMAGENS = {}   # chave -> endereço da imagem já gerada (a mesma serve aos dois idiomas)
+OG_PADRAO = ""    # imagem das páginas sem imagem própria (definida em gera_idioma)
+
+
+def og_imagem(chave, selos, fundo="#f3f4f1", marca=False):
+    """Imagem de compartilhamento (1200 × 630, tools/og.py) com os selos do acervo da lista, na
+    proporção real. Vai para dist/og/<chave>.<hash>.jpg; o hash muda quando os selos, o fundo ou
+    o desenho (og.py) mudam, para as redes sociais buscarem a nova."""
+    if not og or not SITE_URL:
+        return ""
+    fotos = []
+    for s in selos:
+        if "meu" in s:
+            src = s["meu"]["src"]
+            fotos.append((RAIZ / "public" / src[str(max(int(w) for w in src))], s["mm"][0], s["mm"][1]))
+    if not fotos and not marca:
+        return ""
+    assinatura = repr((fotos, fundo, marca)) + (RAIZ / "tools" / "og.py").read_text(encoding="utf-8")
+    nome = f"{chave}.{hashlib.md5(assinatura.encode()).hexdigest()[:8]}.jpg"
+    if nome not in OG_IMAGENS:
+        arq = DIST / "og" / nome
+        if not arq.exists():
+            try:
+                og.compoe([(str(p), w, h) for p, w, h in fotos], arq, fundo=fundo, marca=marca)
+            except OSError as erro:
+                print(f"  aviso: imagem de compartilhamento {chave}: {erro}")
+                return ""
+        OG_IMAGENS[nome] = f"{SITE_URL}{BASE}/og/{nome}"
+    return OG_IMAGENS[nome]
+
+
+def pagina(titulo, descricao, caminho, corpo, css, js=None, secao="", so_pt=False, imagem=None, tipo_og="website"):
+    """caminho: endereço da página no formato português (/ano/1950/); so_pt: sem versão em inglês.
+    imagem: endereço da imagem de compartilhamento (sem ela, a padrão do site)."""
     url = lambda l: SITE_URL + L(caminho, l)[len(BASE):]
     canon = f'<link rel="canonical" href="{url(LANG)}">' if SITE_URL else ""
     if SITE_URL and not so_pt:
         canon += "".join(f'<link rel="alternate" hreflang="{"pt-BR" if l == "pt" else "en"}" href="{url(l)}">' for l in IDIOMAS)
         canon += f'<link rel="alternate" hreflang="x-default" href="{url("pt")}">'
-    og = (f'<meta property="og:url" content="{url(LANG)}">' if SITE_URL else "")
+    # Open Graph e cartão do X/Twitter: título, descrição, endereço, idioma e imagem
+    og_tags = [f'<meta property="og:url" content="{url(LANG)}">'] if SITE_URL else []
+    og_tags.append(f'<meta property="og:locale" content="{T("pt_BR", "en_US")}">')
+    if not so_pt:
+        og_tags.append(f'<meta property="og:locale:alternate" content="{T("en_US", "pt_BR")}">')
+    img_og = imagem or OG_PADRAO
+    if img_og:
+        og_tags += [f'<meta property="og:image" content="{img_og}">',
+                    '<meta property="og:image:type" content="image/jpeg">',
+                    '<meta property="og:image:width" content="1200">',
+                    '<meta property="og:image:height" content="630">',
+                    f'<meta property="og:image:alt" content="{e(titulo)}">',
+                    '<meta name="twitter:card" content="summary_large_image">']
+    else:
+        og_tags.append('<meta name="twitter:card" content="summary">')
+    og_html = "\n".join(og_tags)
     scripts = [AJUSTES_JS] + ([js] if isinstance(js, str) else (js or []))
     script = "".join(f'<script src="{j}" defer></script>' for j in scripts)
     return f"""<!doctype html>
@@ -370,10 +421,11 @@ def pagina(titulo, descricao, caminho, corpo, css, js=None, secao="", so_pt=Fals
 <meta name="description" content="{e(descricao)}">
 <meta name="theme-color" content="#ffffff">
 {canon}
-<meta property="og:type" content="website">
+<meta property="og:type" content="{tipo_og}">
+<meta property="og:site_name" content="{NOME}">
 <meta property="og:title" content="{e(titulo)}">
 <meta property="og:description" content="{e(descricao)}">
-{og}
+{og_html}
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='17 10.5 80 80'%3E%3Cstyle%3Epath{{fill:%23111}}@media(prefers-color-scheme:dark){{path{{fill:%23fff}}}}%3C/style%3E%3Cpath d='M30.0 20.1 L30.0 22.2 L30.9 23.6 L32.4 24.8 L35.6 24.8 L38.6 22.2 L41.0 21.3 L42.2 21.3 L44.6 22.1 L48.2 25.7 L51.2 27.7 L52.8 28.1 L54.0 28.7 L55.8 28.9 L59.8 28.8 L61.5 28.1 L62.8 27.8 L65.6 25.9 L68.4 23.1 L69.6 22.1 L71.9 21.3 L73.1 21.3 L75.5 22.1 L77.1 23.7 L79.0 24.9 L81.5 24.9 L82.1 24.7 L83.8 23.2 L84.1 21.9 L84.1 20.2 L83.9 19.2 L80.8 15.9 L77.5 14.1 L73.8 13.2 L71.4 13.2 L67.9 13.9 L64.4 15.9 L60.6 19.7 L58.4 20.8 L55.9 20.8 L53.6 19.7 L50.0 16.1 L48.6 15.1 L47.5 14.7 L46.4 13.9 L42.9 13.2 L40.5 13.2 L37.1 13.9 L35.6 14.8 L35.0 14.9 L33.5 15.9 L31.0 18.3ZM30.0 39.5 L30.0 41.5 L31.1 43.2 L32.1 44.0 L33.8 44.5 L35.9 44.0 L38.1 42.0 L39.6 41.0 L41.4 40.7 L43.8 41.0 L45.4 42.0 L48.2 45.0 L50.9 46.8 L51.6 47.0 L53.2 47.8 L56.2 48.2 L61.0 47.8 L62.2 47.1 L63.4 46.8 L66.0 45.0 L68.6 42.2 L70.5 41.0 L72.2 40.7 L74.6 41.0 L76.2 42.0 L78.1 43.8 L80.1 44.5 L82.5 43.8 L83.9 42.3 L84.1 41.3 L84.0 38.8 L82.9 37.2 L81.8 36.1 L78.4 33.8 L76.2 33.0 L74.2 32.7 L69.6 32.8 L66.4 34.0 L63.4 36.1 L60.8 38.8 L59.8 39.6 L57.8 40.1 L55.6 40.0 L54.5 39.6 L53.4 38.8 L51.8 37.0 L49.5 35.0 L48.8 34.7 L47.9 34.0 L47.1 33.8 L45.8 33.1 L43.4 32.7 L38.8 32.8 L35.9 33.8 L34.0 35.0 L31.0 37.7ZM30.0 59.1 L30.0 61.1 L30.2 61.7 L31.4 63.2 L33.0 64.1 L34.4 64.2 L35.5 63.8 L36.8 63.1 L38.2 61.4 L40.1 60.4 L42.8 60.3 L45.1 61.4 L47.8 64.2 L50.1 66.1 L51.2 66.4 L52.4 67.2 L56.8 68.1 L58.8 67.9 L61.9 67.2 L62.8 66.6 L64.1 66.1 L66.4 64.3 L69.1 61.4 L71.0 60.4 L74.1 60.4 L76.1 61.6 L77.8 63.2 L79.8 64.2 L81.4 64.1 L82.6 63.3 L83.6 62.3 L84.1 61.1 L84.0 58.6 L82.9 56.9 L81.5 55.6 L78.1 53.3 L75.0 52.3 L73.4 52.2 L70.1 52.3 L67.1 53.3 L64.1 55.2 L61.4 58.1 L60.2 58.9 L58.0 59.8 L56.2 59.8 L54.4 59.2 L53.1 58.2 L50.5 55.4 L47.2 53.3 L45.9 53.1 L44.0 52.3 L39.4 52.3 L36.2 53.3 L34.4 54.3 L31.9 56.4 L30.9 57.6ZM30.0 78.7 L30.1 81.1 L30.9 82.2 L32.4 83.5 L35.5 83.5 L38.8 80.7 L40.8 80.0 L42.1 79.8 L44.6 80.7 L48.5 84.5 L51.4 86.3 L53.0 86.7 L54.2 87.3 L56.5 87.6 L59.4 87.5 L62.9 86.3 L65.8 84.5 L69.4 80.8 L71.6 80.0 L73.0 79.8 L75.2 80.6 L78.5 83.3 L79.2 83.6 L81.4 83.6 L82.0 83.3 L83.8 81.7 L84.1 80.6 L84.1 78.7 L83.9 77.8 L80.8 74.6 L79.4 73.6 L78.5 73.3 L77.4 72.6 L73.4 71.7 L70.9 71.8 L68.2 72.5 L65.8 73.6 L63.0 75.7 L60.4 78.5 L58.1 79.5 L55.6 79.3 L53.8 78.3 L50.8 75.3 L48.5 73.6 L47.6 73.3 L46.5 72.6 L42.5 71.7 L40.0 71.8 L36.9 72.6 L36.0 73.2 L34.9 73.6 L32.0 75.8 L30.9 77.1Z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -650,7 +702,7 @@ def pagina_ano(ano, selos, anos, css, js):
     desc = T(f"Selos {DESC_TIPOS} do Brasil de {ano}: {plural(len(selos), 'emissão', 'emissões')} com código RHM, temas e designers.",
              f"{DESC_TIPOS.capitalize()} stamps of Brazil from {ano}: {plural(len(selos), 'issue', 'issues')} with RHM number, themes and designers.")
     return pagina(f"{ano} · {T('Selos do Brasil', 'Stamps of Brazil')} · {NOME}", desc, f"/ano/{ano}/", corpo, css, js,
-                  secao="arquivo")
+                  secao="arquivo", imagem=og_imagem(f"ano-{ano}", [s for s in selos if "meu" in s and padrao(s)][:3]))
 
 
 def ultimos_adicionados(selos, n=4):
@@ -992,6 +1044,16 @@ def le_en(secao, meta, corpo):
     return novo, c_en, True
 
 
+def og_colecao(meta, selos_c, por_rhm):
+    """Imagem de compartilhamento da coleção: o selo da capa sobre a cor do cartão (como na página
+    de Coleções). Capa fora do acervo: a imagem padrão."""
+    capa = capa_img(meta, selos_c, por_rhm)
+    if not capa or "meu" not in capa:
+        return ""
+    fundo = str(meta.get("fundo") or capa.get("tom") or "#e9ece9").strip()
+    return og_imagem(f"colecao-{meta['slug']}", [capa], fundo=fundo)
+
+
 def capa_img(meta, selos_lista, por_rhm):
     s = por_rhm.get(compacto(meta.get("capa", ""))) if meta.get("capa") else None
     if not s:
@@ -1073,7 +1135,7 @@ def pagina_colecao(meta, corpo_md, selos_c, por_rhm, avisos, css, js):
 <script id="dados" type="application/json">{dados}</script>
 """
     return pagina(f"{titulo} · {T('Coleções', 'Collections')} · {NOME}", meta.get("descricao") or f"{T('Coleção', 'Collection')} {titulo}: {plural(len(selos_c), T('selo', 'stamp'), T('selos', 'stamps'))}.",
-                  f"/colecoes/{meta['slug']}/", corpo, css, js, secao="colecoes")
+                  f"/colecoes/{meta['slug']}/", corpo, css, js, secao="colecoes", imagem=og_colecao(meta, selos_c, por_rhm))
 
 
 # páginas de conferência dos selos que as Configurações escondem (ícone ⓘ em cada item)
@@ -1198,8 +1260,10 @@ def pagina_texto(meta, corpo_md, por_rhm, avisos, css, js):
 </article>
 {modal}
 """
+    citados = [por_slug[x] for x in slugs if x in por_slug and "meu" in por_slug[x]][:3]
     return pagina(f"{titulo} · {T('Textos', 'Articles')} · {NOME}", meta.get("resumo") or titulo,
-                  f"/textos/{meta['slug']}/", corpo, css, js if slugs else None, secao="textos")
+                  f"/textos/{meta['slug']}/", corpo, css, js if slugs else None, secao="textos",
+                  imagem=og_imagem(f"texto-{meta['slug']}", citados), tipo_og="article")
 
 
 def pagina_simples(secao, meta, corpo_md, por_rhm, avisos, css):
@@ -1493,6 +1557,9 @@ def main():
 
 def gera_idioma(selos, por_ano_pt, anos, css, js, js_busca, avisos):
     """Todas as páginas públicas no idioma da vez (LANG)."""
+    global OG_PADRAO
+    # imagem padrão de compartilhamento: a marca e os 3 últimos selos que entraram no acervo
+    OG_PADRAO = og_imagem("brstamps", ultimos_adicionados(selos, 3), fundo="#ffffff", marca=True)
     por_slug = {s["slug"]: s for s in selos}
     por_ano = {a: [por_slug[s["slug"]] for s in ss] for a, ss in por_ano_pt.items()}
     en = LANG == "en"
