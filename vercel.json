@@ -10,19 +10,6 @@
       "admin-resultados": false
     }
   },
-  "redirects": [
-    {
-      "source": "/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "www.brstamps.org"
-        }
-      ],
-      "destination": "https://brstamps.org/:path*",
-      "permanent": true
-    }
-  ],
   "headers": [
     {
       "source": "/img/(.*)",
