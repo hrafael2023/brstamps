@@ -63,11 +63,10 @@ Texto de abertura (opcional), em Markdown.
 `data` (AAAA-MM-DD) define a ordem: as coleções mais recentes aparecem
 primeiro, e a home mostra as 3 últimas. `selos` é a lista de números RHM, na ordem em que devem aparecer (também
 aceita `selos: A-18, A-20, C-270`). `capa` é opcional; sem ela, usa o primeiro
-selo que já está na coleção.
+selo que já está no acervo.
 
-Também dá para criar coleções com ajuda de IA:
-- pelo site, em `/admin/` (GitHub Action + token): [`tools/LEIAME-admin.md`](tools/LEIAME-admin.md)
-- no Mac, com a ferramenta local: [`tools/LEIAME-colecoes.md`](tools/LEIAME-colecoes.md)
+Também dá para criar coleções com ajuda de IA, pelo site, em `/admin/` (GitHub Action + token),
+que grava as versões em português e em inglês: [`tools/LEIAME-admin.md`](tools/LEIAME-admin.md)
 
 ### Novo texto — `conteudo/textos/<nome>.md`
 

@@ -78,8 +78,3 @@ US$ 20 por milhão de saída). Estimativa por pedido:
 - **Traduzir para inglês**: ~US$ 0,01.
 
 Os minutos de Actions são gratuitos em repositório público.
-
-## Ferramenta local
-
-`tools/colecoes.py` continua funcionando no Mac (com triagem da IA selo a
-selo) — veja `tools/LEIAME-colecoes.md`.
