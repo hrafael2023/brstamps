@@ -152,7 +152,7 @@ LANG = "pt"
 IDIOMAS = ("pt", "en")
 ROTAS_EN = {"arquivo": "archive", "ano": "year", "colecoes": "collections", "textos": "articles",
             "sobre": "about", "contato": "contact", "variantes": "variants", "avulsos": "singles",
-            "destacados": "detached", "busca": "search"}
+            "destacados": "detached", "busca": "search", "selo": "stamp"}
 SLUGS_EN = {}   # (seção, slug em português) -> slug em inglês (campo "url:" do .md em inglês)
 
 
@@ -359,6 +359,31 @@ OG_IMAGENS = {}   # chave -> endereço da imagem já gerada (a mesma serve aos d
 OG_PADRAO = ""    # imagem das páginas sem imagem própria (definida em gera_idioma)
 
 
+OG_PENDENTES = []   # imagens a gerar: (fotos, destino, fundo, marca)
+
+
+def _gera_og(job):
+    fotos, arq, fundo, marca = job
+    try:
+        og.compoe(fotos, arq, fundo=fundo, marca=marca)
+        return None
+    except OSError as erro:
+        return f"imagem de compartilhamento {Path(arq).name}: {erro}"
+
+
+def gera_og_pendentes():
+    """Gera as imagens de compartilhamento da fila, usando todos os núcleos (são ~1.800, uma por selo)."""
+    if not OG_PENDENTES:
+        return
+    from concurrent.futures import ProcessPoolExecutor
+    with ProcessPoolExecutor() as ex:
+        for erro in ex.map(_gera_og, OG_PENDENTES, chunksize=16):
+            if erro:
+                print("  aviso:", erro)
+    print(f"  {len(OG_PENDENTES)} imagens de compartilhamento geradas")
+    OG_PENDENTES.clear()
+
+
 def og_imagem(chave, selos, fundo="#f3f4f1", marca=False):
     """Imagem de compartilhamento (1200 × 630, tools/og.py) com os selos do acervo da lista, na
     proporção real. Vai para dist/og/<chave>.<hash>.jpg; o hash muda quando os selos, o fundo ou
@@ -377,12 +402,8 @@ def og_imagem(chave, selos, fundo="#f3f4f1", marca=False):
     nome = f"{chave}.{hashlib.md5(assinatura.encode()).hexdigest()[:8]}.jpg"
     if nome not in OG_IMAGENS:
         arq = DIST / "og" / nome
-        if not arq.exists():
-            try:
-                og.compoe([(str(p), w, h) for p, w, h in fotos], arq, fundo=fundo, marca=marca)
-            except OSError as erro:
-                print(f"  aviso: imagem de compartilhamento {chave}: {erro}")
-                return ""
+        if not arq.exists():   # gerada no fim do build, em paralelo (gera_og_pendentes)
+            OG_PENDENTES.append(([(str(p), w, h) for p, w, h in fotos], str(arq), fundo, marca))
         OG_IMAGENS[nome] = f"{SITE_URL}{BASE}/og/{nome}"
     return OG_IMAGENS[nome]
 
@@ -552,6 +573,20 @@ def dados_modal(s):
     return d
 
 
+def compartilha_html(dados):
+    """Botão Compartilhar + lista de redes (o app.js liga; dados: atributos data-* com o link)."""
+    redes = "".join(f'<a data-rede="{r}" target="_blank" rel="noopener">{n}</a>' for r, n in
+                    (("whatsapp", "WhatsApp"), ("facebook", "Facebook"), ("x", "X"), ("linkedin", "LinkedIn"), ("pinterest", "Pinterest")))
+    return f"""<div class="compartilha" {dados}>
+        <button class="ficha-compartilhar" type="button" aria-haspopup="true" aria-expanded="false" title="{T("Compartilhar", "Share")}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg><span>{T("Compartilhar", "Share")}</span></button>
+        <div class="compartilha-painel" hidden>
+          <button type="button" class="compartilha-copiar">{T("Copiar link", "Copy link")}</button>
+          {redes}
+          <a data-rede="email">E-mail</a>
+        </div>
+      </div>"""
+
+
 def ficha_html():
     return f"""<dialog class="ficha" aria-labelledby="ficha-titulo" data-ref="{REF_MM}" data-ocupa="{OCUPA}">
   <div class="ficha-topo">
@@ -560,18 +595,7 @@ def ficha_html():
       <h2 id="ficha-titulo"></h2>
     </div>
     <div class="ficha-acoes">
-      <div class="compartilha" data-ano="{L("/ano/0000/")}">
-        <button class="ficha-compartilhar" type="button" aria-haspopup="true" aria-expanded="false" title="{T("Compartilhar", "Share")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v8h14v-8"/></svg><span>{T("Compartilhar", "Share")}</span></button>
-        <div class="compartilha-painel" hidden>
-          <button type="button" class="compartilha-copiar">{T("Copiar link", "Copy link")}</button>
-          <a data-rede="whatsapp" target="_blank" rel="noopener">WhatsApp</a>
-          <a data-rede="facebook" target="_blank" rel="noopener">Facebook</a>
-          <a data-rede="x" target="_blank" rel="noopener">X</a>
-          <a data-rede="linkedin" target="_blank" rel="noopener">LinkedIn</a>
-          <a data-rede="pinterest" target="_blank" rel="noopener">Pinterest</a>
-          <a data-rede="email">E-mail</a>
-        </div>
-      </div>
+      {compartilha_html(f'data-selo="{L("/selo/0000/")}"')}
       <button class="ficha-fechar" type="button" aria-label="{T("Fechar", "Close")}">×</button>
     </div>
   </div>
@@ -718,6 +742,51 @@ def pagina_ano(ano, selos, anos, css, js):
              f"{DESC_TIPOS.capitalize()} stamps of Brazil from {ano}: {plural(len(selos), 'issue', 'issues')} with RHM number, themes and designers.")
     return pagina(f"{ano} · {T('Selos do Brasil', 'Stamps of Brazil')} · {NOME}", desc, f"/ano/{ano}/", corpo, css, js,
                   secao="arquivo", imagem=og_imagem(f"ano-{ano}", [s for s in selos if "meu" in s and padrao(s)][:3]))
+
+
+def pagina_selo(s, css, js):
+    """Página própria de cada selo (/selo/<slug>/): a ficha completa, a imagem grande e a prévia
+    de compartilhamento com o próprio selo. É o link do botão Compartilhar."""
+    d = dados_modal(s)
+    ano, slug, tem = s["ano"], s["slug"], "meu" in s
+    rotulo = " · ".join(x for x in (f"RHM {s['rhm']}" if s["rhm"] else "", d["tipo"], str(ano)) if x)
+    if tem:
+        src = s["meu"]["src"]
+        larguras = sorted(int(w) for w in src)
+        srcset = ", ".join(f"{BASE}/{src[str(w)]} {w}w" for w in larguras)
+        meio = src[str(800 if 800 in larguras else larguras[-1])]
+        img = (f'<img src="{BASE}/{meio}" srcset="{srcset}" sizes="(min-width: 900px) 50vw, 100vw" '
+               f'width="{s["meu"]["w"]}" height="{s["meu"]["h"]}" alt="{e(s["titulo"])}" loading="eager" fetchpriority="high" decoding="async">')
+        grande = f"{SITE_URL}{BASE}/{src[str(larguras[-1])]}"
+    else:
+        img = img_tag(s, eager=True)
+        grande = f"{SITE_URL}{BASE}/{s['cat']['src']}" if "cat" in s else ""
+    aviso = "" if tem else f'<p class="ficha-aviso">{T("Imagem de referência — ainda não está no acervo", "Reference image — not in the holdings yet")}</p>'
+    dados_l = "".join(f"<dt>{e(k)}</dt><dd>{e(v)}</dd>" for k, v in d["ficha"])
+    titulo = f"{s['titulo']} ({ano})"
+    url_selo = L(f"/selo/{slug}/")
+    corpo = f"""
+<a class="voltar" href="{L(f"/ano/{ano}/")}#{e(slug)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>{T("Selos de", "Stamps of")} {ano}</a>
+<article class="selo-pagina">
+  <div class="selo-pagina-img {"tem" if tem else "falta"}">{img}{aviso}</div>
+  <div class="selo-pagina-corpo">
+    <p class="rotulo">{e(rotulo)}</p>
+    <h1>{e(s["titulo"])}</h1>
+    <div class="selo-pagina-acoes">
+      <a class="passo" href="{L(f"/ano/{ano}/")}#{e(slug)}">{T("Ver entre os selos de", "See among the stamps of")} {ano}</a>
+      {compartilha_html(f'data-url="{url_selo}" data-texto="{e(titulo)} · {NOME}" data-img="{e(grande)}"')}
+    </div>
+    <dl class="ficha-dados">{dados_l}</dl>
+  </div>
+</article>
+"""
+    autor = ", ".join(s["desenhistas"])
+    desc = T(f"Selo {d['tipo'].lower()} do Brasil de {ano}" + (f", RHM {s['rhm']}" if s["rhm"] else "")
+             + (f", de {autor}" if autor else "") + ": ficha técnica completa e imagem em alta resolução.",
+             f"{d['tipo'].capitalize()} stamp of Brazil from {ano}" + (f", RHM {s['rhm']}" if s["rhm"] else "")
+             + (f", by {autor}" if autor else "") + ": full technical data and a high-resolution image.")
+    return pagina(f"{titulo} · {NOME}", desc, f"/selo/{slug}/", corpo, css, js, secao="arquivo",
+                  imagem=og_imagem(f"selo-{slug}", [s]) or None)
 
 
 def ultimos_adicionados(selos, n=4):
@@ -1555,6 +1624,7 @@ def main():
         usa_idioma(lang)
         gera_idioma(selos if lang == "pt" else selos_em_ingles(selos), por_ano, anos, css, js, js_busca, sem_dados)
     usa_idioma("pt")
+    gera_og_pendentes()
 
     # admin: só em português
     grava(DIST / "admin" / "index.html", pagina_admin(asset("admin.css"), asset("admin.js")))
@@ -1580,6 +1650,8 @@ def gera_idioma(selos, por_ano_pt, anos, css, js, js_busca, avisos):
     en = LANG == "en"
     for a in anos:
         grava(destino(f"/ano/{a}/"), pagina_ano(a, por_ano[a], anos, css, [js, js_busca]))
+    for s in selos:   # uma página por selo (link do Compartilhar, com a prévia do próprio selo)
+        grava(destino(f"/selo/{s['slug']}/"), pagina_selo(s, css, js))
     grava(destino("/404.html"), pagina_404(css))
     grava(destino("/arquivo/indice.json"), indice_busca(selos))
     # fichas completas para o detalhe no Arquivo, uma por ano (/arquivo/fichas/1972.json): a ficha
@@ -1646,7 +1718,8 @@ def gera_idioma(selos, por_ano_pt, anos, css, js, js_busca, avisos):
         caminhos = (["/", "/arquivo/", "/colecoes/", "/textos/", "/sobre/"]
                     + [f"/ano/{a}/" for a in anos]
                     + [f"/colecoes/{m['slug']}/" for m, _, _ in colecoes]
-                    + [f"/textos/{m['slug']}/" for m, _ in textos])
+                    + [f"/textos/{m['slug']}/" for m, _ in textos]
+                    + [f"/selo/{s['slug']}/" for s in selos])
         grava(destino("/sitemap.xml"),
               '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
               + "".join(f"<url><loc>{SITE_URL}{L(c)[len(BASE):]}</loc></url>\n" for c in caminhos) + "</urlset>\n")

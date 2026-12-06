@@ -1,5 +1,47 @@
 // idioma da página (o site em inglês fica em /en/)
 var EN = document.documentElement.lang === "en", LOC = EN ? "en-US" : "pt-BR";
+// botão Compartilhar (ficha e página do selo): painel do sistema quando existe (celular, Safari);
+// senão, a lista com Copiar link e as redes. dados() -> {url, texto, img}
+function brstampsCompartilha(comp, dados) {
+  if (!comp) return;
+  const botao = comp.querySelector(".ficha-compartilhar"), painel = comp.querySelector(".compartilha-painel");
+  const copiar = comp.querySelector(".compartilha-copiar"), rotulo = copiar.textContent;
+  const abre = (sim) => { painel.hidden = !sim; botao.setAttribute("aria-expanded", String(sim)); };
+  comp.fecha = () => abre(false);
+  const atual = () => { const d = dados(); return d && { ...d, url: new URL(d.url, location.href).href }; };
+  botao.addEventListener("click", async () => {
+    const d = atual();
+    if (!d) return;
+    if (navigator.share) {
+      try { await navigator.share({ title: d.texto, url: d.url }); } catch (e) {}
+      return;
+    }
+    const u = encodeURIComponent(d.url), t = encodeURIComponent(d.texto);
+    const links = {
+      whatsapp: `https://wa.me/?text=${t}%20${u}`,
+      facebook: `https://www.facebook.com/sharer/sharer.php?u=${u}`,
+      x: `https://x.com/intent/post?text=${t}&url=${u}`,
+      linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${u}`,
+      pinterest: `https://www.pinterest.com/pin/create/button/?url=${u}&media=${encodeURIComponent(d.img)}&description=${t}`,
+      email: `mailto:?subject=${t}&body=${u}`,
+    };
+    painel.querySelectorAll("a[data-rede]").forEach((a) => { a.href = links[a.dataset.rede]; });
+    abre(painel.hidden);
+  });
+  copiar.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(atual().url); copiar.textContent = EN ? "Link copied" : "Link copiado"; }
+    catch (e) {}
+    setTimeout(() => { copiar.textContent = rotulo; abre(false); }, 1200);
+  });
+  painel.addEventListener("click", (e) => { if (e.target.closest("a")) abre(false); });
+  document.addEventListener("click", (e) => { if (!painel.hidden && !comp.contains(e.target)) abre(false); });
+  comp.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !painel.hidden) { e.preventDefault(); e.stopPropagation(); abre(false); botao.focus(); }
+  });
+}
+// página do selo: os dados estão no próprio botão
+document.querySelectorAll(".compartilha[data-url]").forEach((c) =>
+  brstampsCompartilha(c, () => ({ url: c.dataset.url, texto: c.dataset.texto, img: c.dataset.img })));
 // brstamps — ficha completa do selo (modal). A escala (Proporção real) fica nas Configurações (ajustes.js).
 (() => {
   // ---------- ficha do selo (modal)
@@ -78,7 +120,7 @@ var EN = document.documentElement.lang === "en", LOC = EN ? "en-US" : "pt-BR";
     const s = selos.get(slug);
     if (!s) return;
     atual = slug;
-    $(".compartilha-painel").hidden = true; $(".ficha-compartilhar").setAttribute("aria-expanded", "false");
+    $(".compartilha").fecha();
     dlg.classList.toggle("tem", !!s.meu);
     dlg.classList.toggle("falta", !s.meu);
     // a imagem só troca depois de carregada: antes, o navegador mostrava a foto anterior já com
@@ -151,45 +193,11 @@ var EN = document.documentElement.lang === "en", LOC = EN ? "en-US" : "pt-BR";
     abre(b.dataset.slug, b);
   });
   $(".ficha-fechar").addEventListener("click", fecha);
-  // compartilhar: o link aponta para a página do ano com o selo aberto (#slug)
-  const comp = $(".compartilha"), botaoComp = $(".ficha-compartilhar"), painelComp = $(".compartilha-painel");
-  const abreComp = (sim) => { painelComp.hidden = !sim; botaoComp.setAttribute("aria-expanded", String(sim)); };
-  const dadosComp = () => {
+  // compartilhar: o link é a página do selo (/selo/<slug>/), com a imagem de prévia dele
+  brstampsCompartilha(dlg.querySelector(".compartilha"), () => {
     const s = selos.get(atual);
-    const url = new URL(comp.dataset.ano.replace("0000", s.ano) + "#" + s.slug, location.href).href;
-    const titulo = `${s.titulo} (${s.ano})`;
-    const img = $(".ficha-img img").currentSrc || "";
-    return { s, url, titulo, texto: `${titulo} · brstamps`, img };
-  };
-  botaoComp.addEventListener("click", async () => {
-    if (!atual || !selos.get(atual)) return;
-    const d = dadosComp();
-    if (navigator.share) {   // celular e navegadores com o painel do sistema
-      try { await navigator.share({ title: d.texto, url: d.url }); } catch (e) {}
-      return;
-    }
-    const u = encodeURIComponent(d.url), t = encodeURIComponent(d.texto);
-    const links = {
-      whatsapp: `https://wa.me/?text=${t}%20${u}`,
-      facebook: `https://www.facebook.com/sharer/sharer.php?u=${u}`,
-      x: `https://x.com/intent/post?text=${t}&url=${u}`,
-      linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${u}`,
-      pinterest: `https://www.pinterest.com/pin/create/button/?url=${u}&media=${encodeURIComponent(d.img)}&description=${t}`,
-      email: `mailto:?subject=${t}&body=${u}`,
-    };
-    painelComp.querySelectorAll("a[data-rede]").forEach((a) => { a.href = links[a.dataset.rede]; });
-    abreComp(painelComp.hidden);
-  });
-  $(".compartilha-copiar").addEventListener("click", async () => {
-    const b = $(".compartilha-copiar"), rotulo = EN ? "Copy link" : "Copiar link";
-    try { await navigator.clipboard.writeText(dadosComp().url); b.textContent = EN ? "Link copied" : "Link copiado"; }
-    catch (e) { b.textContent = rotulo; }
-    setTimeout(() => { b.textContent = rotulo; abreComp(false); }, 1200);
-  });
-  painelComp.addEventListener("click", (e) => { if (e.target.closest("a")) abreComp(false); });
-  dlg.addEventListener("click", (e) => { if (!painelComp.hidden && !comp.contains(e.target)) abreComp(false); });
-  dlg.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !painelComp.hidden) { e.preventDefault(); e.stopPropagation(); abreComp(false); botaoComp.focus(); }
+    return s && { url: dlg.querySelector(".compartilha").dataset.selo.replace("0000", s.slug),
+                  texto: `${s.titulo} (${s.ano}) · brstamps`, img: $(".ficha-img img").currentSrc || "" };
   });
   // tela cheia: só o selo (na maior resolução) e o botão de fechar
   const tela = document.querySelector("dialog.tela-selo");
