@@ -106,6 +106,10 @@ def main():
     # aparecem sempre juntos, e a eliminação não consegue separar
     tema_en.setdefault("Fórmula 1", "Formula One")
     tema_en.setdefault("Corrida de Veículos Motorizados", "Motor Racing")
+    # temas que só aparecem nos selos fora do Colnect: sem par para a eliminação
+    for pt, en in {"Carros de corrida": "Racing Cars", "Pilotos de corrida": "Racing Drivers",
+                   "Aves de capoeira": "Poultry", "Cisnes": "Swans"}.items():
+        tema_en.setdefault(pt, en)
     for a, b in tema_en.items():
         pares["_tema"][(a, b)] += 1
 

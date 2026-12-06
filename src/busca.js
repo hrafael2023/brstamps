@@ -9,11 +9,18 @@
   const TODOS = EN ? "All" : "Todos", TODAS = EN ? "All" : "Todas";
   const $ = (id) => document.getElementById(id);
   const ANO_FIXO = (document.querySelector(".filtros") || {}).dataset?.ano || "";
+  // nomes dos parâmetros do endereço em inglês (/en/archive/?theme=football&issue=airmail);
+  // os nomes em português continuam valendo na leitura
+  const PARAM_EN = { q: "q", ordem: "sort", ano: "year", cor: "color", tema: "theme", impressao: "printing",
+    designer: "designer", formato: "format", emissao: "issue", colecao: "collection", p: "page" };
+  const ORDEM_EN = { antigo: "oldest", recente: "newest", alfa: "az" };
+  const nomeP = (k) => (EN && PARAM_EN[k]) || k;
+  const leP = (p, k) => (p.has(nomeP(k)) ? p.get(nomeP(k)) : p.get(k));
   // link antigo do Arquivo com ?ano=AAAA: vai para a página do ano, com os outros filtros
   if (!ANO_FIXO) {
     const p0 = new URLSearchParams(location.search);
-    if (p0.get("ano")) {
-      const a = p0.get("ano"); p0.delete("ano"); p0.delete("p");
+    if (leP(p0, "ano")) {
+      const a = leP(p0, "ano"); ["ano", "p"].forEach((k) => { p0.delete(k); p0.delete(nomeP(k)); });
       location.replace(`${BASE}/${R_ANO}/${a}/${p0.toString() ? "?" + p0 : ""}${location.hash}`);
       return;
     }
@@ -85,32 +92,35 @@
   function lerEndereco() {
     const p = new URLSearchParams(location.search);
     for (const [k, el] of Object.entries(campos)) {
-      if (k === "ano" || !p.has(k)) continue;
-      if (!COM_SLUG.includes(k)) { el.value = p.get(k); continue; }
+      const bruto = leP(p, k);
+      if (k === "ano" || bruto === null) continue;
+      if (k === "ordem") { el.value = Object.keys(ORDEM_EN).find((x) => ORDEM_EN[x] === bruto) || bruto; continue; }
+      if (!COM_SLUG.includes(k)) { el.value = bruto; continue; }
       // slug (ou o nome, em links antigos) -> a opção com o mesmo slug
-      let v = slug(p.get(k));
+      let v = slug(bruto);
       v = (ANTIGOS[k] && ANTIGOS[k][v]) || v;
       const o = [...el.options].find((x) => x.value && slug(x.value) === v);
       el.value = o ? o.value : "";
     }
     campos.ano.value = ANO_FIXO;   // o ano vem do endereço da página (/ano/AAAA/), não da consulta
-    if (soColecao) soColecao.setAttribute("aria-checked", String(p.get("colecao") === "1"));
-    pagina = Math.max(1, parseInt(p.get("p"), 10) || 1);
+    if (soColecao) soColecao.setAttribute("aria-checked", String(leP(p, "colecao") === "1"));
+    pagina = Math.max(1, parseInt(leP(p, "p"), 10) || 1);
   }
   // filtros (menos o ano, que está no caminho) como ?consulta
   function consulta() {
     const p = new URLSearchParams();
     for (const [k, el] of Object.entries(campos)) {
       const v = el.value.trim();
-      if (k !== "ano" && v && !(k === "ordem" && v === "antigo")) p.set(k, COM_SLUG.includes(k) ? slug(v) : v);
+      if (k !== "ano" && v && !(k === "ordem" && v === "antigo"))
+        p.set(nomeP(k), COM_SLUG.includes(k) ? slug(v) : (k === "ordem" && EN ? ORDEM_EN[v] || v : v));
     }
-    if (colecaoLigada()) p.set("colecao", "1");
+    if (colecaoLigada()) p.set(nomeP("colecao"), "1");
     return p;
   }
   function gravaEndereco() {
     const p = consulta();
     const filtros = p.toString();
-    if (pagina > 1) p.set("p", pagina);
+    if (pagina > 1) p.set(nomeP("p"), pagina);
     const qs = p.toString();
     history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
     // setas ← AAAA / AAAA → da página de ano levam os mesmos filtros

@@ -291,7 +291,7 @@ var EN = document.documentElement.lang === "en", LOC = EN ? "en-US" : "pt-BR";
   const caixa = document.createElement("div");
   caixa.className = "combo-cor";
   caixa.innerHTML = `<button type="button" class="combo-cor-botao" aria-haspopup="listbox" aria-expanded="false"></button>
-    <div class="combo-cor-lista" role="listbox" aria-label="Cor" hidden>
+    <div class="combo-cor-lista" role="listbox" aria-label="${EN ? "Color" : "Cor"}" hidden>
       <button type="button" role="option" class="combo-cor-todas" data-valor="">Todas</button>
       ${opcoes.map((o) => `<button type="button" role="option" class="combo-cor-op" data-valor="${o.value}" title="${o.value}" aria-label="${o.value}"><i style="--c:${o.dataset.hex}"></i></button>`).join("")}
     </div>`;

@@ -116,6 +116,17 @@ def _versao():
     return (f"{sha[:7]} · {agora}" if sha else agora), (sha or "local")
 
 
+def data_versao():
+    """Data/hora da publicação no rodapé: 06/12/2026 12:01 em português; Dec 6, 2026, 12:01 em inglês."""
+    if " · " not in VERSAO:
+        return ""
+    d = VERSAO.split(" · ")[1]
+    if LANG != "en":
+        return d
+    dt = datetime.strptime(d, "%d/%m/%Y %H:%M")
+    return f"{dt.strftime('%b')} {dt.day}, {dt.year}, {dt.strftime('%H:%M')}"
+
+
 VERSAO, VERSAO_COMPLETA = _versao()
 AJUSTES_JS = ""   # definido em main() (asset com hash)
 ADMIN_COFRE_JS = ""   # login do admin (asset com hash), definido em main()
@@ -145,10 +156,18 @@ def T(pt, en):
     return en if LANG == "en" else pt
 
 
+PARAM_EN = {"ordem": "sort", "ano": "year", "cor": "color", "tema": "theme", "impressao": "printing",
+            "formato": "format", "emissao": "issue", "colecao": "collection", "p": "page"}
+
+
 def L(caminho, lang=None):
     """Endereço de uma página no idioma (caminho no formato português, com BASE)."""
     if (lang or LANG) == "pt":
         return BASE + caminho
+    caminho, _, consulta = caminho.partition("?")
+    if consulta:   # parâmetros dos filtros em inglês (?emissao=aereos -> ?issue=airmail; o valor já vem em inglês)
+        consulta = "&".join(PARAM_EN.get(k, k) + "=" + v for k, _, v in (x.partition("=") for x in consulta.split("&")))
+        return L(caminho, lang) + "?" + consulta
     partes = caminho.split("/")
     if len(partes) > 2 and partes[1] in ROTAS_EN:
         if len(partes) > 3 and (partes[1], partes[2]) in SLUGS_EN:
@@ -258,6 +277,8 @@ FICHA_EN = {"Série": "Series", "Código de Catálogo": "Catalog codes", "Temas"
             "Picote": "Perforation", "Impressão": "Printing", "Valor de Face": "Face value",
             "Quantidade Emitida": "Print run", "Descrição": "Description", "Papel": "Paper", "Goma": "Gum",
             "Itens relacionados": "Related items", "Sobreimpressos": "Overprints"}
+# rótulo mostrado no site quando difere do rótulo do Colnect (que é a chave em data/en.json)
+ROTULO_EN = {"Emission": "Issue"}
 
 
 def selos_em_ingles(selos):
@@ -275,7 +296,8 @@ def selos_em_ingles(selos):
             x["cor"] = COR_EN.get(s["cor"], s["cor"])
         valores = dict(d.get("ficha", []))
         # nomes de pessoas (designers) ficam com a grafia do português, que tem os acentos
-        x["ficha"] = [[FICHA_EN.get(c, c), v if c == "Desenhistas" else valores.get(FICHA_EN.get(c, c), v)]
+        x["ficha"] = [[ROTULO_EN.get(FICHA_EN.get(c, c), FICHA_EN.get(c, c)),
+                       v if c == "Desenhistas" else valores.get(FICHA_EN.get(c, c), v)]
                       for c, v in s["ficha"]]
         saida.append(x)
     return saida
@@ -403,7 +425,7 @@ def pagina(titulo, descricao, caminho, corpo, css, js=None, secao="", so_pt=Fals
       <i class="liga" aria-hidden="true"></i>
     </button>
   </div>
-  <p class="gaveta-pe" title="{T("Versão publicada", "Published version")} (commit {VERSAO_COMPLETA})">{T("Versão", "Version")} <b>{VERSAO.split(" · ")[0]}</b>{" · " + VERSAO.split(" · ")[1] if " · " in VERSAO else ""}</p>
+  <p class="gaveta-pe" title="{T("Versão publicada", "Published version")} (commit {VERSAO_COMPLETA})">{T("Versão", "Version")} <b>{VERSAO.split(" · ")[0]}</b>{" · " + data_versao() if data_versao() else ""}</p>
 </dialog>
 </body>
 </html>

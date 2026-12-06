@@ -75,7 +75,7 @@ sporadically until the 1960s.
 
 Here the technique shows itself more clearly. Each dot below is a stamp from
 the collection, painted in the dominant color measured in its photo and placed
-by saturation (from grey on the left to intense on the right) and by lightness
+by saturation (from gray on the left to intense on the right) and by lightness
 (light at the top, dark at the bottom).
 
 {{figura impressao-tons | Each dot is a stamp from the collection, in its dominant color. In parentheses, how many stamps have photos.}}

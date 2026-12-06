@@ -33,7 +33,7 @@ EN = False   # --en: textos das figuras em inglês
 INGLES = {
     "Tipografia": "Letterpress", "Recesso": "Recess", "Fotogravura": "Photogravure", "Offset": "Offset",
     "Azul": "Blue", "Verde": "Green", "Vermelho": "Red", "Marrom": "Brown", "Amarelo": "Yellow",
-    "Laranja": "Orange", "Roxo": "Purple", "Cinza": "Grey", "Branco": "White", "Preto": "Black",
+    "Laranja": "Orange", "Roxo": "Purple", "Cinza": "Gray", "Branco": "White", "Preto": "Black",
     "papel": "paper",
     "a tinta fica nas": "ink sits on the",
     "partes em relevo": "raised parts",
@@ -47,7 +47,7 @@ INGLES = {
     "Técnica de impressão dos selos em cada década": "Printing technique of the stamps in each decade",
     "Só técnicas com 8 selos ou mais na década.": "Only techniques with 8 or more stamps in the decade.",
     "Parte dos selos multicoloridos, por técnica e década": "Share of multicolored stamps, by technique and decade",
-    "cinza": "grey", "saturado": "saturated",
+    "cinza": "gray", "saturado": "saturated",
     "↕ claro em cima, escuro embaixo": "↕ light at the top, dark at the bottom",
     "Tom predominante de cada selo da coleção, por técnica": "Dominant tone of each stamp in the collection, by technique",
     "Família de cor predominante por técnica": "Dominant color family by technique",
