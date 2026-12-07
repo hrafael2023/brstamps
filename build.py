@@ -522,6 +522,11 @@ def pagina(titulo, descricao, caminho, corpo, css, js=None, secao="", so_pt=Fals
       <i class="liga" aria-hidden="true"></i>
     </button>
   </div>
+  <button type="button" class="gv-item gaveta-tema" id="aj-tema" role="switch" aria-checked="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    <span><b>{T("Modo escuro", "Dark mode")}</b><small id="aj-tema-txt">{T("Fundo claro", "Light background")}</small></span>
+    <i class="liga" aria-hidden="true"></i>
+  </button>
   <p class="gaveta-pe" title="{T("Versão publicada", "Published version")} (commit {VERSAO_COMPLETA})">{T("Versão", "Version")} <b>{VERSAO.split(" · ")[0]}</b>{" · " + data_versao() if data_versao() else ""}</p>
 </dialog>
 </body>

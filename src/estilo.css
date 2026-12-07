@@ -866,3 +866,6 @@ main.wrap { padding-bottom: 48px; }   /* sem rodapé: respiro no fim da página 
 /* home: botão Buscar no amarelo do fim do gradiente do título */
 :root[data-tema="escuro"] .busca-grande button { background: #f2c200; color: #111715; }
 :root[data-tema="escuro"] .busca-grande button:hover { background: #ffd21f; }
+/* Configurações: modo escuro, logo acima da versão (o rodapé da gaveta) */
+.gaveta-tema { margin-top: auto; border-top: 1px solid var(--line); border-bottom: 0; }
+.gaveta-tema + .gaveta-pe { margin-top: 0; }

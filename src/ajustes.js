@@ -161,3 +161,22 @@ document.querySelectorAll(".gv-lingua").forEach((a) => a.addEventListener("click
   mostraEscala();
   numeros();
 })();
+
+// modo escuro (Configurações): segue o sistema até a pessoa escolher; a escolha fica salva
+(() => {
+  const chave = document.getElementById("aj-tema");
+  if (!chave) return;
+  const txt = document.getElementById("aj-tema-txt"), raiz = document.documentElement;
+  const mostra = () => {
+    const escuro = raiz.dataset.tema === "escuro";
+    chave.setAttribute("aria-checked", String(escuro));
+    txt.textContent = escuro ? (EN ? "Dark background" : "Fundo escuro") : (EN ? "Light background" : "Fundo claro");
+  };
+  chave.addEventListener("click", () => {
+    const escuro = raiz.dataset.tema !== "escuro";
+    if (escuro) raiz.dataset.tema = "escuro"; else delete raiz.dataset.tema;
+    try { localStorage.setItem("brstamps-tema", escuro ? "escuro" : "claro"); } catch (e) {}
+    mostra();
+  });
+  mostra();
+})();
