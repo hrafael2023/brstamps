@@ -825,7 +825,7 @@ main.wrap { padding-bottom: 48px; }   /* sem rodapé: respiro no fim da página 
 }
 @keyframes rola-titulo { 0%, 22% { transform: none; } 45%, 72% { transform: translateY(var(--rola)); } 95%, 100% { transform: none; } }
 
-/* ---------- tema escuro (teste): html[data-tema="escuro"] ---------- */
+/* ---------- tema escuro: html[data-tema="escuro"], ligado pela chave Modo escuro das Configurações ---------- */
 :root[data-tema="escuro"] {
   color-scheme: dark;
   --ink: #e9ecea;

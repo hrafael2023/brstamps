@@ -162,7 +162,7 @@ document.querySelectorAll(".gv-lingua").forEach((a) => a.addEventListener("click
   numeros();
 })();
 
-// modo escuro (Configurações): segue o sistema até a pessoa escolher; a escolha fica salva
+// modo escuro (Configurações): o padrão é sempre o claro (mesmo com o sistema no escuro); só liga pela chave, e a escolha fica salva
 (() => {
   const chave = document.getElementById("aj-tema");
   if (!chave) return;

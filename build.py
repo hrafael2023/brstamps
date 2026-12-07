@@ -472,7 +472,7 @@ def pagina(titulo, descricao, caminho, corpo, css, js=None, secao="", so_pt=Fals
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&display=swap">
 <link rel="stylesheet" href="{css}">
-<script>(function(){{try{{var t=new URLSearchParams(location.search).get("tema");if(t)localStorage.setItem("brstamps-tema",t);t=localStorage.getItem("brstamps-tema")||(matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro");if(t==="escuro")document.documentElement.dataset.tema="escuro"}}catch(e){{}}}})()</script>
+<script>(function(){{try{{if(localStorage.getItem("brstamps-tema")==="escuro")document.documentElement.dataset.tema="escuro"}}catch(e){{}}}})()</script>
 <script>(function(){{var r=true;try{{r=localStorage.getItem("brstamps-tamanho-real")!=="0"}}catch(e){{}}if(!r)document.documentElement.classList.add("ajustado");try{{if(localStorage.getItem("brstamps-variantes")==="1")document.documentElement.classList.add("com-variantes")}}catch(e){{}}try{{if(localStorage.getItem("brstamps-avulsos")==="1")document.documentElement.classList.add("com-avulsos")}}catch(e){{}}try{{if(localStorage.getItem("brstamps-destacados")==="1")document.documentElement.classList.add("com-destacados")}}catch(e){{}}}})()</script>
 {script}
 </head>
