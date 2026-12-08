@@ -59,15 +59,12 @@ document.querySelectorAll(".gv-lingua").forEach((a) => a.addEventListener("click
   if (!painel || !abre) return;
   const fecha = document.getElementById("ajustes-x");
   const chave = document.getElementById("aj-variantes");
-  const txt = document.getElementById("aj-variantes-txt");
   const ligado = () => html.classList.contains("com-variantes");
   // Proporção real (antes "Tamanho real" na barra): avisa a ficha aberta pelo evento "escala"
   const escala = document.getElementById("aj-escala");
-  const escalaTxt = document.getElementById("aj-escala-txt");
   const real = () => !html.classList.contains("ajustado");
   function mostraEscala() {
     escala.setAttribute("aria-checked", String(real()));
-    escalaTxt.textContent = real() ? (EN ? "Stamps in true proportion to each other" : "Selos na proporção real entre eles") : (EN ? "Each stamp fills its frame" : "Cada selo ocupa o quadro todo");
   }
   escala.addEventListener("click", () => {
     const on = !real();
@@ -89,10 +86,8 @@ document.querySelectorAll(".gv-lingua").forEach((a) => a.addEventListener("click
   }
 
   const chaveAv = document.getElementById("aj-avulsos");
-  const txtAv = document.getElementById("aj-avulsos-txt");
   const ligadoAv = () => html.classList.contains("com-avulsos");
   const chaveDe = document.getElementById("aj-destacados");
-  const txtDe = document.getElementById("aj-destacados-txt");
   const ligadoDe = () => html.classList.contains("com-destacados");
   // números calculados no build para os 8 recortes (índice = variantes + 2 × avulsos + 4 × destacados)
   function numeros() {
@@ -102,13 +97,10 @@ document.querySelectorAll(".gv-lingua").forEach((a) => a.addEventListener("click
   function mostra() {
     const on = ligado();
     chave.setAttribute("aria-checked", String(on));
-    txt.textContent = on ? (EN ? "With the variations (e.g. C-996A)" : "Com as variações (ex.: C-996A)") : (EN ? "Main stamp only (e.g. C-996)" : "Só o selo principal (ex.: C-996)");
     const av = ligadoAv();
     chaveAv.setAttribute("aria-checked", String(av));
-    txtAv.textContent = av ? (EN ? "Also the singles of the strip (e.g. C-939)" : "Também os avulsos da faixa (ex.: C-939)") : (EN ? "Se-tenant strip only (e.g. C-939-944)" : "Só o selo em faixa (ex.: C-939-944)");
     const de = ligadoDe();
     chaveDe.setAttribute("aria-checked", String(de));
-    txtDe.textContent = de ? (EN ? "Also the stamps cut from the sheet (e.g. C-848)" : "Também os selos recortados do bloco (ex.: C-848)") : (EN ? "Souvenir sheet only (e.g. B-36)" : "Só o bloco (ex.: B-36)");
   }
   chave.addEventListener("click", () => {
     const on = !ligado();
@@ -166,11 +158,10 @@ document.querySelectorAll(".gv-lingua").forEach((a) => a.addEventListener("click
 (() => {
   const chave = document.getElementById("aj-tema");
   if (!chave) return;
-  const txt = document.getElementById("aj-tema-txt"), raiz = document.documentElement;
+  const raiz = document.documentElement;
   const mostra = () => {
     const escuro = raiz.dataset.tema === "escuro";
     chave.setAttribute("aria-checked", String(escuro));
-    txt.textContent = escuro ? (EN ? "Dark background" : "Fundo escuro") : (EN ? "Light background" : "Fundo claro");
   };
   chave.addEventListener("click", () => {
     const escuro = raiz.dataset.tema !== "escuro";

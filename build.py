@@ -503,28 +503,28 @@ def pagina(titulo, descricao, caminho, corpo, css, js=None, secao="", so_pt=Fals
     {idioma_gaveta(caminho, so_pt)}
     <div class="gv-item" id="aj-variantes" role="switch" tabindex="0" aria-checked="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="11" height="11"/><rect x="10" y="10" width="11" height="11"/></svg>
-      <span><b>{T("Variantes", "Variants")}<a class="gv-info" href="{L("/variantes/")}" aria-label="{T("Ver todos os selos variantes", "See all variant stamps")}" title="{T("Ver todos os selos variantes", "See all variant stamps")}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></a></b><small id="aj-variantes-txt">{T("Só o selo principal (ex.: C-996)", "Main stamp only (e.g. C-996)")}</small></span>
+      <span><b>{T("Variantes", "Variants")}<a class="gv-info" href="{L("/variantes/")}" aria-label="{T("Ver todos os selos variantes", "See all variant stamps")}" title="{T("Ver todos os selos variantes", "See all variant stamps")}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></a></b><small id="aj-variantes-txt">{T("Mostra também as variações (ex.: C-996A)", "Also shows the variations (e.g. C-996A)")}</small></span>
       <i class="liga" aria-hidden="true"></i>
     </div>
     <div class="gv-item" id="aj-avulsos" role="switch" tabindex="0" aria-checked="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="8" height="10"/><rect x="13.5" y="7" width="8" height="10"/><path d="M12 5v14" stroke-dasharray="1.5 2"/></svg>
-      <span><b>{T("Avulsos", "Singles")}<a class="gv-info" href="{L("/avulsos/")}" aria-label="{T("Ver todos os selos avulsos", "See all single stamps")}" title="{T("Ver todos os selos avulsos", "See all single stamps")}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></a></b><small id="aj-avulsos-txt">{T("Só o selo em faixa (ex.: C-939-944)", "Se-tenant strip only (e.g. C-939-944)")}</small></span>
+      <span><b>{T("Avulsos", "Singles")}<a class="gv-info" href="{L("/avulsos/")}" aria-label="{T("Ver todos os selos avulsos", "See all single stamps")}" title="{T("Ver todos os selos avulsos", "See all single stamps")}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></a></b><small id="aj-avulsos-txt">{T("Mostra também os avulsos das faixas (ex.: C-939)", "Also shows the singles from strips (e.g. C-939)")}</small></span>
       <i class="liga" aria-hidden="true"></i>
     </div>
     <div class="gv-item" id="aj-destacados" role="switch" tabindex="0" aria-checked="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16"/><rect x="7" y="8" width="7" height="8" stroke-dasharray="1.5 2"/></svg>
-      <span><b>{T("Selos destacados", "Detached stamps")}<a class="gv-info" href="{L("/destacados/")}" aria-label="{T("Ver todos os selos destacados", "See all detached stamps")}" title="{T("Ver todos os selos destacados", "See all detached stamps")}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></a></b><small id="aj-destacados-txt">{T("Só o bloco (ex.: B-36)", "Souvenir sheet only (e.g. B-36)")}</small></span>
+      <span><b>{T("Selos destacados", "Detached stamps")}<a class="gv-info" href="{L("/destacados/")}" aria-label="{T("Ver todos os selos destacados", "See all detached stamps")}" title="{T("Ver todos os selos destacados", "See all detached stamps")}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></a></b><small id="aj-destacados-txt">{T("Mostra também os selos recortados dos blocos (ex.: C-848)", "Also shows the stamps cut from souvenir sheets (e.g. C-848)")}</small></span>
       <i class="liga" aria-hidden="true"></i>
     </div>
     <button type="button" class="gv-item" id="aj-escala" role="switch" aria-checked="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6M21 15v6h-6M3 3l7 7M21 21l-7-7"/></svg>
-      <span><b>{T("Proporção real", "True proportion")}</b><small id="aj-escala-txt">{T("Cada selo ocupa o quadro todo", "Each stamp fills its frame")}</small></span>
+      <span><b>{T("Proporção real", "True proportion")}</b><small id="aj-escala-txt">{T("Mostra os selos na proporção real entre eles", "Shows stamps in true proportion to each other")}</small></span>
       <i class="liga" aria-hidden="true"></i>
     </button>
   </div>
   <button type="button" class="gv-item gaveta-tema" id="aj-tema" role="switch" aria-checked="false">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
-    <span><b>{T("Modo escuro", "Dark mode")}</b><small id="aj-tema-txt">{T("Fundo claro", "Light background")}</small></span>
+    <span><b>{T("Modo escuro", "Dark mode")}</b><small id="aj-tema-txt">{T("Deixa o fundo do site escuro", "Makes the site background dark")}</small></span>
     <i class="liga" aria-hidden="true"></i>
   </button>
   <p class="gaveta-pe" title="{T("Versão publicada", "Published version")} (commit {VERSAO_COMPLETA})">{T("Versão", "Version")} <b>{VERSAO.split(" · ")[0]}</b>{" · " + data_versao() if data_versao() else ""}</p>
