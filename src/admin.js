@@ -51,7 +51,8 @@
 
   async function carregaIndice() {
     const ix = await (await fetch(BASE + "/arquivo/indice.json")).json();
-    for (const [slug, ano, data, titulo, rhm, tipo, temas, des, img, , , , , , meu] of ix.selos) {
+    for (const [slug, ano, data, titulo, rhm, tipo, temas, des, chave, , , larg, , , meu] of ix.selos) {
+      const img = `${ix.img}${chave}${larg.length ? "." + larg[0] : ""}.webp`;
       const s = { slug, ano, data: data || `${ano}-99`, titulo, rhm, tipo, img, meu,
         temas: temas.map((i) => ix.temas[i]), desenhistas: des.map((i) => ix.desenhistas[i]) };
       s.texto = norm([titulo, rhm, ano, s.temas.join(" "), s.desenhistas.join(" ")].join(" "));
