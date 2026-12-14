@@ -461,6 +461,13 @@ def pagina(titulo, descricao, caminho, corpo, css, js=None, secao="", so_pt=Fals
 <title>{e(titulo)}</title>
 <meta name="description" content="{e(descricao)}">
 <meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="{L("/manifest.webmanifest")}">
+<link rel="apple-touch-icon" href="{BASE}/icones/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="{NOME}">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>if("serviceWorker"in navigator)addEventListener("load",function(){{navigator.serviceWorker.register("{BASE}/sw.js").catch(function(){{}})}})</script>
 {canon}
 <meta property="og:type" content="{tipo_og}">
 <meta property="og:site_name" content="{NOME}">
@@ -969,6 +976,70 @@ def pagina_404(css):
 </div></section>
 """
     return pagina(f"{T('Página não encontrada', 'Page not found')} · {NOME}", T("Página não encontrada.", "Page not found."), "/404.html", corpo, css)
+
+
+def pagina_sem_conexao(css):
+    """Mostrada pelo app instalado (service worker) quando não há internet e a página não está guardada."""
+    corpo = f"""
+<section class="capa"><div>
+  <p class="rotulo">{T("Sem conexão", "Offline")}</p>
+  <h1>{T("Você está sem internet.", "You are offline.")}</h1>
+  <p class="sub">{T("As páginas que você já abriu continuam disponíveis. Esta ainda não foi guardada.", "Pages you have already opened are still available. This one has not been saved yet.")} <a href="javascript:location.reload()">{T("Tentar de novo", "Try again")}</a>.</p>
+</div></section>
+"""
+    return pagina(f"{T('Sem conexão', 'Offline')} · {NOME}", T("Sem conexão.", "Offline."), "/sem-conexao.html", corpo, css)
+
+
+def manifesto():
+    """Manifesto do app (instalar no Android/Chrome); um por idioma, para o app abrir no idioma certo."""
+    icone = lambda nome, lado, uso: {"src": f"{BASE}/icones/{nome}", "sizes": f"{lado}x{lado}", "type": "image/png", "purpose": uso}
+    return json.dumps({
+        "id": L("/"), "lang": T("pt-BR", "en"), "dir": "ltr",
+        "name": f"{NOME} · {T('Arquivo Visual da Filatelia Brasileira', 'Visual Archive of Brazilian Philately')}",
+        "short_name": NOME,
+        "description": T("A arte gráfica e a memória postal do Brasil entre 1900 e 2000.",
+                         "The graphic art and postal memory of Brazil between 1900 and 2000."),
+        "start_url": L("/"), "scope": BASE + "/", "display": "standalone",
+        "background_color": "#ffffff", "theme_color": "#ffffff",
+        "icons": [icone("icone-192.png", 192, "any"), icone("icone-512.png", 512, "any"),
+                  icone("icone-mascaravel-512.png", 512, "maskable")],
+    }, ensure_ascii=False, indent=1)
+
+
+SW_JS = """// gerado pelo build.py: app instalável (páginas já vistas funcionam sem internet)
+const V = "%(versao)s", BASE = "%(base)s";
+const FIXO = "brstamps-fixo-" + V, PAGINAS = "brstamps-paginas", IMAGENS = "brstamps-imagens";
+const SEM_CONEXAO = { pt: BASE + "/sem-conexao.html", en: BASE + "/en/sem-conexao.html" };
+const LIMITE = { [PAGINAS]: 80, [IMAGENS]: 600 };
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(FIXO).then((c) => c.addAll([SEM_CONEXAO.pt, SEM_CONEXAO.en, %(assets)s])).then(() => self.skipWaiting()));
+});
+self.addEventListener("activate", (e) => {
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("brstamps-fixo-") && k !== FIXO).map((k) => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+async function guarda(nome, req, resp) {
+  const c = await caches.open(nome);
+  await c.put(req, resp);
+  const ks = await c.keys();
+  for (let i = 0; i < ks.length - LIMITE[nome]; i++) await c.delete(ks[i]);   // tira os mais antigos
+}
+self.addEventListener("fetch", (e) => {
+  const req = e.request, u = new URL(req.url);
+  if (req.method !== "GET" || u.origin !== location.origin || u.pathname.startsWith(BASE + "/admin")) return;
+  if (req.mode === "navigate") {   // páginas: sempre da internet; sem internet, a cópia guardada
+    e.respondWith(fetch(req).then((r) => { if (r.ok) guarda(PAGINAS, req, r.clone()); return r; })
+      .catch(async () => (await caches.match(req)) || caches.match(u.pathname.startsWith(BASE + "/en/") ? SEM_CONEXAO.en : SEM_CONEXAO.pt)));
+    return;
+  }
+  const fixo = u.pathname.startsWith(BASE + "/assets/"), img = u.pathname.startsWith(BASE + "/img/");
+  if (!fixo && !img) return;   // nome com hash: nunca muda, pode vir do cache
+  e.respondWith(caches.match(req).then((r) => r || fetch(req).then((r2) => {
+    if (r2.ok) { if (img) guarda(IMAGENS, req, r2.clone()); else caches.open(FIXO).then((c) => c.put(req, r2.clone())); }
+    return r2;
+  })));
+});
+"""
 
 
 # ------------------------------------------------------------------ conteúdo (Markdown)
@@ -1652,6 +1723,9 @@ def main():
         gera_idioma(selos if lang == "pt" else selos_em_ingles(selos), por_ano, anos, css, js, js_busca, sem_dados)
     usa_idioma("pt")
     gera_og_pendentes()
+    # service worker na raiz (vale para /en/ também)
+    grava(DIST / "sw.js", SW_JS % {"versao": hashlib.sha1(f"{VERSAO_COMPLETA}{css}{AJUSTES_JS}".encode()).hexdigest()[:10],
+                                   "base": BASE, "assets": ", ".join(json.dumps(a) for a in (css, AJUSTES_JS))})
 
     # admin: só em português
     grava(DIST / "admin" / "index.html", pagina_admin(asset("admin.css"), asset("admin.js")))
@@ -1680,6 +1754,8 @@ def gera_idioma(selos, por_ano_pt, anos, css, js, js_busca, avisos):
     for s in selos:   # uma página por selo (link do Compartilhar, com a prévia do próprio selo)
         grava(destino(f"/selo/{s['slug']}/"), pagina_selo(s, css, js))
     grava(destino("/404.html"), pagina_404(css))
+    grava(destino("/sem-conexao.html"), pagina_sem_conexao(css))
+    grava(destino("/manifest.webmanifest"), manifesto())
     grava(destino("/arquivo/indice.json"), indice_busca(selos))
     # fichas completas para o detalhe no Arquivo, uma por ano (/arquivo/fichas/1972.json): a ficha
     # baixa só o ano do selo aberto (o arquivo único tinha 2,7 MB, pesado no celular)
