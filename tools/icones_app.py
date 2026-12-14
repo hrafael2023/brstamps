@@ -10,7 +10,7 @@ from PIL import Image, ImageChops, ImageDraw
 
 RAIZ = Path(__file__).resolve().parent.parent
 SAIDA = RAIZ / "public" / "icones"
-FUNDO, TINTA = (255, 255, 255), (17, 17, 17)
+FUNDO, TINTA = (17, 17, 17), (255, 255, 255)
 VB_X, VB_Y, VB_LADO = 17, 10.5, 80   # viewBox do logo
 SUPER = 4                            # desenha 4× maior e reduz, para bordas suaves
 
