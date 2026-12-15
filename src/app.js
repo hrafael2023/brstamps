@@ -197,7 +197,11 @@ document.querySelectorAll(".compartilha[data-url]").forEach((c) =>
     if (!selos.has(slug)) return;
     origem = cartao || null;
     mostra(slug);
-    if (!dlg.open) dlg.showModal();
+    if (!dlg.open) {
+      dlg.showModal();
+      // o navegador põe o foco no 1º botão (Compartilhar) e as setas o deixavam marcado: foco na própria ficha
+      dlg.tabIndex = -1; dlg.focus({ preventScroll: true });
+    }
     escalaFicha();       // mede a caixa depois de aberta
   }
 
