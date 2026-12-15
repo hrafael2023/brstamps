@@ -826,9 +826,9 @@ def pagina_selo(s, css, js):
     titulo = f"{s['titulo']} ({ano})"
     url_selo = L(f"/selo/{slug}/")
     corpo = f"""
-<a class="voltar" href="{L(f"/ano/{ano}/")}#{e(slug)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>{T("Selos de", "Stamps of")} {ano}</a>
+<a class="voltar" href="{L(f"/ano/{ano}/")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>{T("Selos de", "Stamps of")} {ano}</a>
 <article class="selo-pagina">
-  <div class="selo-pagina-img {"tem" if tem else "falta"}">{img}{aviso}</div>
+  <div class="selo-pagina-img {"tem" if tem else "falta"}" data-mm="{s["mm"][0]},{s["mm"][1]}" data-ref="{REF_MM}" data-ocupa="{OCUPA}">{img}{aviso}</div>
   <div class="selo-pagina-corpo">
     <p class="rotulo">{e(rotulo)}</p>
     <h1>{e(s["titulo"])}</h1>

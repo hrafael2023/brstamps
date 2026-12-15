@@ -495,3 +495,32 @@ document.querySelectorAll(".compartilha[data-url]").forEach((c) =>
     box.hidden = false;
   }).catch(() => {});
 })();
+
+// página do selo (/selo/<slug>/): o selo no mesmo tamanho da ficha (o quadro da ficha, não a área
+// maior da página); com a Proporção real, na mesma escala dos milímetros
+(() => {
+  const caixa = document.querySelector(".selo-pagina-img[data-mm]");
+  if (!caixa) return;
+  const img = caixa.querySelector("img");
+  const [mw, mh] = caixa.dataset.mm.split(",").map(Number), ref = +caixa.dataset.ref, ocupa = +caixa.dataset.ocupa;
+  function escala() {
+    const b = caixa.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
+    // lado do quadro da imagem na ficha (ver dialog.ficha no CSS): computador e celular
+    const ladoFicha = vw > 820 ? Math.min(Math.min(1120, vw - 32) * 1.1 / 2.1, Math.min(820, vh - 32) - 156)
+      : Math.min(vw - 32, vh * 0.5 - 68);
+    const lado = Math.min(b.width, b.height, ladoFicha);
+    let w, h;
+    if (document.documentElement.classList.contains("ajustado") || !mw) {
+      const k = Math.min(lado * 0.84 / img.naturalWidth || 0, lado * 0.84 / img.naturalHeight || 0);
+      w = img.naturalWidth * k; h = img.naturalHeight * k;
+    } else {
+      const k = (lado * ocupa) / Math.max(ref, mw, mh);
+      w = mw * k; h = mh * k;
+    }
+    if (!w || !h) return;
+    img.style.cssText = `inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);object-fit:contain;width:${w}px;height:${h}px`;
+  }
+  if (img.complete) escala(); else img.addEventListener("load", escala);
+  addEventListener("resize", escala);
+  document.addEventListener("escala", escala);
+})();
