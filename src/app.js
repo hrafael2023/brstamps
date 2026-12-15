@@ -469,7 +469,9 @@ document.querySelectorAll(".compartilha[data-url]").forEach((c) =>
     img.src = s.s; img.width = s.w; img.height = s.h; img.alt = s.t; img.decoding = "async";
     if (s.ss) { img.srcset = s.ss; img.sizes = "300px"; }
     const quadro = box.querySelector(".selo-dia-img");
-    quadro.style.setProperty("--rw", s.rw + "%"); quadro.style.setProperty("--rh", s.rh + "%");
+    // largura do selo no quadro (como nos cartões): Proporção real usa --rw; senão cabe em 74% × 74%
+    quadro.style.setProperty("--rw", s.rw + "%");
+    quadro.style.setProperty("--aw", (s.w >= s.h ? 74 : 74 * s.w / s.h).toFixed(2) + "%");
     quadro.append(img);
     // quadro do tamanho de um cartão dos Últimos selos (mesma escala do selo)
     const cel = document.querySelector(".grade-ultimos > li");
