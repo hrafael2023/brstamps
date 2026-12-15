@@ -595,6 +595,7 @@ def dados_modal(s):
         ficha.insert(pos, [T("Cor predominante", "Dominant color"), s["cor"]])
     ficha = [["Designers" if c == "Desenhistas" else c, v] for c, v in ficha]
     d["ficha"] = ficha
+    d["links"] = links_ficha(s, [c for c, _ in ficha])
     if "cat" in s:
         d["cat"] = {"src": BASE + "/" + s["cat"]["src"], "w": s["cat"]["w"], "h": s["cat"]["h"]}
     if "meu" in s:
@@ -605,6 +606,31 @@ def dados_modal(s):
                     "srcset": ", ".join(f"{BASE}/{src[str(w)]} {w}w" for w in larguras),
                     "w": s["meu"]["w"], "h": s["meu"]["h"]}
     return d
+
+
+def links_ficha(s, campos):
+    """Formato, Emissão, Temas, Impressão e Designers da ficha como links para o Arquivo com o filtro
+    (o mesmo que escolher o valor no filtro). {campo: [[texto, endereço], ...]} só dos campos presentes."""
+    filtro = lambda chave, valor: L(f"/arquivo/?{chave}={slug_filtro(valor)}")
+    links = {
+        T("Temas", "Themes"): [[t, filtro("tema", t)] for t in s["temas"]],
+        "Designers": [[x, filtro("designer", x)] for x in s["desenhistas"]],
+        T("Impressão", "Printing"): [[x, filtro("impressao", x)] for x in impressoes(s)],
+        T("Formato", "Format"): [[None, filtro("formato", FORMATOS[formato(s)])]],
+        T("Emissão", "Issue"): [[None, filtro("emissao", EMISSAO_FILTRO[s["tipo"]])]] if s["tipo"] in EMISSAO_FILTRO else [],
+    }
+    return {k: v for k, v in links.items() if k in campos and v}
+
+
+def dd_ficha(k, v, links):
+    """Valor da ficha (HTML): com link para o filtro quando o campo tem (texto None = o valor inteiro)."""
+    ls = links.get(k)
+    if not ls:
+        return e(v)
+    if ls[0][0] is None:
+        return f'<a href="{e(ls[0][1])}">{e(v)}</a>'
+    sep = T(" e ", " and ") if k == T("Impressão", "Printing") else " | "
+    return sep.join(f'<a href="{e(u)}">{e(t)}</a>' for t, u in ls)
 
 
 def compartilha_html(dados, classe=""):
@@ -796,7 +822,7 @@ def pagina_selo(s, css, js):
         img = img_tag(s, eager=True)
         grande = f"{SITE_URL}{BASE}/{s['cat']['src']}" if "cat" in s else ""
     aviso = "" if tem else f'<p class="ficha-aviso">{T("Imagem de referência — ainda não está no acervo", "Reference image — not in the holdings yet")}</p>'
-    dados_l = "".join(f"<dt>{e(k)}</dt><dd>{e(v)}</dd>" for k, v in d["ficha"])
+    dados_l = "".join(f"<dt>{e(k)}</dt><dd>{dd_ficha(k, v, d['links'])}</dd>" for k, v in d["ficha"])
     titulo = f"{s['titulo']} ({ano})"
     url_selo = L(f"/selo/{slug}/")
     corpo = f"""

@@ -151,7 +151,15 @@ document.querySelectorAll(".compartilha[data-url]").forEach((c) =>
     $(".ficha-rotulo").textContent = [s.rhm ? "RHM " + s.rhm : null, s.ano].filter(Boolean).join(" · ");
     $(".ficha-topo h2").innerHTML = `<span>${esc(s.titulo)}</span>`;
     requestAnimationFrame(rolaTitulo);
-    $(".ficha-dados").innerHTML = s.ficha.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
+    // Formato, Emissão, Temas, Impressão e Designers: links para o Arquivo com o filtro (s.links, do build)
+    const dd = (k, v) => {
+      const ls = (s.links || {})[k];
+      if (!ls) return esc(v);
+      if (ls[0][0] === null) return `<a href="${esc(ls[0][1])}">${esc(v)}</a>`;
+      const sep = k === (EN ? "Printing" : "Impressão") ? (EN ? " and " : " e ") : " | ";
+      return ls.map(([t, u]) => `<a href="${esc(u)}">${esc(t)}</a>`).join(sep);
+    };
+    $(".ficha-dados").innerHTML = s.ficha.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${dd(k, v)}</dd>`).join("");
     const o = ordem(), pos = o.indexOf(slug);
     $(".ficha-contador").textContent = pos < 0 ? "" : `${(pos + 1).toLocaleString(LOC)} ${EN ? "of" : "de"} ${o.length.toLocaleString(LOC)}`;
     $(".ficha-ant").disabled = pos <= 0;
