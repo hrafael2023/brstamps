@@ -47,7 +47,9 @@ document.querySelectorAll(".gv-lingua").forEach((a) => a.addEventListener("click
   const mq = matchMedia("(max-width: 560px)");
   const campos = [...document.querySelectorAll(".busca-grande input, #f-q")];
   campos.forEach((c) => { c.dataset.ph = c.placeholder; });
-  const poe = () => campos.forEach((c) => { c.placeholder = mq.matches ? (EN ? "Search" : "Buscar") : c.dataset.ph; });
+  // a busca da home fica sem texto no celular (só a lupa); a do Arquivo mostra "Buscar"
+  const curto = (c) => (c.closest(".busca-grande") ? "" : EN ? "Search" : "Buscar");
+  const poe = () => campos.forEach((c) => { c.placeholder = mq.matches ? curto(c) : c.dataset.ph; });
   poe();
   mq.addEventListener("change", poe);
 })();
