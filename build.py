@@ -846,6 +846,60 @@ def ultimos_adicionados(selos, n=4):
     return [s for _, _, s in sorted(meus, key=lambda x: (x[0], x[1]), reverse=True)[:n]]
 
 
+HIST_DIA = RAIZ / "data" / "selo-do-dia.json"   # {ano: {MM-DD: slug}}: Selo do Dia já mostrado em cada ano
+SELO_DO_DIA = {}   # MM-DD -> slug do ano corrente (calculado uma vez, vale para os dois idiomas)
+
+
+def escolhe_selos_do_dia(selos):
+    """Selo do Dia: para cada dia do ano (MM-DD), um selo do acervo emitido naquele dia em algum ano
+    (01/01 fica de fora: é a data usada quando não se sabe o dia). Sorteado entre os candidatos sem
+    repetir os dos anos anteriores (só quando todos já saíram, recomeça pelos mais antigos).
+    O sorteio tem semente (ano + dia): sai igual no Mac e no Vercel; o histórico fica em
+    data/selo-do-dia.json, gravado nos builds locais."""
+    import random
+    por_dia = defaultdict(list)
+    for s in selos:
+        d = s["data"]
+        if "meu" in s and padrao(s) and re.fullmatch(r"\d{4}-\d\d-\d\d", d) and d[5:] != "01-01":
+            por_dia[d[5:]].append(s["slug"])
+    hist = json.loads(HIST_DIA.read_text(encoding="utf-8")) if HIST_DIA.exists() else {}
+    agora = datetime.now(timezone(timedelta(hours=-3))).year
+    for ano in range(min([agora] + [int(a) for a in hist]), agora + 1):   # anos sem registro: refaz o sorteio
+        reg = hist.setdefault(str(ano), {})
+        for dia, cand in por_dia.items():
+            if reg.get(dia) in cand:
+                continue
+            ultimo = {}   # slug -> último ano em que saiu
+            for a in sorted(hist, key=int):
+                if int(a) < ano and dia in hist[a]:
+                    ultimo[hist[a][dia]] = int(a)
+            nunca = sorted(c for c in cand if c not in ultimo)
+            pool = nunca or sorted(c for c in cand if ultimo[c] == min(ultimo[x] for x in cand))
+            reg[dia] = random.Random(f"{ano}-{dia}").choice(pool)
+        hist[str(ano)] = dict(sorted(reg.items()))
+    if not os.environ.get("VERCEL"):
+        HIST_DIA.write_text(json.dumps(hist, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    SELO_DO_DIA.clear()
+    SELO_DO_DIA.update(hist[str(agora)])
+
+
+def selos_do_dia(selos):
+    """Dados do Selo do Dia no idioma da vez: imagem, RHM e endereço da página do selo."""
+    por_slug = {s["slug"]: s for s in selos}
+    dias = {}
+    for dia, slug in sorted(SELO_DO_DIA.items()):
+        x = por_slug.get(slug)
+        if not x or "meu" not in x:
+            continue
+        src = x["meu"]["src"]
+        larg = sorted(int(w) for w in src)
+        dias[dia] = {"t": x["titulo"], "r": x["rhm"], "u": L(f"/selo/{x['slug']}/"),
+                     "s": f"{BASE}/{src[str(larg[0])]}", "ss": ", ".join(f"{BASE}/{src[str(w)]} {w}w" for w in larg),
+                     "w": x["meu"]["w"], "h": x["meu"]["h"],
+                     "rw": round(escala(x)[0], 2), "rh": round(escala(x)[1], 2)}   # tamanho no quadro, como nos cartões
+    return json.dumps(dias, ensure_ascii=False, separators=(",", ":"))
+
+
 def pagina_inicio(selos, colecoes, textos, por_rhm, css, js):
     ultimos = ultimos_adicionados(selos)
     dados = json.dumps([dados_modal(s) for s in ultimos], ensure_ascii=False,
@@ -867,6 +921,11 @@ def pagina_inicio(selos, colecoes, textos, por_rhm, css, js):
       <button type="submit">{T("Buscar", "Search")}</button>
     </form>
   </div>
+  <a class="selo-dia" id="selo-dia" data-dias="{L("/selo-do-dia.json")}" hidden>
+    <span class="rotulo">{T("Selo do Dia", "Stamp of the Day")}</span>
+    <span class="selo-dia-img"></span>
+    <span class="selo-dia-meta"></span>
+  </a>
 </section>
 {numeros(selos, (T('selo', 'stamp'), T('selos', 'stamps')), links=True)}
 {bloco_ultimos}<section class="bloco-home">
@@ -1718,6 +1777,7 @@ def main():
             if url:
                 SLUGS_EN[(secao, arq.stem)] = url
     sem_dados = []
+    escolhe_selos_do_dia(selos)
     for lang in IDIOMAS:
         usa_idioma(lang)
         gera_idioma(selos if lang == "pt" else selos_em_ingles(selos), por_ano, anos, css, js, js_busca, sem_dados)
@@ -1755,6 +1815,7 @@ def gera_idioma(selos, por_ano_pt, anos, css, js, js_busca, avisos):
         grava(destino(f"/selo/{s['slug']}/"), pagina_selo(s, css, js))
     grava(destino("/404.html"), pagina_404(css))
     grava(destino("/sem-conexao.html"), pagina_sem_conexao(css))
+    grava(destino("/selo-do-dia.json"), selos_do_dia(selos))
     grava(destino("/manifest.webmanifest"), manifesto())
     grava(destino("/arquivo/indice.json"), indice_busca(selos))
     # fichas completas para o detalhe no Arquivo, uma por ano (/arquivo/fichas/1972.json): a ficha

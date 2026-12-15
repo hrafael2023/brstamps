@@ -869,3 +869,22 @@ main.wrap { padding-bottom: 48px; }   /* sem rodapé: respiro no fim da página 
 /* Configurações: modo escuro, logo acima da versão (o rodapé da gaveta) */
 .gaveta-tema { margin-top: auto; border-top: 1px solid var(--line); border-bottom: 0; }
 .gaveta-tema + .gaveta-pe { margin-top: 0; }
+
+/* ---------- Selo do Dia (home, lado direito da capa; só no computador): só o selo, sem caixa,
+   no mesmo tamanho dos cartões (quadro quadrado; Proporção real usa --rw/--rh) ---------- */
+.selo-dia {
+  width: 300px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  text-decoration: none; color: inherit; text-align: center; align-self: center;
+}
+.selo-dia[hidden] { display: none; }
+.selo-dia .rotulo { margin: 0; }
+.selo-dia-img { position: relative; display: block; width: 100%; aspect-ratio: 1 / 1; }
+.selo-dia-img img {
+  position: absolute; inset: 13%; width: 74%; height: 74%; object-fit: contain;
+  filter: drop-shadow(0 8px 16px var(--sombra-selo-leve)); transition: transform .35s cubic-bezier(.2, .7, .2, 1);
+}
+.selo-dia:hover .selo-dia-img img { transform: scale(1.04); }
+html:not(.ajustado) .selo-dia-img img { inset: auto; left: 50%; top: 50%; width: var(--rw); height: var(--rh); transform: translate(-50%, -50%); }
+html:not(.ajustado) .selo-dia:hover .selo-dia-img img { transform: translate(-50%, -50%) scale(1.04); }
+.selo-dia-meta { font-size: 13px; color: var(--muted); }
+@media (max-width: 999px) { .selo-dia { display: none !important; } }

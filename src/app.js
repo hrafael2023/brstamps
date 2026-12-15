@@ -456,3 +456,28 @@ document.querySelectorAll(".compartilha[data-url]").forEach((c) =>
     if (a) location.href = a.href;
   });
 })();
+
+// Selo do Dia (home, só no computador): selo do acervo emitido neste dia e mês, em algum ano (dados em /selo-do-dia.json)
+(() => {
+  const box = document.getElementById("selo-dia");
+  if (!box || !matchMedia("(min-width: 1000px)").matches) return;
+  const hoje = new Date(), dia = String(hoje.getMonth() + 1).padStart(2, "0") + "-" + String(hoje.getDate()).padStart(2, "0");
+  fetch(box.dataset.dias).then((r) => r.json()).then((dias) => {
+    const s = dias[dia];
+    if (!s) return;   // nenhum selo emitido neste dia: a seção não aparece
+    const img = new Image();
+    img.src = s.s; img.width = s.w; img.height = s.h; img.alt = s.t; img.decoding = "async";
+    if (s.ss) { img.srcset = s.ss; img.sizes = "300px"; }
+    const quadro = box.querySelector(".selo-dia-img");
+    quadro.style.setProperty("--rw", s.rw + "%"); quadro.style.setProperty("--rh", s.rh + "%");
+    quadro.append(img);
+    // quadro do tamanho de um cartão dos Últimos selos (mesma escala do selo)
+    const cel = document.querySelector(".grade-ultimos > li");
+    const larg = () => { if (cel) box.style.width = cel.getBoundingClientRect().width + "px"; };
+    larg(); addEventListener("resize", larg);
+    box.querySelector(".selo-dia-meta").textContent = s.r ? "RHM " + s.r : "";
+    box.title = s.t;
+    box.href = s.u;
+    box.hidden = false;
+  }).catch(() => {});
+})();
