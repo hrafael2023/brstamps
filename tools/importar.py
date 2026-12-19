@@ -161,7 +161,7 @@ def cor_dominante(arq):
         im = Image.open(arq).convert("RGBA")
     except OSError:
         return None
-    im.thumbnail((80, 80))
+    im.thumbnail((80, 80), reducing_gap=None)    # igual em todas as versões do Pillow
     px = [(r, g, b) for r, g, b, a in im.getdata() if a > 200]
     if not px:
         return None
@@ -223,7 +223,7 @@ def partes_cor(arq):
         im = Image.open(arq).convert("RGBA")
     except OSError:
         return None
-    im.thumbnail((120, 120))
+    im.thumbnail((120, 120), reducing_gap=None)
     soma = {}
     total = 0
     for r, g, b, a in im.getdata():
