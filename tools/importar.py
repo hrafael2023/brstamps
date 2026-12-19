@@ -152,6 +152,11 @@ def imagem_meu(origem, base):
     return saidas, im.width, im.height
 
 
+def pixels(im):
+    """Os pixels da imagem, em qualquer versão do Pillow (o getdata sai no Pillow 14)."""
+    return im.get_flattened_data() if hasattr(im, "get_flattened_data") else im.getdata()
+
+
 def cor_dominante(arq):
     """Cor mais marcante da foto do selo (#rrggbb), para o fundo do cartão de coleção.
     Ignora o fundo transparente, o papel (claro e pouco saturado) e o quase preto; entre as
@@ -162,7 +167,7 @@ def cor_dominante(arq):
     except OSError:
         return None
     im.thumbnail((80, 80), reducing_gap=None)    # igual em todas as versões do Pillow
-    px = [(r, g, b) for r, g, b, a in im.getdata() if a > 200]
+    px = [(r, g, b) for r, g, b, a in pixels(im) if a > 200]
     if not px:
         return None
     pal = Image.new("RGB", (len(px), 1)); pal.putdata(px)
@@ -226,7 +231,7 @@ def partes_cor(arq):
     im.thumbnail((120, 120), reducing_gap=None)
     soma = {}
     total = 0
-    for r, g, b, a in im.getdata():
+    for r, g, b, a in pixels(im):
         if a <= 200:
             continue
         total += 1
